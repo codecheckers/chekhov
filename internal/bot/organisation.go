@@ -92,7 +92,8 @@ func (s *Server) remindTheOwners(ctx context.Context, event mention,
 		return answered{}, nil
 	}
 	role := command.Role(record.Role)
-	ask := s.outsideReply(ctx, record.Subject, role, record.Team)
+	// A record from before it said who asked reminds all of the owners.
+	ask := s.outsideReply(ctx, record.By, record.Subject, role, record.Team)
 	if ask == "" {
 		return answered{}, nil
 	}

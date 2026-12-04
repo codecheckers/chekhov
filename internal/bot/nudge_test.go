@@ -26,11 +26,16 @@ func asked(t *testing.T, server *Server, replies *organisation, handle string, a
 func askedFor(t *testing.T, server *Server, replies *organisation, handle, role string, ago time.Duration,
 	told bool) {
 	t.Helper()
-	block, err := followup.Render(followup.Record{
-		Kind: followup.KindOrganisation, Check: "codecheckers/testing-dev-register#1",
-		Subject: handle, Role: role, Team: "codecheckers", Told: told,
-		Asked: time.Now().UTC().Add(-ago).Format(time.RFC3339),
-	}, server.signer())
+	askedWith(t, server, replies, followup.Record{Subject: handle, Role: role, Told: told}, ago)
+}
+
+// askedWith is an ask on the check as the record says it, of the
+// organisation kind, on this check, for the ordinary team.
+func askedWith(t *testing.T, server *Server, replies *organisation, record followup.Record, ago time.Duration) {
+	t.Helper()
+	record.Kind, record.Check, record.Team = followup.KindOrganisation, "codecheckers/testing-dev-register#1", "codecheckers"
+	record.Asked = time.Now().UTC().Add(-ago).Format(time.RFC3339)
+	block, err := followup.Render(record, server.signer())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -77,6 +82,36 @@ func TestASweepRemindsTheOwnersAfterThreeDays(t *testing.T) {
 	}
 	if record.Older(remindAfter, time.Now()) {
 		t.Error("the reminder's record is already old enough to remind again")
+	}
+}
+
+// An ask an owner made is reminded to that owner alone, as it was asked
+// (register#243); one whose asker is no longer an owner reminds them all.
+func TestASweepRemindsOnlyTheOwnerWhoAsked(t *testing.T) {
+	byAnOwner := followup.Record{Subject: "a-made-up-newcomer", By: "another-owner"}
+	server, replies := organised(t)
+	askedWith(t, server, replies, byAnOwner, 4*24*time.Hour)
+
+	if swept := server.nudge(context.Background()); swept.Acted != 1 {
+		t.Fatalf("swept %+v, want the owner reminded", swept)
+	}
+	posted := replies.last()
+	if !strings.Contains(posted, "@another-owner") || strings.Contains(posted, "@an-owner") {
+		t.Errorf("the reminder does not ask the owner who asked, alone:\n%s", posted)
+	}
+	record, err := followup.Parse(posted, "codecheckers/testing-dev-register#1", server.signer())
+	if err != nil || record.By != "another-owner" {
+		t.Errorf("the reminder's record: %+v, %v, want it still by the owner who asked", record, err)
+	}
+
+	server, replies = organised(t)
+	replies.owners = []string{"an-owner"}
+	askedWith(t, server, replies, byAnOwner, 4*24*time.Hour)
+	if swept := server.nudge(context.Background()); swept.Acted != 1 {
+		t.Fatalf("swept %+v, want the owners reminded", swept)
+	}
+	if posted := replies.last(); !strings.Contains(posted, "@an-owner") {
+		t.Errorf("an asker who is no longer an owner leaves nobody asked:\n%s", posted)
 	}
 }
 

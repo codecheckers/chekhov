@@ -142,7 +142,7 @@ answers nothing else there.
 On a check, `@chekhovbot invite @handle` starts that from the register, for an
 editor: it opens the registration on the lists even before the person has
 joined, and for somebody outside the organisation asks the owners to invite
-them, unless an `assign` asked already or an invitation is out. Somebody
+them - only the editor who ran it, when they are an owner themselves - unless an `assign` asked already or an invitation is out. Somebody
 outside is asked only when they have taken part in the issue - commented, or
 been mentioned, as `assign` mentions them - because the registration notifies
 them, and a mistyped handle would notify a stranger; `include open` on the

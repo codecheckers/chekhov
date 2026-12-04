@@ -74,11 +74,12 @@ func (s *Server) membership(ctx context.Context, handle string) (inside, known b
 
 // outsideReply asks the owners to invite somebody, for a caller that has
 // established they are not in the organisation. team is where they will end up
-// once they have, empty for a role that puts nobody in one.
-func (s *Server) outsideReply(ctx context.Context, handle string,
+// once they have, empty for a role that puts nobody in one. asker is who asked
+// for them, who is asked alone when they are an owner (register#243).
+func (s *Server) outsideReply(ctx context.Context, asker, handle string,
 	role command.Role, team string) string {
 	request, ok := s.ownersRequest(ctx, command.OutsideRequest{
-		Handle: handle, Role: role, Organisation: s.Settings.TeamOrganisation(), Team: team,
+		Handle: handle, Role: role, Organisation: s.Settings.TeamOrganisation(), Team: team, Asker: asker,
 	})
 	if !ok {
 		return ""
@@ -191,7 +192,8 @@ func (s *Server) destination(ctx context.Context, event mention, role command.Ro
 // to write it, and without a signer nothing would trust it later.
 func (s *Server) outstanding(event mention, handle string, role command.Role, team string) *followup.Record {
 	return s.followUp(event, followup.Record{
-		Kind: followup.KindOrganisation, Subject: handle, Role: string(role), Team: team})
+		Kind: followup.KindOrganisation, Subject: handle, Role: string(role), Team: team,
+		By: command.Handle(event.Author)})
 }
 
 // followUp is a record of something a reply leaves outstanding on this check,

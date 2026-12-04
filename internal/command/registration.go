@@ -653,8 +653,9 @@ func InviteInvited(login, organisation string) string {
 // InviteAskedAlready says an earlier ask on this check is still waiting for
 // the owners, who are not notified a second time for it.
 func InviteAskedAlready(login string) string {
-	return Item(fmt.Sprintf("… The owners were asked on this check already to invite %s, and I remind them "+
-		"while they have not.", mention(login)))
+	// Not "the owners": an owner who asked was asked alone (register#243).
+	return Item(fmt.Sprintf("… I asked on this check already for %s to be invited, and I remind whoever I "+
+		"asked while they have not.", mention(login)))
 }
 
 // InviteLater says, on the lists, that the invitation is `include`'s: it

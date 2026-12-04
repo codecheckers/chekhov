@@ -109,11 +109,13 @@ were notified by test comments before this was written down.
 | `@nuest` | the maintainer, who is running the test |
 | `@chekhovbot` | the bot itself, which the command is addressed to |
 
-<!-- Source: own rule; ArchiveReminder exception added 2026-11-02 (#27), IncludeOutsideReply 2026-11-08 (#49), narrowed to the editor 2026-11-13. -->
+<!-- Source: own rule; ArchiveReminder exception added 2026-11-02 (#27), IncludeOutsideReply 2026-11-08 (#49), narrowed to the editor 2026-11-13, OutsideReply to an owner who asked 2026-12-03 (register#243). -->
 The one exception is `command.OutsideReply`, which asks the organisation's
 owners to invite somebody: notifying them is the whole point of that reply, and
 the handles are the organisation's current owners read from the organisation,
-never written down. **A development deployment must not ask the owners**,
+never written down - or, when the command's author is one of them, that owner
+alone (register#243); in a test, whoever posted it when `teams.owners` names
+them, and `teams.owners` otherwise. **A development deployment must not ask the owners**,
 because a test may not notify people who did not ask to be in it -
 `teams.owners` in the settings names who to ask instead, the shipped
 development and live-test files name the maintainer, and the reply says when

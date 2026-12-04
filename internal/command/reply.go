@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"path"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 
@@ -1110,6 +1111,11 @@ type OutsideRequest struct {
 	Owners []string
 	// Unreadable is why the owners could not be read, empty when they could.
 	Unreadable string
+	// Asker is who asked for them, empty when nobody is known to have. One
+	// of Owners is the only one asked (register#243): they can send the
+	// invitation themselves, and the other owners would be handed an errand
+	// somebody already holds. Anybody else leaves all of Owners asked.
+	Asker string
 	// Configured says the handles came from the settings rather than from the
 	// organisation. The reply says so: otherwise it reads as though the
 	// organisation's owners had been asked, when in a test they have not
@@ -1141,8 +1147,8 @@ func OutsideReply(request OutsideRequest) string {
 	// and the command is offered only as a way of not waiting for it.
 	fmt.Fprintf(&out, "\nOnly an owner can invite somebody from outside the organisation, "+
 		"which is why this is not something I can do. I will check every night and finish "+
-		"this once they have joined; `%s` does it sooner, and asks the "+
-		"owners again if they still have not.\n", AskAgain(request.Handle, request.Role))
+		"this once they have joined; `%s` does it sooner, and asks %s "+
+		"again if they still have not.\n", AskAgain(request.Handle, request.Role), request.whom())
 	return out.String()
 }
 
@@ -1166,6 +1172,26 @@ func notInTheOrganisation(handle, organisation string, role Role) string {
 		handle, organisation, role)
 }
 
+// asked is whom the reply notifies: the owner who asked, alone, when they
+// are one, or every owner.
+func (request OutsideRequest) asked() (owners []string, alone bool) {
+	asker := Handle(request.Asker)
+	if i := slices.IndexFunc(request.Owners, func(owner string) bool {
+		return asker != "" && Handle(owner) == asker
+	}); i >= 0 {
+		return request.Owners[i : i+1], true
+	}
+	return request.Owners, false
+}
+
+// whom is who a repeated ask reaches: the owner who asked, or all of them.
+func (request OutsideRequest) whom() string {
+	if _, alone := request.asked(); alone {
+		return "you"
+	}
+	return "the owners"
+}
+
 // ask writes the request to the owners - the one paragraph that notifies them
 // - or why nobody could be asked, which it reports as false. please is what
 // they are asked to do.
@@ -1179,7 +1205,8 @@ func (request OutsideRequest) ask(out *strings.Builder, please string) bool {
 		out.WriteString("\nAn organisation owner has to invite them, and I could not find one.\n")
 		return false
 	}
-	fmt.Fprintf(out, "\n%s — %s\n", notifying(request.Owners), please)
+	owners, _ := request.asked()
+	fmt.Fprintf(out, "\n%s — %s\n", notifying(owners), please)
 	if request.Configured {
 		// Said plainly: a reader must not take this for the organisation's
 		// owners having been asked.

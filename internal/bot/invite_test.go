@@ -64,6 +64,24 @@ func TestInviteOpensARegistrationAndAsksTheOwners(t *testing.T) {
 	}
 }
 
+// An owner who runs `invite` can send the invitation themselves, so they are
+// the one asked, and the other owners are not notified (register#243); the
+// record keeps who asked, so that the sweep reminds them alone too.
+func TestInviteByAnOwnerAsksOnlyThem(t *testing.T) {
+	server, replies, _ := inviting(t)
+	replies.owners = []string{"an-owner", "nuest", "another-owner"}
+
+	reply := acted(t, server, "@chekhovbot invite @a-made-up-newcomer")
+
+	says(t, reply, "@nuest — please invite `@a-made-up-newcomer` to the organisation",
+		"and asks you again if they still have not")
+	saysNot(t, reply, "@an-owner", "@another-owner", "asks the owners again")
+	record, ok := recordOn(t, server, replies, followup.KindOrganisation)
+	if !ok || record.By != "nuest" {
+		t.Errorf("the record of the ask: %+v, %v, want it by nuest", record, ok)
+	}
+}
+
 // Nobody the check has brought in: a mistyped handle would notify a stranger,
 // so nothing opens and nobody is asked. The command's own mention of them
 // does not count.
@@ -97,7 +115,7 @@ func TestInviteAsksTheOwnersOnlyWhenNobodyHas(t *testing.T) {
 	server, replies, _ := inviting(t)
 	asked(t, server, replies, "a-made-up-newcomer", time.Hour)
 	reply := acted(t, server, "@chekhovbot invite @a-made-up-newcomer")
-	says(t, reply, "The owners were asked on this check already")
+	says(t, reply, "I asked on this check already for `@a-made-up-newcomer` to be invited")
 	saysNot(t, reply, "@an-owner")
 
 	server, replies, _ = inviting(t)
@@ -244,20 +262,21 @@ func TestInviteStartingAnAssignsAskOverKeepsTheRole(t *testing.T) {
 func TestAssignAfterInviteDoesNotAskTheOwnersAgain(t *testing.T) {
 	server, replies, _ := inviting(t)
 	// The invite's ask has reminded the owners twice: the assign takes it
-	// over, and the count with it.
+	// over, and the count with it - and who asked, so that the reminders
+	// reach whom the invite's ask reached (register#243).
 	block, err := followup.Render(followup.Record{Kind: followup.KindOrganisation,
 		Check: "codecheckers/testing-dev-register#1", Subject: "a-made-up-newcomer", Team: "codecheckers",
-		Reminders: 2, Asked: time.Now().UTC().Format(time.RFC3339)}, server.signer())
+		Reminders: 2, By: "an-owner", Asked: time.Now().UTC().Format(time.RFC3339)}, server.signer())
 	if err != nil {
 		t.Fatal(err)
 	}
 	replies.onTheIssue(block + "asked twice already")
 
 	reply := acted(t, server, "@chekhovbot assign @a-made-up-newcomer as codechecker")
-	says(t, reply, "The owners were asked on this check already", "Once they have joined, I make them the")
+	says(t, reply, "I asked on this check already for `@a-made-up-newcomer` to be invited", "Once they have joined, I make them the")
 	saysNot(t, reply, "@an-owner", "@another-owner")
 	if record, ok := recordOn(t, server, replies, followup.KindOrganisation); !ok ||
-		record.Role != string(command.RoleAssignedCodechecker) || record.Reminders != 2 {
+		record.Role != string(command.RoleAssignedCodechecker) || record.Reminders != 2 || record.By != "an-owner" {
 		t.Errorf("the record for the sweep: %+v, %v", record, ok)
 	}
 }

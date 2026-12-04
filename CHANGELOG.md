@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.56.2] - 2026-12-04
+
+### Changed
+
+- When an organisation owner runs `invite` or `assign` for somebody outside the
+  organisation, the reply asks only that owner to send the invitation, and the
+  nightly reminder goes to them alone; the other owners are not notified
+  (register#243).
+
 ## [0.56.1] - 2026-11-27
 
 ### Fixed

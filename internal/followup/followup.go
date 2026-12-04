@@ -125,7 +125,9 @@ type Record struct {
 	// By is who asked, for a kind that may have to fall back on them: an
 	// archive reminder goes to the handling editor, and to whoever finished
 	// the check when there is none. An inclusion's reminder goes to the
-	// editor who ran `include`, and to nobody when a record has no By.
+	// editor who ran `include`, and to nobody when a record has no By. An
+	// ask to the organisation's owners is reminded to By alone while they are
+	// an owner, and to every owner otherwise (register#243).
 	By string `json:"by,omitempty"`
 	// Role and Team are what was being asked for, empty when the kind needs
 	// neither.

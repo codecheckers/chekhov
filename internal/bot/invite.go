@@ -111,7 +111,7 @@ func (s *Server) invite(ctx context.Context, event mention, parsed command.Comma
 	if asked {
 		return said(reply + command.InviteAskedAlready(login))
 	}
-	ask := s.outsideReply(ctx, login, role, team)
+	ask := s.outsideReply(ctx, event.Author, login, role, team)
 	if ask == "" {
 		return said(reply)
 	}

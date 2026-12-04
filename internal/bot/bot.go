@@ -952,12 +952,14 @@ func (s *Server) assign(ctx context.Context, event mention, parsed command.Comma
 			// takes over the ask's reminders as well, so the owners are
 			// reminded as often as one ask reminds them, not afresh.
 			if follow != nil {
-				follow.Reminders, follow.Asked = prior.Reminders, prior.Asked
+				// Who asked stays who asked, so that the reminders reach
+				// whom the ask reached (register#243).
+				follow.Reminders, follow.Asked, follow.By = prior.Reminders, prior.Asked, prior.By
 			}
 			return answered{body: command.AssignAskedAlready(handle, role, s.Settings.TeamOrganisation()),
 				follow: follow}
 		}
-		return answered{body: s.outsideReply(ctx, handle, role, destination), follow: follow}
+		return answered{body: s.outsideReply(ctx, event.Author, handle, role, destination), follow: follow}
 	}
 
 	replaced := ""

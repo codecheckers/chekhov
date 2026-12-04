@@ -88,3 +88,23 @@ func TestTheAskToTheOwnersLinksWhereToInvite(t *testing.T) {
 		t.Errorf("a link with nobody asked:\n%s", unread)
 	}
 }
+
+// An owner who asked is the one asked, however the handle was written; anybody
+// else who asked leaves every owner asked (register#243).
+func TestTheAskGoesToTheOwnerWhoAskedAlone(t *testing.T) {
+	request := OutsideRequest{Handle: "a-made-up-newcomer", Organisation: "codecheckers",
+		Owners: []string{"an-owner", "nuest", "another-owner"}, Asker: "@NuEst"}
+	reply := OutsideReply(request)
+	if !strings.Contains(reply, "@nuest — please invite") || strings.Contains(reply, "@an-owner") ||
+		!strings.Contains(reply, "asks you again") {
+		t.Errorf("does not ask the owner who asked, alone:\n%s", reply)
+	}
+	for _, asker := range []string{"a-made-up-editor", ""} {
+		request.Asker = asker
+		reply = OutsideReply(request)
+		if !strings.Contains(reply, "@an-owner, @nuest and @another-owner") ||
+			!strings.Contains(reply, "asks the owners again") {
+			t.Errorf("asked by %q, does not ask every owner:\n%s", asker, reply)
+		}
+	}
+}
