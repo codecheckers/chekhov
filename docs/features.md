@@ -56,7 +56,7 @@ on their own. See `docs/deployment.md`, "The private log repository".
 | `@chekhovbot assign @user as editor` | Set the editor handling this check | high |
 | `@chekhovbot allowlist` / `allowlist add\|remove @user` | Show, and let editors change, who else may task the bot on this check; kept in the signed record, no role | implemented |
 | `@chekhovbot codecheckers` | Link the lists of registered codecheckers, rather than copy them | high |
-| `@chekhovbot codecheckers suggest` | Propose candidates by declared expertise vs. the repository, the DOI, or a pasted abstract | high |
+| `@chekhovbot codecheckers suggest` | Propose candidates by declared expertise vs. the repository, the DOI, or a pasted abstract, each linked to their registration issue (`registration` column of the list) | high |
 | `@chekhovbot assign @user as codechecker` | Ask the owners to invite a non-member, and put a member in the right team | done |
 | `@chekhovbot invite @user` | Open the registration on the codechecker lists from a check, before the person has joined, and ask the owners to invite a non-member the check has mentioned; the sweep puts them in the team once they join (editors, #68) | implemented |
 | `@chekhovbot teams list <name>` | List members of a codecheckers team | medium |

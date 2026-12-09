@@ -328,3 +328,23 @@ func TestInstitutionOfSkipsAListItCouldNotRead(t *testing.T) {
 		t.Errorf("an unreadable list said %q, also a volunteer %v", institution, volunteers)
 	}
 }
+
+func TestLoadReadsTheRegistrationColumnAsANumberOnly(t *testing.T) {
+	world := newWorld(t)
+	world.Text(listPath, "name,handle,ORCID,contact,fields,languages,ecr_until,ecr_checked,fediverse,registration\n"+
+		"Ada,@made-up-ada,NA,x,r,R,NA,NA,,92\n"+
+		"Bo,@made-up-bo,NA,x,r,R,NA,NA,,#7\n"+
+		"Dee,@made-up-dee,NA,x,r,R,NA,NA,,see the issue\n"+
+		"Eve,@made-up-eve,NA,x,r,R,NA,NA,,\n")
+	codecheckers, _ := Load(world.services, world.settings)
+	got := map[string]string{}
+	for _, c := range codecheckers {
+		got[c.Handle] = c.Registration
+	}
+	want := map[string]string{"made-up-ada": "92", "made-up-bo": "7", "made-up-dee": "", "made-up-eve": "", "made-up-cy": ""}
+	for handle, number := range want {
+		if got[handle] != number {
+			t.Errorf("%s: registration %q, want %q", handle, got[handle], number)
+		}
+	}
+}

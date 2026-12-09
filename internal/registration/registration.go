@@ -34,6 +34,11 @@ import (
 var columns = []string{"name", "handle", "ORCID", "contact", "fields", "languages",
 	"ecr_until", "ecr_checked", "fediverse"}
 
+// RegistrationColumn is the list's column for the number of the issue the
+// person registered in. It is not one of the registrant's nine: the bot writes
+// it into the row of every pull request it opens or updates for the issue.
+const RegistrationColumn = "registration"
+
 // SeeORCID is what `contact` says when the address is on the ORCID record.
 const SeeORCID = "see ORCID page"
 

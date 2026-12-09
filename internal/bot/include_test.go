@@ -163,6 +163,9 @@ func TestIncludeProposesTheRowAndAsksTheEditor(t *testing.T) {
 		proposed.Row["contact"] != "see ORCID page" || proposed.Row["languages"] != "R, Python" {
 		t.Errorf("the row is %+v", proposed.Row)
 	}
+	if proposed.Row["registration"] != "7" {
+		t.Errorf("the row does not record the registration issue: %+v", proposed.Row)
+	}
 	if !strings.Contains(proposed.Body, "#7") || !strings.Contains(proposed.Body, "`@nuest`") ||
 		strings.Contains(proposed.Title, "@") {
 		t.Errorf("the pull request is %q / %q", proposed.Title, proposed.Body)

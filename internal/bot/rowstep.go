@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strconv"
 	"strings"
 
 	"github.com/codecheckers/chekhov/internal/command"
@@ -109,8 +110,13 @@ func (s *Server) stepRow(ctx context.Context, event mention, report registration
 // check brings up to date, so that an update does not rewrite the title.
 func rowProposal(row registration.Row, issue int, body string) github.RowProposal {
 	file := registration.RegistrationList
+	cells := row.Cells()
+	// The registrant posts nine columns; the list's tenth is the issue they
+	// posted them in, which is only the bot's to know. A list without the
+	// column ignores it: a row is written by the file's own header.
+	cells[registration.RegistrationColumn] = strconv.Itoa(issue)
 	return github.RowProposal{
-		Row: row.Cells(),
+		Row: cells,
 		// Defused as the body is: the name is the registrant's own text.
 		Title:   command.Defuse(command.ListPullRequestTitle(row.Name, file)),
 		Message: command.ListCommitMessage(row.Login(), file, issue),

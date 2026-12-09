@@ -91,3 +91,21 @@ func TestSuggestionsReplyProtectsTheTable(t *testing.T) {
 		t.Errorf("a name out of the lists mentions an account:\n%s", reply)
 	}
 }
+
+func TestSuggestionsReplyLinksTheRegistration(t *testing.T) {
+	reply := SuggestionsReply(Suggestions{
+		Considered: 2, ListsRepository: "a-made-up-org/lists",
+		Candidates: []Candidate{
+			{Handle: "a-codechecker", Name: "A", Why: "R", Registration: "92"},
+			{Handle: "a-newcomer", Name: "B", Why: "R"},
+		}})
+	for _, want := range []string{
+		"| Handle | Codechecker | Declares | Registration |",
+		"[a-made-up-org/lists#92](https://github.com/a-made-up-org/lists/issues/92)",
+		"| R | - |",
+	} {
+		if !strings.Contains(reply, want) {
+			t.Errorf("the reply lacks %q:\n%s", want, reply)
+		}
+	}
+}

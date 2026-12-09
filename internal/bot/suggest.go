@@ -124,10 +124,12 @@ func (s *Server) suggestCodecheckers(ctx context.Context, event mention, parsed 
 		Matched:         ranking.Matched,
 		Considered:      len(codecheckers),
 		Undistinguished: ranking.Undistinguished,
+		ListsRepository: s.Settings.ListsRepository(),
 	}
 	for _, candidate := range ranking.Suggested {
 		reply.Candidates = append(reply.Candidates, command.Candidate{
 			Handle: candidate.Handle, Name: candidate.Name, Why: candidate.Why(),
+			Registration: candidate.Registration,
 		})
 	}
 	for _, out := range ranking.LeftOut {

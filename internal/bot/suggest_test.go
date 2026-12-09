@@ -330,3 +330,17 @@ func TestSuggestSaysWhatItReadEvenWhenItFoundNothing(t *testing.T) {
 		t.Errorf("the reply does not say the DOI failed:\n%s", reply)
 	}
 }
+
+func TestSuggestLinksTheRegistrationTheListRecords(t *testing.T) {
+	server, _ := testServer(t)
+	stub := listing(t, server)
+	stub.Text(listPath, "name,handle,ORCID,contact,fields,languages,ecr_until,ecr_checked,fediverse,registration\n"+
+		"A Codechecker,@a-codechecker,0000-0000-0000-0001,see ORCID page,geospatial data analysis,"+
+		"\"R, Python\",NA,NA,,92\n")
+
+	reply := answer(t, server, command.CodecheckersSuggest, []string{"codecheckers/demo"}, "")
+	want := "/issues/92)"
+	if !strings.Contains(reply, want) {
+		t.Errorf("the registration in the list is not linked (%q):\n%s", want, reply)
+	}
+}

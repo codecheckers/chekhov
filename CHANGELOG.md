@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.57.0] - 2026-12-09
+
+### Added
+
+- `codecheckers suggest` shows a Registration column linking each candidate to
+  their registration issue, as the `registration` column of `codecheckers.csv`
+  records it; `include` writes the number into the row it proposes. A list
+  without the column, or a row without a number, shows a dash.
+
 ## [0.56.2] - 2026-12-04
 
 ### Changed

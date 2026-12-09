@@ -16,6 +16,7 @@ package suggest
 import (
 	"fmt"
 	"sort"
+	"strconv"
 	"strings"
 
 	"github.com/codecheckers/chekhov/config"
@@ -34,6 +35,11 @@ type Codechecker struct {
 	Languages []string
 	// List is the URL the row came from, so a reply can say which list.
 	List string
+	// Registration is the number of their registration issue in the lists
+	// repository, from the list's `registration` column; empty when the list
+	// has none or the cell is not a number. Nothing guesses it from who
+	// opened what: the list is the record.
+	Registration string
 }
 
 // Load reads every configured codechecker list.
@@ -63,16 +69,29 @@ func Load(services *check.Services, settings *config.Settings) ([]Codechecker, [
 			}
 			seen[handle] = true
 			codecheckers = append(codecheckers, Codechecker{
-				Name:      strings.TrimSpace(row["name"]),
-				Handle:    handle,
-				ORCID:     check.ORCIDDigits(firstOf(row, "ORCID", "orcid")),
-				Fields:    terms(row["fields"]),
-				Languages: terms(row["languages"]),
-				List:      lists[i],
+				Name:         strings.TrimSpace(row["name"]),
+				Handle:       handle,
+				ORCID:        check.ORCIDDigits(firstOf(row, "ORCID", "orcid")),
+				Fields:       terms(row["fields"]),
+				Languages:    terms(row["languages"]),
+				List:         lists[i],
+				Registration: registrationNumber(row["registration"]),
 			})
 		}
 	}
 	return codecheckers, unread
+}
+
+// registrationNumber is an issue number as the list's cell writes it, or empty
+// for a cell that is not one: a link or a note there would otherwise be
+// copied into a reply as if it were a number.
+func registrationNumber(cell string) string {
+	n, err := strconv.Atoi(strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(cell), "#")))
+	if err != nil || n <= 0 {
+		return ""
+	}
+	// Written back out, so that "+5" or "007" is not copied into a link.
+	return strconv.Itoa(n)
 }
 
 // terms splits a declared list of fields or languages. The lists write them

@@ -964,6 +964,9 @@ type Candidate struct {
 	Name   string
 	// Why is what they share with this check, in words.
 	Why string
+	// Registration is the number of their registration issue in the lists
+	// repository, or empty when the list does not record it.
+	Registration string
 }
 
 // A LeftOut is somebody deliberately not suggested, and the reason.
@@ -975,7 +978,10 @@ type LeftOut struct {
 // Suggestions is the answer to "@chekhovbot codecheckers suggest".
 type Suggestions struct {
 	Candidates []Candidate
-	LeftOut    []LeftOut
+	// ListsRepository is owner/repo of the lists, where the registration
+	// issues are; without it the column has nothing to link to.
+	ListsRepository string
+	LeftOut         []LeftOut
 	// Read is what the evidence was taken from, in words.
 	Read []string
 	// Unread is what could not be read, and why; the command answers with
@@ -1012,10 +1018,11 @@ func SuggestionsReply(s Suggestions) string {
 	} else {
 		fmt.Fprintf(&reply, "%s, of %d listed:\n\n",
 			describeShortlist(len(s.Candidates), s.Matched), s.Considered)
-		reply.WriteString("| Handle | Codechecker | Declares |\n|---|---|---|\n")
+		reply.WriteString("| Handle | Codechecker | Declares | Registration |\n|---|---|---|---|\n")
 		for _, candidate := range s.Candidates {
-			fmt.Fprintf(&reply, "| `@%s` | %s | %s |\n", candidate.Handle,
-				oneLine(WithoutMentions(candidate.Name)), oneLine(candidate.Why))
+			fmt.Fprintf(&reply, "| `@%s` | %s | %s | %s |\n", candidate.Handle,
+				oneLine(WithoutMentions(candidate.Name)), oneLine(candidate.Why),
+				registrationLink(s.ListsRepository, candidate.Registration))
 		}
 		if s.Undistinguished {
 			reply.WriteString("\nAll matches share the same terms. " +
@@ -1045,6 +1052,16 @@ func SuggestionsReply(s Suggestions) string {
 		fmt.Fprintf(&reply, "\nCould not read %s.\n", oneLine(problem))
 	}
 	return reply.String()
+}
+
+// registrationLink is a candidate's registration issue as a link, or a dash
+// when the list does not record one. The number is the list's own and was
+// checked to be digits when it was read; the repository is the settings'.
+func registrationLink(repository, number string) string {
+	if repository == "" || number == "" {
+		return "-"
+	}
+	return fmt.Sprintf("[%s#%s](https://github.com/%s/issues/%s)", repository, number, repository, number)
 }
 
 // WithoutMentions writes an at sign so that it cannot notify anybody.
