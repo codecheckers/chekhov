@@ -1061,7 +1061,10 @@ func registrationLink(repository, number string) string {
 	if repository == "" || number == "" {
 		return "-"
 	}
-	return fmt.Sprintf("[%s#%s](https://github.com/%s/issues/%s)", repository, number, repository, number)
+	// redirect.github.com is GitHub's own way to link without leaving a
+	// "mentioned this" event on the issue: asking who could check a paper must
+	// not write on the registration of everybody it names.
+	return fmt.Sprintf("[%s#%s](https://redirect.github.com/%s/issues/%s)", repository, number, repository, number)
 }
 
 // WithoutMentions writes an at sign so that it cannot notify anybody.

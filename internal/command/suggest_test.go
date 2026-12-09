@@ -101,7 +101,7 @@ func TestSuggestionsReplyLinksTheRegistration(t *testing.T) {
 		}})
 	for _, want := range []string{
 		"| Handle | Codechecker | Declares | Registration |",
-		"[a-made-up-org/lists#92](https://github.com/a-made-up-org/lists/issues/92)",
+		"[a-made-up-org/lists#92](https://redirect.github.com/a-made-up-org/lists/issues/92)",
 		"| R | - |",
 	} {
 		if !strings.Contains(reply, want) {

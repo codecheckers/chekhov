@@ -104,7 +104,7 @@ func (s *Server) proposeListing(ctx context.Context, event mention, row registra
 		command.Defuse(command.ListPullRequestBody(row.Login(), file, event.Issue, event.Author))))
 	switch {
 	case errors.Is(err, github.ErrRowExists):
-		return command.AlreadyListed(row.Login(), file)
+		return s.recordRegistration(ctx, event, writer, row)
 	case errors.Is(err, github.ErrBranchNotOurs) && open.Number != 0:
 		// Somebody's commits on the bot's branch, and its pull request open:
 		// theirs to finish, which may have changed the row.
@@ -127,6 +127,26 @@ func (s *Server) proposeListing(ctx context.Context, event mention, row registra
 		}
 	}
 	return opened + s.requestReview(ctx, event.Repository, pull.Number, row.Login(), event.Author)
+}
+
+// recordRegistration is what asking to include somebody the list has a row for
+// comes to: when the row has no registration issue, a pull request fills that
+// one cell in - the row was written before the column, or by hand - and
+// otherwise there is nothing to do.
+func (s *Server) recordRegistration(ctx context.Context, event mention, writer Registering, row registration.Row) string {
+	file := registration.RegistrationList
+	pull, err := writer.ProposeRow(ctx, event.Repository, cellProposal(row, event.Issue, event.Author))
+	switch {
+	case errors.Is(err, github.ErrNothingToFill), errors.Is(err, github.ErrRowExists):
+		return command.AlreadyListed(row.Login(), file)
+	case errors.Is(err, github.ErrBranchNotOurs):
+		return command.ListBranchNotOurs(pull.Branch)
+	case err != nil:
+		s.Logger.Warn("the pull request recording the registration could not be opened", "repository", event.Repository, "issue", event.Issue, "error", err)
+		return command.ListPullRequestFailed(failure(err))
+	}
+	return command.ListCellOpened(file, pull.Number, pull.Unchanged) +
+		s.requestReview(ctx, event.Repository, pull.Number, row.Login(), event.Author)
 }
 
 // Reviewing is the part of the lists' reply path that asks for a review of

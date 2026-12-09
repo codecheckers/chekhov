@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.58.0] - 2026-12-09
+
+### Added
+
+- `include` for somebody the list has a row for already, with no number in the
+  `registration` column, opens a pull request filling in that one cell.
+
+### Changed
+
+- The Registration column of `codecheckers suggest` links through
+  `redirect.github.com`, so a suggestion leaves no "mentioned this" event on
+  anybody's registration issue.
+
 ## [0.57.0] - 2026-12-09
 
 ### Added

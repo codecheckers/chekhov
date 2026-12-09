@@ -189,6 +189,33 @@ func ListCommitMessage(login, file string, issue int) string {
 	return fmt.Sprintf("add %s to %s, registered in #%d", login, file, issue)
 }
 
+// ListCellTitle, ListCellMessage and ListCellBody are the pull request that
+// records the registration issue of somebody the list has a row for already,
+// whose cell for it is empty.
+func ListCellTitle(name, file string) string {
+	return fmt.Sprintf("Record the registration of %s in %s", name, file)
+}
+
+func ListCellMessage(login, file string, issue int) string {
+	return fmt.Sprintf("record the registration of %s in %s, registered in #%d", login, file, issue)
+}
+
+func ListCellBody(handle, file string, issue int, by string) string {
+	return fmt.Sprintf("%s has a row in `%s` with no registration issue; this fills it in with #%d, "+
+		"as %s asked with `%s %s`. Nothing else in the file changes.\n\n"+
+		"An editor reviews and merges it; I merge nothing.\n",
+		mention(handle), file, issue, mention(by), Bot, Include)
+}
+
+// ListCellOpened is that pull request, opened or brought up to date.
+func ListCellOpened(file string, number int, unchanged bool) string {
+	did := "Opened the pull request recording this registration in"
+	if unchanged {
+		did = "The pull request already records this registration in"
+	}
+	return Item(fmt.Sprintf("✔ %s `%s`: #%d. An editor merges it.", did, file, number))
+}
+
 // ListPullRequestBody says where the row came from and who asked. It shows
 // no row: the diff does, and a contact is never repeated anywhere else.
 func ListPullRequestBody(handle, file string, issue int, by string) string {

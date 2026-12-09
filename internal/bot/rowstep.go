@@ -124,6 +124,19 @@ func rowProposal(row registration.Row, issue int, body string) github.RowProposa
 	}
 }
 
+// cellProposal is the pull request that records the registration issue in the
+// row the list already has for the registrant: the one cell, and nothing else.
+func cellProposal(row registration.Row, issue int, by string) github.RowProposal {
+	file := registration.RegistrationList
+	return github.RowProposal{
+		Row:        map[string]string{"handle": row.Handle, registration.RegistrationColumn: strconv.Itoa(issue)},
+		FillColumn: registration.RegistrationColumn,
+		Title:      command.Defuse(command.ListCellTitle(row.Name, file)),
+		Message:    command.ListCellMessage(row.Login(), file, issue),
+		Body:       command.Defuse(command.ListCellBody(row.Login(), file, issue, by)),
+	}
+}
+
 // updateRow brings the row on the bot's branch up to date from the
 // registration, keeping the pull request's body, which says who asked for it:
 // whether it changed - or stop, with the line saying why, when the pull

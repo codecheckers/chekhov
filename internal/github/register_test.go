@@ -656,3 +656,42 @@ func TestTheGuardLetsThroughOnlyTheDraftMutations(t *testing.T) {
 		t.Errorf("reached the server: %q", writes)
 	}
 }
+
+func TestWithCellFillsOneEmptyCellAndTouchesNothingElse(t *testing.T) {
+	text := "# a comment\nname,handle,fields,registration\n" +
+		"Ada,@made-up-ada,\"R, Python\",\n" +
+		"Bo,@made-up-bo,perl,7\n" +
+		"Cy,@made-up-cy,short"
+	file := ListRows("codecheckers.csv")
+
+	got, err := withCell(text, file, map[string]string{"handle": "@Made-Up-Ada", "registration": "92"}, "registration")
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := strings.Replace(text, "\"R, Python\",\n", "\"R, Python\",92\n", 1)
+	if got != want {
+		t.Errorf("got\n%s\nwant\n%s", got, want)
+	}
+
+	// A row written before the column existed is padded, and the last line
+	// of a file without a final newline stays without one.
+	got, err = withCell(text, file, map[string]string{"handle": "@made-up-cy", "registration": "5"}, "registration")
+	if err != nil || got != text+",5" {
+		t.Errorf("got %q, %v", got, err)
+	}
+}
+
+func TestWithCellLeavesAFilledCellAndAMissingColumn(t *testing.T) {
+	file := ListRows("codecheckers.csv")
+	filled := "name,handle,registration\nBo,@made-up-bo,7\n"
+	if _, err := withCell(filled, file, map[string]string{"handle": "@made-up-bo", "registration": "9"}, "registration"); !errors.Is(err, ErrNothingToFill) {
+		t.Errorf("a filled cell was overwritten: %v", err)
+	}
+	without := "name,handle\nBo,@made-up-bo\n"
+	if _, err := withCell(without, file, map[string]string{"handle": "@made-up-bo", "registration": "9"}, "registration"); !errors.Is(err, ErrNothingToFill) {
+		t.Errorf("a file without the column was changed: %v", err)
+	}
+	if _, err := withCell(filled, file, map[string]string{"handle": "@made-up-nobody", "registration": "9"}, "registration"); err == nil || errors.Is(err, ErrNothingToFill) {
+		t.Errorf("a row that is not there: %v", err)
+	}
+}

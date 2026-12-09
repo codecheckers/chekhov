@@ -7,6 +7,7 @@ import (
 	"encoding/csv"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"net/url"
 	"regexp"
@@ -92,6 +93,11 @@ type RowProposal struct {
 	// Certificate of a register row, the handle of a codechecker - names the
 	// branch and is checked against the file.
 	Row map[string]string
+	// FillColumn, when set, makes this a proposal to fill one cell of a row
+	// the file already has, rather than to add a row: the cell of that column
+	// is set to Row's value for it, and only if it is empty. Row's key says
+	// whose row.
+	FillColumn string
 	// Title and Body are the pull request's, and Message the commit's.
 	Title, Body, Message string
 }
@@ -123,6 +129,10 @@ type RowPullRequest struct {
 // ErrRowExists is a key - a certificate, a handle - the default branch's file
 // already has a row for.
 var ErrRowExists = errors.New("the file already has a row for it")
+
+// ErrNothingToFill is a cell the proposal would fill, and the file does not
+// need it filled: the row has a value there, or the file has no such column.
+var ErrNothingToFill = errors.New("the row has no empty cell to fill")
 
 // ErrBranchNotOurs is a row's branch with commits by somebody other than the
 // bot, which asking again would otherwise throw away.
@@ -168,7 +178,12 @@ func (c *Client) ProposeRow(ctx context.Context, repository string, proposal Row
 	if err != nil {
 		return RowPullRequest{}, err
 	}
-	content, err := withRow(text, file, proposal.Row)
+	var content string
+	if proposal.FillColumn != "" {
+		content, err = withCell(text, file, proposal.Row, proposal.FillColumn)
+	} else {
+		content, err = withRow(text, file, proposal.Row)
+	}
 	if err != nil {
 		return RowPullRequest{}, err
 	}
@@ -303,6 +318,84 @@ func withRow(text string, file RowFile, row map[string]string) (string, error) {
 		}
 	}
 	return text + line.String(), nil
+}
+
+// withCell is the file with one empty cell of an existing row filled in, and
+// nothing else touched: the row is found by its key, and only its own line is
+// written again, so that the diff is the one cell. The row is padded to the
+// header's width, as a row written before the column existed is shorter.
+func withCell(text string, file RowFile, row map[string]string, column string) (string, error) {
+	reader := csv.NewReader(strings.NewReader(text))
+	reader.Comment = '#'
+	reader.FieldsPerRecord = -1
+	var header []string
+	lines := lineOffsets(text)
+	for {
+		record, err := reader.Read()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return "", fmt.Errorf("the file is not CSV I can read: %w", err)
+		}
+		end := int(reader.InputOffset())
+		if header == nil {
+			header = make([]string, len(record))
+			for i, name := range record {
+				header[i] = strings.TrimSpace(strings.TrimPrefix(name, "\ufeff"))
+			}
+			continue
+		}
+		key, err := columnIn(header, file.key)
+		if err != nil {
+			return "", err
+		}
+		if key >= len(record) || !file.sameKey(record[key], row[file.key]) {
+			continue
+		}
+		cell, err := columnIn(header, column)
+		if err != nil {
+			return "", ErrNothingToFill
+		}
+		for len(record) < len(header) {
+			record = append(record, "")
+		}
+		if strings.TrimSpace(record[cell]) != "" || row[column] == "" {
+			return "", ErrNothingToFill
+		}
+		record[cell] = row[column]
+
+		line, _ := reader.FieldPos(0)
+		start := lines[line-1]
+		var out bytes.Buffer
+		writer := csv.NewWriter(&out)
+		writer.UseCRLF = strings.Contains(text, "\r\n")
+		if err := writer.Write(record); err != nil {
+			return "", err
+		}
+		writer.Flush()
+		written := out.String()
+		if !strings.HasSuffix(text[start:end], "\n") {
+			// The last line of a file without a final newline stays so.
+			written = strings.TrimRight(written, "\r\n")
+		}
+		return text[:start] + written + text[end:], nil
+	}
+	if header == nil {
+		return "", errors.New("the file is empty")
+	}
+	return "", fmt.Errorf("the file has no row for %s", row[file.key])
+}
+
+// lineOffsets are the byte offsets at which each line of the text starts.
+func lineOffsets(text string) []int {
+	starts := []int{0}
+	for i, c := range text {
+		if c == '\n' {
+			starts = append(starts, i+1)
+		}
+	}
+	return starts
 }
 
 // holds reports whether the branch already is the row on the base: its one

@@ -21,6 +21,11 @@ type listWriter struct {
 	recorder
 	proposed []github.RowProposal
 	refuse   error
+	// listed is a list that has the row already: adding it is refused, and
+	// filling its cell goes through unless fillErr says there is nothing to
+	// fill.
+	listed  bool
+	fillErr error
 	// open is a pull request already adding the row, by somebody else
 	// when its By is set.
 	open    github.RowPullRequest
@@ -81,6 +86,12 @@ func (l *listWriter) ProposeRow(_ context.Context, repository string, proposal g
 	}
 	if l.refuse != nil {
 		return github.RowPullRequest{Branch: "codechecker-a-made-up-registrant"}, l.refuse
+	}
+	if l.listed && proposal.FillColumn == "" {
+		return github.RowPullRequest{}, github.ErrRowExists
+	}
+	if l.fillErr != nil && proposal.FillColumn != "" {
+		return github.RowPullRequest{}, l.fillErr
 	}
 	l.proposed = append(l.proposed, proposal)
 	return github.RowPullRequest{Number: 12, Updated: len(l.proposed) > 1 || l.open.Number == 12,
@@ -931,5 +942,37 @@ func TestIncludeAfterTheMergeWelcomesAtOnce(t *testing.T) {
 	server.nudge(context.Background())
 	if lists.count() != said {
 		t.Errorf("welcomed twice:\n%s", lists.last())
+	}
+}
+
+// A row the list has from before the registration column gets a pull request
+// filling that one cell, rather than only being told it is listed.
+func TestIncludeRecordsTheRegistrationOfARowTheListAlreadyHas(t *testing.T) {
+	server, _, lists := including(t)
+	lists.listed = true
+
+	reply := includeBy(t, server, lists, "nuest")
+	says(t, reply, "Opened the pull request recording this registration in `codecheckers.csv`: #12")
+	saysNot(t, reply, "so there is no pull request")
+	if len(lists.proposed) != 1 {
+		t.Fatalf("proposed %d, want the one cell", len(lists.proposed))
+	}
+	fill := lists.proposed[0]
+	if fill.FillColumn != "registration" || fill.Row["registration"] != "7" || fill.Row["handle"] != "@a-made-up-registrant" {
+		t.Errorf("the proposal is %+v", fill)
+	}
+	if len(fill.Row) != 2 || strings.Contains(fill.Title, "@") || strings.Contains(fill.Body, " @") {
+		t.Errorf("more than the cell, or a mention: %+v", fill)
+	}
+}
+
+func TestIncludeLeavesARowThatHasItsRegistration(t *testing.T) {
+	server, _, lists := including(t)
+	lists.listed, lists.fillErr = true, github.ErrNothingToFill
+
+	reply := includeBy(t, server, lists, "nuest")
+	says(t, reply, "has a row for `@a-made-up-registrant`, so there is no pull request")
+	if len(lists.proposed) != 0 {
+		t.Errorf("proposed %d", len(lists.proposed))
 	}
 }
