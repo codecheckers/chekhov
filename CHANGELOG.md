@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.58.1] - 2026-12-09
+
+### Fixed
+
+- `include` for somebody already on the list now fills in their empty
+  `registration` cell; it only did so when the row appeared between two reads.
+
 ## [0.58.0] - 2026-12-09
 
 ### Added

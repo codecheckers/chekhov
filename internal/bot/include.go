@@ -55,8 +55,13 @@ func (s *Server) include(ctx context.Context, event mention) answered {
 	out.WriteString(command.IncludeWarnings(report))
 	if report.Listed() {
 		// The pull request was merged, or the row was there before: the
-		// organisation's half is what is left to look at.
-		out.WriteString(command.AlreadyListed(login, registration.RegistrationList))
+		// organisation's half is what is left to look at - and a row from
+		// before the registration column is given its number.
+		if writer, ok := s.Lists.(Registering); ok {
+			out.WriteString(s.recordRegistration(ctx, event, writer, report.Row))
+		} else {
+			out.WriteString(command.AlreadyListed(login, registration.RegistrationList))
+		}
 	} else {
 		out.WriteString(s.proposeListing(ctx, event, report.Row))
 	}

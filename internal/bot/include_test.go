@@ -272,6 +272,8 @@ func TestIncludeNamesABranchThatIsNotItsOwn(t *testing.T) {
 // listing is done, not a reason to stop.
 func TestIncludeAfterTheRowWasMergedStillDoesTheTeam(t *testing.T) {
 	server, org, lists := including(t)
+	// A list without the column, as the writer finds it, has nothing to fill.
+	lists.fillErr = github.ErrNothingToFill
 	stubbed, _, _, stub := listsServer(t)
 	stub.Handle("/lists/codecheckers.csv", func(w http.ResponseWriter, _ *http.Request) {
 		_, _ = w.Write([]byte("name,handle,ORCID,contact,fields,languages,ecr_until,ecr_checked,fediverse\n" +
@@ -284,6 +286,25 @@ func TestIncludeAfterTheRowWasMergedStillDoesTheTeam(t *testing.T) {
 	says(t, reply, "has a row for `@a-made-up-registrant`", "I have put `@a-made-up-registrant` in `codecheckers/codecheckers`")
 	if len(lists.proposed) != 0 {
 		t.Errorf("proposed a row that is merged: %+v", lists.proposed)
+	}
+}
+
+// A row the list has, whose registration cell is empty, is given its number
+// even though nothing is left to add: the row was there before the column.
+func TestIncludeFillsTheCellOfARowThatIsListedAlready(t *testing.T) {
+	server, org, lists := including(t)
+	stubbed, _, _, stub := listsServer(t)
+	stub.Handle("/lists/codecheckers.csv", func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte("name,handle,ORCID,contact,fields,languages,ecr_until,ecr_checked,fediverse,registration\n" +
+			registrationRow + ",\n"))
+	})
+	server.Services, server.Settings.Chekhov.Lists.Files = stubbed.Services, stubbed.Settings.Chekhov.Lists.Files
+	org.members[madeUpRegistrar] = true
+
+	reply := includeBy(t, server, lists, "nuest")
+	says(t, reply, "Opened the pull request recording this registration in `codecheckers.csv`: #12")
+	if len(lists.proposed) != 1 || lists.proposed[0].FillColumn != "registration" {
+		t.Errorf("proposed %+v", lists.proposed)
 	}
 }
 
@@ -924,6 +945,8 @@ func TestIncludeAfterTheMergeWelcomesAtOnce(t *testing.T) {
 	server, org, lists := sweepingLists(t, day, registrationRow+"\n")
 	org.members[madeUpRegistrar], org.inTeam[madeUpRegistrar] = true, true
 	lists.thread = nil
+	// A list without the column, as the writer finds it, has nothing to fill.
+	lists.fillErr = github.ErrNothingToFill
 
 	eventType, payload := registrationEvent(testLists, registrationRow, "@chekhovbot include", "nuest", "registration")
 	deliverEvent(t, server, eventType, payload)
