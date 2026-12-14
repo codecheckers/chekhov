@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.60.1] - 2026-12-14
+
+### Fixed
+
+- The certificate record line of `status` reads as one sentence when both
+  curation policy items and register rules need attention (register#228).
+
 ## [0.60.0] - 2026-12-14
 
 ### Added

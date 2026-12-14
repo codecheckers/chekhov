@@ -156,14 +156,21 @@ func AuditLine(a Audit) string {
 	symbol, finding := "✔", "and follows the curation policy"
 	var open []string
 	if failed > 0 {
-		open = append(open, fmt.Sprintf("%d of %d curation policy items need attention", failed, len(a.Policy)))
+		open = append(open, fmt.Sprintf("%d of %d curation policy items", failed, len(a.Policy)))
 	}
-	if len(a.Rules) > 0 {
-		open = append(open, fmt.Sprintf("register rules on it need attention: %d", len(a.Rules)))
+	rules := len(a.Rules)
+	if rules > 0 {
+		open = append(open, fmt.Sprintf("%d register rule%s", rules, plural(rules)))
+	}
+	// One verb for the whole list, singular only for a single rule alone.
+	needs := "need"
+	if failed == 0 && rules == 1 {
+		needs = "needs"
 	}
 	switch {
 	case len(open) > 0:
-		symbol, finding = "✖", fmt.Sprintf("but %s - `%s %s` lists them", strings.Join(open, " and "), Bot, CheckZenodo)
+		symbol, finding = "✖", fmt.Sprintf("but %s %s attention - `%s %s` says more",
+			strings.Join(open, " and "), needs, Bot, CheckZenodo)
 	case skipped > 0:
 		symbol, finding = "…", fmt.Sprintf("with %d of %d items not checked - `%s %s` lists them",
 			skipped, len(a.Policy), Bot, CheckZenodo)

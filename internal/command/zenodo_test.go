@@ -24,7 +24,15 @@ func TestAuditLine(t *testing.T) {
 		},
 		"a rule to fix": {
 			Audit{Policy: []AuditItem{passing}, Rules: []RuleLine{{ID: "CC-REP-004"}}},
-			[]string{"✖ ", "register rules on it need attention: 1", "check zenodo"},
+			[]string{"✖ ", "but 1 register rule needs attention", "check zenodo"},
+		},
+		"rules to fix": {
+			Audit{Policy: []AuditItem{passing}, Rules: []RuleLine{{ID: "CC-REP-004"}, {ID: "CC-REP-005"}}},
+			[]string{"but 2 register rules need attention"},
+		},
+		"items and a rule to fix": {
+			Audit{Policy: []AuditItem{passing, failing}, Rules: []RuleLine{{ID: "CC-REP-004"}}},
+			[]string{"but 1 of 2 curation policy items and 1 register rule need attention"},
 		},
 		"not all checked": {
 			Audit{Policy: []AuditItem{passing, unchecked}},
