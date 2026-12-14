@@ -1188,7 +1188,7 @@ func notInTheOrganisation(handle, organisation string, role Role) string {
 		return fmt.Sprintf("`@%s` is not in the `%s` organisation yet.\n", handle, organisation)
 	}
 	return fmt.Sprintf("`@%s` is not in the `%s` organisation yet, so I have not made them "+
-		"the %s of this check: somebody outside the organisation cannot hold a role on one.\n",
+		"the %s of this check: that role is for members of the organisation.\n",
 		handle, organisation, role)
 }
 

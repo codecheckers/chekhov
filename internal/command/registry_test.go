@@ -347,13 +347,13 @@ func TestTheRequestToTheOwnersSurvivesAnEmptyList(t *testing.T) {
 	}
 }
 
-// Only a role that puts somebody in a team may promise one. An author is not a
-// codechecker, and the handling editor is an editor already.
+// Only a role that puts somebody in a team may promise one. The handling editor
+// is an editor already.
 func TestTheRequestPromisesNoTeamForARoleThatNeedsNone(t *testing.T) {
-	reply := OutsideReply(OutsideRequest{Handle: "a-made-up-author", Role: RoleAuthor,
+	reply := OutsideReply(OutsideRequest{Handle: "a-made-up-editor", Role: RoleHandlingEditor,
 		Organisation: "codecheckers", Owners: []string{"an-owner"}})
 	if strings.Contains(reply, "I put them in") {
-		t.Errorf("the reply promises a team for an author:\n%s", reply)
+		t.Errorf("the reply promises a team for the handling editor:\n%s", reply)
 	}
 	if !strings.Contains(reply, "@an-owner") {
 		t.Errorf("the owners are still asked to invite them:\n%s", reply)

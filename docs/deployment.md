@@ -492,7 +492,8 @@ without commenting on an issue; the `commands` reply links to it, at the
 
 When first deploying 0.50.0, look through the open checks for people who ask
 the bot and are no longer answered - an author outside the organisation who
-neither opened the issue nor is assigned to it - and `allowlist add` them. Look
+neither opened the issue nor is assigned to it - and `assign` them `as author`
+(from 0.58.3), or `allowlist add` somebody who is not one. Look
 for automation commenting commands too: a person's account it posts as can be
 added the same way, but a GitHub App or Actions account (`…[bot]`) cannot be
 added or given a role, and is answered only on an issue it opened or is

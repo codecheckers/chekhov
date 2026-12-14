@@ -934,12 +934,21 @@ func (s *Server) assign(ctx context.Context, event mention, parsed command.Comma
 			handle, required.Description(), role))
 	}
 
-	// Somebody outside the organisation cannot hold a role on a check, and
+	// Somebody outside the organisation can hold no role but the author's, and
 	// only an owner can invite them in - so the role is not recorded and the
 	// owners are asked instead. A question that could not be answered records
 	// the role and touches no team; see Server.membership.
 	inside, known := s.membership(ctx, handle)
-	if known && !inside {
+	outside := known && !inside
+	if outside && role.NeedsMembership() {
+		// Nobody is invited for a role this check cannot give them: an author
+		// is on the record without being a member. A record that cannot be
+		// trusted says nothing here, and is refused when the role is recorded.
+		if record, err := s.trustedRecord(ctx, event); err == nil {
+			if _, _, err := record.Grant(role, handle); err != nil && !errors.Is(err, people.ErrUnchanged) {
+				return said(recordFailure("the role", err))
+			}
+		}
 		// Where they will end up, worked out once: the reply promises it and
 		// the record carries it. The ask carries that record, so that the
 		// nightly sweep can finish the job once they have joined.
@@ -962,6 +971,16 @@ func (s *Server) assign(ctx context.Context, event mention, parsed command.Comma
 		return answered{body: s.outsideReply(ctx, event.Author, handle, role, destination), follow: follow}
 	}
 
+	var ended *followup.Record
+	if outside {
+		// The role lets them ask the bot here, so a mistyped handle that
+		// names nobody is caught, as `allowlist add` does.
+		if err := s.noAccount(ctx, handle); err != nil {
+			return said(command.NotDone(fmt.Sprintf("make them the %s of this check", role), whyNot(err)) + "\n")
+		}
+		ended = s.endedAsk(ctx, event, handle, role)
+	}
+
 	replaced := ""
 	_, err = s.checks(event).Update(ctx, event.Repository, event.Issue, func(record people.Record) (people.Record, error) {
 		var err error
@@ -980,7 +999,7 @@ func (s *Server) assign(ctx context.Context, event mention, parsed command.Comma
 			// a label put back by hand: asking again is how it comes off.
 			reply = withNote(reply, s.queueLabel(ctx, event, handle))
 		}
-		return said(withNote(reply, s.teamNote(ctx, event, handle, role, team, inside)))
+		return answered{body: withNote(reply, s.teamNote(ctx, event, handle, role, team, inside)), follow: ended}
 	case errors.Is(err, people.ErrTampered):
 		return said(tamperedReply(err))
 	case err != nil:
@@ -993,8 +1012,22 @@ func (s *Server) assign(ctx context.Context, event mention, parsed command.Comma
 	if role == command.RoleAssignedCodechecker {
 		onTheIssue = s.codecheckerRecorded(ctx, event, handle, replaced)
 	}
-	return said(withNote(command.AssignedReply(role, handle, replaced, onTheIssue, event.Author, time.Now()),
-		s.teamNote(ctx, event, handle, role, team, inside)))
+	return answered{body: withNote(command.AssignedReply(role, handle, replaced, onTheIssue, event.Author, time.Now()),
+		s.teamNote(ctx, event, handle, role, team, inside)), follow: ended}
+}
+
+// endedAsk settles an ask to the owners that recording this role leaves
+// without a purpose: one for the role itself, since before 0.58.3 an author
+// was asked in too (register#204), or for a role that conflicts with it. Nil
+// when there is none; `invite`'s ask, for no role, still stands.
+func (s *Server) endedAsk(ctx context.Context, event mention, handle string, role command.Role) *followup.Record {
+	prior, _ := s.newestAsk(ctx, event, handle)
+	wanted := command.Role(prior.Role)
+	if _, _, conflicts := (command.Roles{role}).Conflict(wanted); wanted != role && !conflicts {
+		return nil
+	}
+	prior.Settled = true
+	return s.followUp(event, prior)
 }
 
 // remove takes a role away again.

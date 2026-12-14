@@ -54,12 +54,16 @@ var grantable = []struct {
 	// Requires is the standing role somebody has to hold already before a
 	// check can give them this one, empty when anybody may hold it.
 	Requires Role
+	// Outside says the role is open to somebody who is not in the
+	// organisation. Only writing the paper is: an author joins no team, and
+	// every author a member is membership nobody needs (register#204).
+	Outside bool
 }{
 	{Role: RoleEditor, Description: "editors", Standing: true},
 	{Role: RoleCodechecker, Description: "codecheckers", Standing: true},
 	{Role: RoleHandlingEditor, Description: "the handling editor", Requires: RoleEditor},
 	{Role: RoleAssignedCodechecker, Description: "the assigned codechecker"},
-	{Role: RoleAuthor, Description: "the paper's authors"},
+	{Role: RoleAuthor, Description: "the paper's authors", Outside: true},
 }
 
 // conflicts are the roles one person cannot hold at once on the same check.
@@ -125,6 +129,17 @@ func (r Role) Requires() (Role, bool) {
 		}
 	}
 	return "", false
+}
+
+// NeedsMembership reports whether somebody has to be in the organisation to
+// hold a role, which is so for a role nobody knows too.
+func (r Role) NeedsMembership() bool {
+	for _, known := range grantable {
+		if known.Role == r {
+			return !known.Outside
+		}
+	}
+	return true
 }
 
 // Roles are everything one person is on one check.

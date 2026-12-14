@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.58.3] - 2026-12-14
+
+### Fixed
+
+- `assign @user as author` records an author who is not in the organisation at
+  once, instead of asking the owners to invite them; the handle has to be a
+  person's GitHub account (register#204).
+
 ## [0.58.2] - 2026-12-14
 
 ### Fixed

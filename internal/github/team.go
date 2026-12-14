@@ -338,8 +338,8 @@ func (c *Client) Owners(ctx context.Context, organisation string) ([]string, err
 // InOrganisation reports whether somebody is a member of the organisation.
 //
 // The question `assign` has to ask before anything else: somebody outside the
-// organisation cannot hold a role on a check, and only an owner can invite
-// them in.
+// organisation can hold no role on a check but the author's, and only an owner
+// can invite them in.
 func (c *Client) InOrganisation(ctx context.Context, organisation, handle string) (bool, error) {
 	if organisation != c.Organisation {
 		return false, fmt.Errorf("refusing to read the members of %s: this bot works on %s only",

@@ -215,7 +215,7 @@ func organised(t *testing.T) (*Server, *organisation) {
 	return server, replies
 }
 
-// Somebody outside the organisation cannot hold a role, so the role is not
+// A codechecker has to be in the organisation, so the role is not
 // recorded and the owners are asked - mentioned, because the reply exists to
 // reach them, which is the one exception to writing handles in backticks.
 func TestAssigningSomebodyOutsideTheOrganisationAsksTheOwners(t *testing.T) {
@@ -597,22 +597,64 @@ func TestTheRecordAndTheReplyAgreeOnTheTeam(t *testing.T) {
 	}
 }
 
-// A role that puts nobody in a team leaves a record with no team in it, and a
-// reply that promises none.
-func TestARecordForARoleWithNoTeamNamesNone(t *testing.T) {
-	server, _ := organised(t)
+// An author need not be in the organisation, and is not asked into it: the role
+// is recorded at once, nobody is notified and no team is touched
+// (register#204).
+func TestAnAuthorOutsideTheOrganisationIsRecordedAtOnce(t *testing.T) {
+	server, replies := organised(t)
 
 	posted := acted(t, server, "@chekhovbot assign @a-made-up-author as author")
 
-	record, err := followup.Parse(posted, "codecheckers/testing-dev-register#1", server.signer())
-	if err != nil {
-		t.Fatalf("parse: %v", err)
+	says(t, posted, "✔ `@a-made-up-author` is now the author of this check")
+	saysNot(t, posted, "@an-owner", "invite", "organisation")
+	if _, err := followup.Parse(posted, "", server.signer()); err != followup.ErrNoRecord {
+		t.Errorf("something is left to chase: %v\n%s", err, posted)
 	}
-	if record.Team != "" {
-		t.Errorf("an author's record names a team: %q", record.Team)
+	if len(replies.added) != 0 {
+		t.Errorf("an author was put in a team: %v", replies.added)
 	}
-	if strings.Contains(posted, "I put them in") {
-		t.Errorf("the reply promises a team for an author:\n%s", posted)
+
+	// On the record, so the conflict of interest is caught, and before the
+	// owners are asked to invite them for a role they cannot hold.
+	for _, member := range []bool{false, true} {
+		replies.members["a-made-up-author"] = member
+		reply := answer(t, server, command.Assign, []string{"@a-made-up-author", "as", "codechecker"}, "")
+		says(t, reply, "cannot check a paper they wrote")
+		saysNot(t, reply, "@an-owner")
+	}
+}
+
+// The role lets somebody ask the bot on the check, so a handle that names
+// nobody is not recorded.
+func TestAnAuthorWithNoAccountIsNotRecorded(t *testing.T) {
+	server, replies := organised(t)
+	server.Replies = &withAccounts{organisation: replies}
+
+	reply := answer(t, server, command.Assign, []string{"@a-made-up-author", "as", "author"}, "")
+	says(t, reply, "here is no GitHub account")
+	saysNot(t, reply, "is now the")
+	saysNot(t, answer(t, server, command.ListRoles, nil, ""), "a-made-up-author")
+}
+
+// An ask made when an author still had to join ends once the role is recorded:
+// the owners are not reminded of it. So does one for a role an author cannot
+// hold; `invite`'s, for no role, still stands (register#204).
+func TestRecordingAnAuthorEndsTheAskItAnswers(t *testing.T) {
+	for role, ends := range map[string]bool{"author": true, "": false, "assigned codechecker": true} {
+		server, replies := organised(t)
+		askedFor(t, server, replies, "a-made-up-author", role, 4*24*time.Hour, false)
+
+		posted := acted(t, server, "@chekhovbot assign @a-made-up-author as author")
+		if !strings.Contains(posted, "is now the author") {
+			t.Fatalf("ask for %q: the role was not recorded:\n%s", role, posted)
+		}
+		replies.onTheIssue(posted)
+
+		before := replies.count()
+		swept := server.nudge(context.Background())
+		if reminded := replies.count() > before; reminded == ends || (swept.Outstanding == 0) != ends {
+			t.Errorf("ask for %q: reminded %v, swept %+v, want it ended: %v", role, reminded, swept, ends)
+		}
 	}
 }
 

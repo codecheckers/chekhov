@@ -254,3 +254,16 @@ func TestEditorIsTheHandlingEditor(t *testing.T) {
 		t.Error("editors was assigned as a role")
 	}
 }
+
+// Writing the paper is the one role that asks nobody into the organisation
+// (register#204). A role nobody knows does, to fail closed.
+func TestOnlyAnAuthorNeedsNoMembership(t *testing.T) {
+	for _, known := range grantable {
+		if got, want := known.Role.NeedsMembership(), known.Role != RoleAuthor; got != want {
+			t.Errorf("%q needs membership: %v, want %v", known.Role, got, want)
+		}
+	}
+	if !Role("a role nobody knows").NeedsMembership() {
+		t.Error("an unknown role needs no membership")
+	}
+}

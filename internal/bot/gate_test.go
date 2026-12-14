@@ -164,6 +164,23 @@ func TestTheRecordOfACheckLetsPeopleAsk(t *testing.T) {
 	}
 }
 
+// An author outside the organisation may ask on their check once an editor has
+// recorded them, and nowhere else (register#204).
+func TestAnAuthorOutsideTheOrganisationMayAskOnTheirCheck(t *testing.T) {
+	server, path := gated(t)
+	if answeredHello(t, server, path, asking{by: coauthor}) {
+		t.Fatal("answered before being recorded")
+	}
+	asking{by: "nuest", body: "@chekhovbot assign @" + coauthor + " as author"}.send(t, server)
+	says(t, path.last(), "is now the author")
+	if !answeredHello(t, server, path, asking{by: coauthor}) {
+		t.Errorf("not answered once recorded: %s", path.last())
+	}
+	if answeredHello(t, server, path, asking{by: coauthor, issue: 2}) {
+		t.Error("an author of one check, answered on another")
+	}
+}
+
 // A membership that cannot be read lets nobody in, and the refusal says so.
 func TestAnUnreadableMembershipRefuses(t *testing.T) {
 	server, path := gated(t)

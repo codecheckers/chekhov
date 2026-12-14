@@ -38,6 +38,17 @@ type Accounts interface {
 
 var _ Accounts = (*github.Client)(nil)
 
+// noAccount is why a handle is not a person's account, nil when it is one or
+// this reply path cannot tell.
+func (s *Server) noAccount(ctx context.Context, handle string) error {
+	accounts, ok := s.Replies.(Accounts)
+	if !ok {
+		return nil
+	}
+	_, err := accounts.PersonAccount(ctx, handle)
+	return err
+}
+
 // invite is the reply to `invite` on a check, and to `include open` on the
 // lists, onLists; the record is the ask to the owners, when one was made.
 func (s *Server) invite(ctx context.Context, event mention, parsed command.Command, onLists bool) answered {
@@ -55,10 +66,8 @@ func (s *Server) invite(ctx context.Context, event mention, parsed command.Comma
 	// about both.
 	outside := !invitation.Joined()
 	if outside {
-		if accounts, ok := s.Replies.(Accounts); ok {
-			if _, err := accounts.PersonAccount(ctx, login); err != nil {
-				return said(command.InviteNoAccount(whyNot(err)))
-			}
+		if err := s.noAccount(ctx, login); err != nil {
+			return said(command.InviteNoAccount(whyNot(err)))
 		}
 		switch taken, err := s.inThread(ctx, event, login, onLists); {
 		case err != nil:

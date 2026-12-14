@@ -53,6 +53,7 @@ on their own. See `docs/deployment.md`, "The private log repository".
 |---|---|---|
 | `@chekhovbot assign @user as codechecker` | Set the codechecker, assign the issue, record it, take `needs codechecker` off | MVP |
 | `@chekhovbot remove @user as codechecker` | Unassign and clear the recorded codechecker | MVP |
+| `@chekhovbot assign @user as author` | Record an author of the paper, who need not be in the organisation and is not asked to join; they may then task the bot on this check, and cannot be its codechecker or handling editor | done |
 | `@chekhovbot assign @user as editor` | Set the editor handling this check | high |
 | `@chekhovbot allowlist` / `allowlist add\|remove @user` | Show, and let editors change, who else may task the bot on this check; kept in the signed record, no role | implemented |
 | `@chekhovbot codecheckers` | Link the lists of registered codecheckers, rather than copy them | high |

@@ -40,10 +40,8 @@ func (s *Server) allow(ctx context.Context, event mention, parsed command.Comman
 	if reply, ok := s.recordCommand(event, "the allowlist of a check", err); !ok {
 		return reply
 	}
-	if accounts, ok := s.Replies.(Accounts); ok {
-		if _, err := accounts.PersonAccount(ctx, handle); err != nil {
-			return command.NotDone("add them to the allowlist", whyNot(err)) + "\n"
-		}
+	if err := s.noAccount(ctx, handle); err != nil {
+		return command.NotDone("add them to the allowlist", whyNot(err)) + "\n"
 	}
 
 	_, err = s.checks(event).Update(ctx, event.Repository, event.Issue, func(record people.Record) (people.Record, error) {

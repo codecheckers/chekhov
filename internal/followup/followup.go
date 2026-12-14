@@ -33,8 +33,8 @@ const Version = 1
 // handler, so it is a value rather than a shape: adding one is a constant and
 // a handler, not a change to the record.
 const (
-	// KindOrganisation is somebody an editor tried to give a role to who is
-	// not in the organisation yet, and the owners have been asked to invite
+	// KindOrganisation is somebody an editor tried to give a role to that
+	// needs the organisation, who is not in it yet, and the owners have been asked to invite
 	// them. See codecheckers/chekhov#47. Told says they have joined and that
 	// was said while the team could not be done, so that the sweep says the
 	// team alone from then on, every three days at most (#69).

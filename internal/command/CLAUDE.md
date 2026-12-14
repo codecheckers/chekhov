@@ -67,7 +67,9 @@ than a `switch`.
   outside. So `@chekhovbot` is a maintainer of the teams it manages and must
   never be an owner. `assign` asks the organisation's current owners - read
   from the organisation, and **mentioned** so they are notified - and puts the
-  person in the team itself once they have joined. See #47. `invite` (#68)
+  person in the team itself once they have joined. See #47. **An author is
+  never asked in** (`Role.NeedsMembership`, register#204): the role is recorded
+  at once, and gives them the bot on that check and nothing else. `invite` (#68)
   asks the same, with no role unless it starts over an `assign`'s, and opens the registration on the lists at
   once; for somebody outside, only when the issue has mentioned them already,
   because the registration notifies them.
