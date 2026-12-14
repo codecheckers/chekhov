@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.59.0] - 2026-12-14
+
+### Added
+
+- A warning when a check has no certificate identifier reserved and should:
+  when its `codecheck.yml` already names one, when `check register` or
+  `register` build the row, or when a codechecker is assigned or being invited.
+  `assign`, `repository set`, `venue set`, `status`, `check register`,
+  `register` and `check zenodo` say it (register#231).
+
 ## [0.58.3] - 2026-12-14
 
 ### Fixed

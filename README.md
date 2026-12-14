@@ -120,7 +120,10 @@ and when Zenodo does not answer, the comment is deleted. `@chekhovbot check star
 checks that already exist rather than repeating them: because those take time,
 the reply is posted at once and rewritten in place as each answers. `check start`
 waits for an assigned codechecker, a handling editor and a certificate
-identifier, which `@chekhovbot certificate set` reserves. Once the
+identifier, which `@chekhovbot certificate set` reserves. The commands that
+set up or look over a check warn when none is reserved and one should be: a
+`codecheck.yml` that already names an identifier, a register row being built,
+or a codechecker assigned or being invited. Once the
 certificate is in `register.csv`, `check finish` also reads its page in the
 register and links it when it says what `codecheck.yml` says.
 

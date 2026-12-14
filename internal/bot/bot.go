@@ -686,6 +686,9 @@ func (s *Server) answer(ctx context.Context, event mention, parsed command.Comma
 	// reply carries the note at most once, and only a line pointing at it
 	// when the bot's last word already said it. The registry says which
 	// commands those are; see internal/command/labels.go.
+	if found && definition.WarnsUnreserved {
+		answer.body = withNote(answer.body, s.unreservedNote(ctx, event, parsed, answer.follow, services))
+	}
 	if found && definition.AboutTheCheck {
 		note := s.labelNote(ctx, event, services)
 		if s.justSaid(ctx, event, note, answer.to) {

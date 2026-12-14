@@ -66,6 +66,22 @@ func unlabelledNote(label string, unlabelled []Unlabelled) string {
 	return note.String()
 }
 
+// UnreservedNote is what a reply says of a check that has no certificate
+// identifier reserved. configured is the one its `codecheck.yml` names, empty
+// when it names none or could not be read.
+//
+// An identifier written into a configuration is one `certificate next` cannot
+// see, which reads `register.csv` and the issues' titles alone, so it can be
+// handed to a second check.
+func UnreservedNote(configured string) string {
+	if configured == "" {
+		return fmt.Sprintf("⚠ This check has reserved no certificate identifier: "+
+			"`%s certificate set` reserves the next one.\n", Bot)
+	}
+	return fmt.Sprintf("⚠ `codecheck.yml` says %s, but this check has not reserved it, "+
+		"so another check could be given it: `%s certificate set %s`\n", Code(configured), Bot, configured)
+}
+
 // CertificateReserved is what `certificate set` did.
 type CertificateReserved struct {
 	ID string

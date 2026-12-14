@@ -143,11 +143,8 @@ func (s *Server) setCertificate(ctx context.Context, event mention, parsed comma
 	if err != nil {
 		return fmt.Sprintf("I could not read the record of this check: %s\n", err)
 	}
-	held := reading.Record.Certificate
+	held := s.heldCertificate(reading.Record, this.Title, this.Labels)
 	label := s.Settings.IDAssignedLabel()
-	if titled, ok := check.TitleCertificate(this.Title); ok && held == "" && command.HasLabel(this.Labels, label) {
-		held = titled
-	}
 	if id == "" {
 		id = held
 	}
@@ -310,4 +307,17 @@ func ruleNote(id string) string {
 		return command.RuleNote(check.Symbol(check.OutcomeError), id, "")
 	}
 	return command.RuleNote(check.Symbol(check.Outcome(rule.Severity)), id, rule.Description)
+}
+
+// heldCertificate is the identifier a check holds, empty when it holds none:
+// the record's, or else the one in the title of an issue labelled `id
+// assigned`, which is how one given out by hand is claimed.
+func (s *Server) heldCertificate(record people.Record, title string, labels []string) string {
+	if record.Certificate != "" {
+		return record.Certificate
+	}
+	if titled, ok := check.TitleCertificate(title); ok && command.HasLabel(labels, s.Settings.IDAssignedLabel()) {
+		return titled
+	}
+	return ""
 }
