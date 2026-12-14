@@ -87,11 +87,20 @@ func TitleCertificate(title string) (string, bool) {
 	return id, certificateID.MatchString(id)
 }
 
+// titlePlaceholder is what stands after the `|` until there is an identifier:
+// 2026-NNN or YYYY-NNN, in either case.
+var titlePlaceholder = regexp.MustCompile(`(?i)^(?:\d{4}|YYYY)\s*-\s*NNN$`)
+
 // TitleWithCertificate is the title with the identifier in its place: the one
-// after the last `|` replaced, or appended when there is none.
+// after the last `|` replaced, or a placeholder there, or appended when there
+// is neither. A placeholder in front of an identifier goes too: register#204
+// was left with both.
 func TitleWithCertificate(title, id string) string {
 	if _, ok := TitleCertificate(title); ok {
-		return title[:strings.LastIndex(title, "|")] + "| " + id
+		title = title[:strings.LastIndex(title, "|")]
+	}
+	if at := strings.LastIndex(title, "|"); at >= 0 && titlePlaceholder.MatchString(strings.TrimSpace(title[at+1:])) {
+		title = title[:at]
 	}
 	title = strings.TrimSpace(title)
 	if title == "" {

@@ -43,10 +43,27 @@ func TestTitleWithCertificate(t *testing.T) {
 	cases := []struct{ title, id, want string }{
 		{"Baetzel", "2026-020", "Baetzel | 2026-020"},
 		{"Baetzel | 2026-020", "2026-027", "Baetzel | 2026-027"},
-		{"Baetzel|2026-020", "2026-027", "Baetzel| 2026-027"},
+		{"Baetzel|2026-020", "2026-027", "Baetzel | 2026-027"},
 		// A bar that is part of the names is not the identifier's place.
 		{"Smith | Jones", "2026-027", "Smith | Jones | 2026-027"},
 		{"", "2026-027", "2026-027"},
+		// A placeholder is the identifier's place, as the register's titles
+		// write it.
+		{"Anjum | 2026-nnn", "2026-039", "Anjum | 2026-039"},
+		{"Kaya et al. | 2026-NNN", "2026-039", "Kaya et al. | 2026-039"},
+		{"Schneider, Morimoto | YYYY-NNN", "2026-039", "Schneider, Morimoto | 2026-039"},
+		{"Anjum | yyyy-nnn", "2026-039", "Anjum | 2026-039"},
+		{"Smith | Jones | 2026-NNN", "2026-039", "Smith | Jones | 2026-039"},
+		{"Anjum|2026-nnn", "2026-039", "Anjum | 2026-039"},
+		{"  Anjum  |   2026-nnn  ", "2026-039", "Anjum | 2026-039"},
+		{"Anjum\t|\t2026-nnn\t", "2026-039", "Anjum | 2026-039"},
+		{"Anjum | 2026 - nnn", "2026-039", "Anjum | 2026-039"},
+		{"| 2026-nnn", "2026-039", "2026-039"},
+		// What register#204 was left as: setting it again puts it right.
+		{"Anjum | 2026-nnn | 2026-039", "2026-039", "Anjum | 2026-039"},
+		// Not a placeholder, so not the bot's to remove.
+		{"Anjum | 2026-nnn revised", "2026-039", "Anjum | 2026-nnn revised | 2026-039"},
+		{"Anjum | Nnnamdi", "2026-039", "Anjum | Nnnamdi | 2026-039"},
 	}
 	for _, testCase := range cases {
 		if got := TitleWithCertificate(testCase.title, testCase.id); got != testCase.want {

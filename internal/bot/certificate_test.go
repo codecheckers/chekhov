@@ -167,6 +167,28 @@ func TestChangingAHandSetCertificateSaysWhatItWas(t *testing.T) {
 	}
 }
 
+// A placeholder in the title is where the identifier goes, not an identifier
+// that is replaced; a title left with both is put right by asking again
+// (register#204).
+func TestSetCertificateReplacesAPlaceholderInTheTitle(t *testing.T) {
+	server, register, _ := registered(t)
+	register.issues[0].Title = "Anjum | 2026-nnn"
+	want := "Anjum | " + year(7)
+
+	reply := answer(t, server, command.CertificateSet, nil, "")
+	if !strings.Contains(reply, "Title set: `"+want+"`") || strings.Contains(reply, "Replaces") {
+		t.Errorf("the placeholder was not replaced, or was taken for an identifier:\n%s", reply)
+	}
+
+	register.issues[0].Title = "Anjum | 2026-nnn | " + year(7)
+	register.issues[0].Labels = []string{"id assigned"}
+	reply = answer(t, server, command.CertificateSet, nil, "")
+	if !strings.Contains(reply, "`"+year(7)+"` is already the certificate identifier") ||
+		!strings.Contains(reply, "Title set: `"+want+"`") {
+		t.Errorf("the title with both was not put right:\n%s", reply)
+	}
+}
+
 func TestSetCertificateRefusesATakenIdentifier(t *testing.T) {
 	server, register, _ := registered(t)
 

@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.58.2] - 2026-12-14
+
+### Fixed
+
+- `certificate set` replaces a placeholder after the `|` of the issue's title,
+  such as `2026-NNN` or `YYYY-NNN`, instead of adding the identifier behind it
+  (register#204).
+
 ## [0.58.1] - 2026-12-09
 
 ### Fixed
