@@ -21,6 +21,9 @@ import (
 
 const archiveCheck = "codecheckers/testing-dev-register#1"
 
+// linkedDemo is the copy as a reply names it: a link to where it is archived.
+const linkedDemo = "[`github::codecheckers/demo`](https://github.com/codecheckers/demo/settings#danger-zone)"
+
 // copyArchived serves whether codecheckers/demo is archived.
 func copyArchived(stub *testserver.Server, archived bool) {
 	stub.JSON("/github/repos/codecheckers/demo",
@@ -91,7 +94,7 @@ func TestCheckFinishWarnsAboutACopyNotArchived(t *testing.T) {
 		mention{Repository: server.Settings.TargetRepository(), Issue: 1, Author: "nuest"},
 		command.Command{Name: command.CheckFinish, Args: []string{"github::codecheckers/demo"}})
 
-	for _, want := range []string{"`github::codecheckers/demo` is not archived",
+	for _, want := range []string{linkedDemo + " is not archived",
 		"archiving-repositories", "I will remind `@nuest`",
 		fmt.Sprintf("%d times at most", mostArchiveReminders)} {
 		if !strings.Contains(reply.body, want) {
@@ -189,7 +192,7 @@ func TestTheArchiveReminderComesOnceRegistered(t *testing.T) {
 		t.Fatalf("swept %+v, want a reminder", swept)
 	}
 	posted := replies.last()
-	for _, want := range []string{"@nuest, certificate `1970-021`", "`github::codecheckers/demo` is still not archived"} {
+	for _, want := range []string{"@nuest, certificate `1970-021`", linkedDemo + " is still not archived"} {
 		if !strings.Contains(posted, want) {
 			t.Errorf("the reminder does not say %q:\n%s", want, posted)
 		}

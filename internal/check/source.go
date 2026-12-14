@@ -300,6 +300,21 @@ func (r RepositorySpec) FileURL(name string) string {
 	return ""
 }
 
+// SettingsURL is where a GitHub or GitLab repository is archived: the part of
+// its settings holding the button, which only its administrators can see.
+// Empty for a source that is not a forge.
+func (r RepositorySpec) SettingsURL() string {
+	root := r.forgePage("")
+	switch r.Type {
+	case "github":
+		return root + "/settings#danger-zone"
+	case "gitlab":
+		return root + "/edit#js-project-advanced-settings"
+	default:
+		return ""
+	}
+}
+
 // forgePage is a page of a GitHub or GitLab repository at HEAD: "tree" for a
 // directory, "blob" for a file, and "" for the repository itself. Empty for a
 // source that is not a forge.

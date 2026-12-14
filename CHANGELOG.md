@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.60.2] - 2026-12-14
+
+### Changed
+
+- The archive warning of `check finish` and the archive reminders link the
+  name of the copy to the settings page where it is archived (register#228).
+
 ## [0.60.1] - 2026-12-14
 
 ### Fixed

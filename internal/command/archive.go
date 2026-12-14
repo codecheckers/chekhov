@@ -31,6 +31,8 @@ type Archive struct {
 	// Repository is the copy as register.csv writes it, and Platform its
 	// type: "github" or "gitlab".
 	Repository, Platform string
+	// Settings is the page the copy is archived on, empty when there is none.
+	Settings string
 	// Editor is whom the reminders go to: the handling editor, or whoever
 	// finished the check when there is none. Empty when nobody is known.
 	Editor string
@@ -41,6 +43,15 @@ type Archive struct {
 	Unknown bool
 }
 
+// linked names the copy as a link to where it is archived, or in plain code
+// when there is no such page.
+func (a Archive) linked() string {
+	if a.Settings == "" {
+		return Code(a.Repository)
+	}
+	return fmt.Sprintf("[%s](%s)", Code(a.Repository), a.Settings)
+}
+
 // ArchiveWarning is what `check finish` says about the copy: archive it once
 // the certificate is in the register, and who will be reminded until it is.
 func ArchiveWarning(a Archive) string {
@@ -48,12 +59,12 @@ func ArchiveWarning(a Archive) string {
 		return fmt.Sprintf("─ I cannot see whether %s is archived: GitLab does not say without a token "+
 			"(codecheckers/chekhov#65). Once the certificate is in the register, [archive it](%s) "+
 			"so that it no longer changes under the certificate.\n",
-			Code(a.Repository), archiving(a.Platform))
+			a.linked(), archiving(a.Platform))
 	}
 	var out strings.Builder
 	fmt.Fprintf(&out, "⚠ %s is not archived. Once the certificate is in the register, "+
 		"[archive it](%s) so that it no longer changes under the certificate.",
-		Code(a.Repository), archiving(a.Platform))
+		a.linked(), archiving(a.Platform))
 	if a.Editor != "" {
 		fmt.Fprintf(&out, " I will remind %s when the register pull request is merged, "+
 			"and every two weeks after that until it is, %d times at most.", mention(a.Editor), a.Most)
@@ -72,7 +83,7 @@ func ArchiveReminder(a Archive, certificate string, last bool) string {
 	}
 	fmt.Fprintf(&out, "certificate %s is in the register, and %s is still not archived. "+
 		"[Archiving it](%s) keeps it readable, and stops it changing under the certificate.\n",
-		Code(certificate), Code(a.Repository), archiving(a.Platform))
+		Code(certificate), a.linked(), archiving(a.Platform))
 	if last {
 		out.WriteString("\nThis is the last time I will ask.\n")
 	}

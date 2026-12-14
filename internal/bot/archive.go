@@ -51,7 +51,7 @@ func (s *Server) archiveFollowUp(event mention, target string, reading people.Re
 		return "", nil
 	}
 	archive := command.Archive{Repository: spec.Copy().String(), Platform: spec.Type,
-		Editor: handlingEditorOr(reading, event.Author), Most: mostArchiveReminders}
+		Settings: spec.SettingsURL(), Editor: handlingEditorOr(reading, event.Author), Most: mostArchiveReminders}
 
 	archived, err := services.Archived(spec)
 	switch {
@@ -131,7 +131,8 @@ func (s *Server) followArchive(ctx context.Context, event mention, record follow
 			editor = handlingEditorOr(reading, record.By)
 		}
 	}
-	archive := command.Archive{Repository: record.Subject, Platform: spec.Type, Editor: editor}
+	archive := command.Archive{Repository: record.Subject, Platform: spec.Type,
+		Settings: spec.SettingsURL(), Editor: editor}
 	return answered{
 		body:   command.ArchiveReminder(archive, row.Certificate, again.Reminders == mostArchiveReminders),
 		follow: &again,

@@ -234,3 +234,22 @@ func TestFromRepositoryReportsWhatWentWrong(t *testing.T) {
 		t.Error("reading a repository without services should be an error")
 	}
 }
+
+func TestSettingsURL(t *testing.T) {
+	for _, test := range []struct {
+		spec RepositorySpec
+		want string
+	}{
+		{RepositorySpec{Type: "github", Path: "codecheckers/demo"},
+			"https://github.com/codecheckers/demo/settings#danger-zone"},
+		{RepositorySpec{Type: "github", Path: "codecheckers/demo", SubPath: "a/paper"},
+			"https://github.com/codecheckers/demo/settings#danger-zone"},
+		{RepositorySpec{Type: "gitlab", Path: "cdchk/community-codechecks/demo"},
+			"https://gitlab.com/cdchk/community-codechecks/demo/edit#js-project-advanced-settings"},
+		{RepositorySpec{Type: "osf", Path: "abcde"}, ""},
+	} {
+		if got := test.spec.SettingsURL(); got != test.want {
+			t.Errorf("%s: settings at %q, want %q", test.spec, got, test.want)
+		}
+	}
+}
