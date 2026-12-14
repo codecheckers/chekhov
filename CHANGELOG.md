@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.60.0] - 2026-12-14
+
+### Added
+
+- `status` says in one line whether the record named as `report` in the
+  `codecheck.yml` is published on Zenodo and follows the curation policy, as
+  `check zenodo` judges it (register#228).
+- `status` recommends `check register` and `register` when the rules pass, the
+  record is in order and `register.csv` has no row for the check yet (register#228).
+
 ## [0.59.0] - 2026-12-14
 
 ### Added

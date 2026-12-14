@@ -117,7 +117,7 @@ for the whole group, before writing #7.
 |---|---|---|
 | `@chekhovbot check start` | Move the issue into the checking state, apply labels, describe the repository, post the checklist (#22); refused without an assigned codechecker, a handling editor or a certificate identifier (register#244) | done |
 | `@chekhovbot checklist` | Post/refresh the codechecker's checklist comment | high |
-| `@chekhovbot status` | Summarise this check: roles, certificate, labels, the configuration, what is still open (#22) | done |
+| `@chekhovbot status` | Summarise this check: roles, certificate, labels, the configuration, the certificate record on Zenodo, what is still open (#22) | done |
 | `@chekhovbot check finish` | Run the rules, move the labels, prompt for the register PR (#22) | done |
 | (in `check finish`) | Check the register's page of a registered certificate against `codecheck.yml` - certificate, paper title and reference, report, codecheckers - and link it in bold | implemented |
 | (in `check finish` and the nightly sweep) | Warn while the copy in `codecheckers/` is not archived, and remind the handling editor every two weeks once the certificate is registered (#27; GitLab #65) | implemented |

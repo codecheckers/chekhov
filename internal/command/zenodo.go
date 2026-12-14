@@ -58,7 +58,7 @@ func AuditReply(a Audit) string {
 		what = "draft"
 	}
 
-	failed, skipped := 0, 0
+	failed, skipped := a.tally()
 	var items strings.Builder
 	for _, item := range a.Policy {
 		symbol := "✔"
@@ -66,10 +66,8 @@ func AuditReply(a Audit) string {
 		case "pass":
 		case "fail":
 			symbol = "✖"
-			failed++
 		default:
 			symbol = "…"
-			skipped++
 		}
 		line := fmt.Sprintf("- %s %s", symbol, item.What)
 		if item.Detail != "" {
@@ -120,6 +118,60 @@ func AuditReply(a Audit) string {
 	}
 	out.WriteString(ShareLinkNote(a.Link))
 	return out.String()
+}
+
+// tally counts the policy items that failed and those not checked.
+func (a Audit) tally() (failed, skipped int) {
+	for _, item := range a.Policy {
+		switch item.Status {
+		case "pass":
+		case "fail":
+			failed++
+		default:
+			skipped++
+		}
+	}
+	return failed, skipped
+}
+
+// Clean says the record is published and there is nothing on it to see to.
+func (a Audit) Clean() bool {
+	failed, skipped := a.tally()
+	return a.Problem == "" && !a.Draft && failed == 0 && skipped == 0 && len(a.Rules) == 0
+}
+
+// AuditLine is the audit as `status` says it, in one line: whether the
+// certificate is published, which nothing else in that reply shows
+// (register#228), and whether there is something to see with `check zenodo`.
+func AuditLine(a Audit) string {
+	if a.Problem != "" {
+		return fmt.Sprintf("… **Certificate record**: %s: %s.\n", Code(a.Record), oneLine(a.Problem))
+	}
+	state := "is published on Zenodo"
+	if a.Draft {
+		state = "is an unpublished draft on Zenodo"
+	}
+
+	failed, skipped := a.tally()
+	symbol, finding := "✔", "and follows the curation policy"
+	var open []string
+	if failed > 0 {
+		open = append(open, fmt.Sprintf("%d of %d curation policy items need attention", failed, len(a.Policy)))
+	}
+	if len(a.Rules) > 0 {
+		open = append(open, fmt.Sprintf("register rules on it need attention: %d", len(a.Rules)))
+	}
+	switch {
+	case len(open) > 0:
+		symbol, finding = "✖", fmt.Sprintf("but %s - `%s %s` lists them", strings.Join(open, " and "), Bot, CheckZenodo)
+	case skipped > 0:
+		symbol, finding = "…", fmt.Sprintf("with %d of %d items not checked - `%s %s` lists them",
+			skipped, len(a.Policy), Bot, CheckZenodo)
+	case a.Draft:
+		// Nothing to fix, and not done either: it is still to be published.
+		symbol = "…"
+	}
+	return fmt.Sprintf("%s **Certificate record**: %s %s, %s.\n", symbol, Code(a.Record), state, finding)
 }
 
 // A ShareLink is what became of a comment that held a Zenodo share link,

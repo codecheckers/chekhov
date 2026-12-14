@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/codecheckers/chekhov/internal/command"
+	"github.com/codecheckers/chekhov/internal/people"
 )
 
 // shareSecret stands for a share link's token in a command.
@@ -138,5 +139,103 @@ func TestCheckZenodoDeletesTheShareLink(t *testing.T) {
 	}
 	if reply := ask(server, 42, "", "10.5281/zenodo.1234567"); len(replies.deleted) > 0 || strings.Contains(reply, "share link") {
 		t.Errorf("deleted %v without a share link:\n%s", replies.deleted, reply)
+	}
+}
+
+// `status` audits the record the codecheck.yml names and says the outcome in
+// one line, so that a published certificate is not missed (register#228).
+func TestStatusSummarisesTheCertificateRecord(t *testing.T) {
+	reply := answer(t, auditing(t), command.Status, []string{"github::codecheckers/demo"}, "")
+	want := "✖ **Certificate record**: `10.5281/zenodo.1234567` is published on Zenodo"
+	if !strings.Contains(reply, want) {
+		t.Errorf("the reply does not say %q:\n%s", want, reply)
+	}
+	if strings.Contains(reply, "- ✖ publisher") {
+		t.Errorf("status repeats the whole audit:\n%s", reply)
+	}
+}
+
+// passingRecord is testdata/valid-2.0's record with nothing left to fix.
+const passingRecord = `{"id": "1234567", "pids": {"doi": {"identifier": "10.5281/zenodo.1234567"}},
+  "parent": {"communities": {"ids": ["505e49f2-de4f-4905-9666-36c7303e497d"]}},
+  "versions": {"index": 1, "is_latest": true},
+  "files": {"entries": {"codecheck.pdf": {"key": "codecheck.pdf"}, "codecheck.Rmd": {"key": "codecheck.Rmd"}}},
+  "metadata": {"title": "CODECHECK Certificate 1970-001", "description": "<p>Reproduced.</p>",
+    "publisher": "CODECHECK Community on Zenodo", "resource_type": {"id": "publication-report"},
+    "languages": [{"id": "eng"}], "rights": [{"id": "cc-by-4.0"}],
+    "creators": [{"person_or_org": {"name": "Eglen, S.",
+      "identifiers": [{"identifier": "0000-0001-8607-8025", "scheme": "orcid"}]}}],
+    "related_identifiers": [
+      {"identifier": "10.5555/preprint.1", "scheme": "doi", "relation_type": {"id": "reviews"}},
+      {"identifier": "https://github.com/codecheckers/demo", "scheme": "url", "relation_type": {"id": "isderivedfrom"}}],
+    "identifiers": [
+      {"identifier": "http://cdchck.science/register/certs/1970-001", "scheme": "url"},
+      {"identifier": "cdchck.science/register/certs/1970-001", "scheme": "other"}]}}`
+
+// finished is a check with nothing left to do but register it: the record
+// given, the manifest's files, the identifier reserved, and register.csv
+// holding the rows given.
+func finished(t *testing.T, record, rows string) (*Server, *workflow) {
+	t.Helper()
+	server, stub := readyingWith(t, demoIssueBody, "https://doi.org/10.5555/preprint.1")
+	server.Services.Zenodo = stub.URL + "/zenodo"
+	stub.JSON("/zenodo/records/1234567", record)
+	stub.Text("/raw/codecheckers/demo/HEAD/figure1.png", "figure")
+	stub.Text("/raw/codecheckers/demo/HEAD/results/table1.csv", "a,b")
+	stub.Text("/raw/"+server.Settings.TargetRepository()+"/HEAD/register.csv",
+		"Certificate,Repository,Type,Venue,Issue\n"+rows)
+	_, err := server.Checks.Update(context.Background(), server.Settings.TargetRepository(), 1,
+		func(record people.Record) (people.Record, error) {
+			record.Repository, record.Certificate = "github::codecheckers/demo", "1970-001"
+			return record, nil
+		})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return server, server.Replies.(*workflow)
+}
+
+// When nothing is left to do, `status` names the two commands that register
+// the check, and it does not when anything is, or cannot be told.
+func TestStatusRecommendsRegisteringAFinishedCheck(t *testing.T) {
+	const next = "**Ready for the register**"
+	status := func(server *Server, args ...string) string {
+		return answer(t, server, command.Status, args, "")
+	}
+	server, _ := finished(t, passingRecord, "")
+	reply := status(server)
+	for _, want := range []string{"✔ **Certificate record**", next,
+		"`@chekhovbot check register`", "`@chekhovbot register`"} {
+		if !strings.Contains(reply, want) {
+			t.Errorf("the reply does not say %q:\n%s", want, reply)
+		}
+	}
+	if reply := status(server, "github::codecheckers/demo"); strings.Contains(reply, next) {
+		t.Errorf("a named repository was taken for the check's:\n%s", reply)
+	}
+
+	// `register` takes the identifier from the record alone, so one that is
+	// only in the title is not ready for it.
+	titled, path := finished(t, passingRecord, "")
+	path.issues[0].Title = "Carberry | 1970-001"
+	path.issues[0].Labels = []string{titled.Settings.IDAssignedLabel()}
+	reserve(t, titled, "")
+	if reply := status(titled); strings.Contains(reply, next) {
+		t.Errorf("an identifier in the title alone was taken for the record's:\n%s", reply)
+	}
+
+	for name, spoil := range map[string]struct {
+		record, rows string
+		closed       bool
+	}{
+		"a record to fix": {record: strings.Replace(passingRecord, "CODECHECK Community on Zenodo", "Zenodo", 1)},
+		"a row already":   {record: passingRecord, rows: "1970-001,github::codecheckers/demo,journal,FAKE Journal,1\n"},
+		"a closed issue":  {record: passingRecord, closed: true},
+	} {
+		server, path := finished(t, spoil.record, spoil.rows)
+		path.issues[0].Closed = spoil.closed
+		if reply := status(server); strings.Contains(reply, next) {
+			t.Errorf("%s: the reply recommends registering:\n%s", name, reply)
+		}
 	}
 }

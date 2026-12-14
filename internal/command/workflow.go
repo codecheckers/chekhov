@@ -334,6 +334,12 @@ func Checklist() string {
 	return out.String()
 }
 
+// ReadyToRegister closes `status` when nothing is left but the register.
+func ReadyToRegister() string {
+	return fmt.Sprintf("**Ready for the register**: `%s %s` shows the row, then an editor's "+
+		"`%s %s` opens the pull request, or updates the one already open.\n", Bot, CheckRegister, Bot, Register)
+}
+
 // A Standing is what `status` says about the check from what the bot keeps:
 // the record, the labels and what earlier replies left outstanding. No part of
 // it needs the network, so it is the stage that always answers.

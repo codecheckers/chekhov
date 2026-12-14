@@ -75,8 +75,16 @@ func (s *Server) checkZenodo(ctx context.Context, event mention, parsed command.
 		}
 	}
 
-	result := check.AuditZenodo(ctx, target, configuration, services)
 	audit.Link = link
+	audited(ctx, &audit, target, configuration, services)
+	return said(command.AuditReply(audit))
+}
+
+// audited holds the record against the curation policy and the configuration,
+// and writes what came of it into audit.
+func audited(ctx context.Context, audit *command.Audit, target check.ZenodoTarget,
+	configuration check.Context, services *check.Services) {
+	result := check.AuditZenodo(ctx, target, configuration, services)
 	audit.Record, audit.Draft, audit.Shared, audit.Problem = result.Record, result.Draft, result.Shared, result.Problem
 	audit.RulesSummary = result.RulesSummary
 	for _, item := range result.Policy {
@@ -88,7 +96,32 @@ func (s *Server) checkZenodo(ctx context.Context, event mention, parsed command.
 				ID: rule.Rule.ID, Name: rule.Rule.Name, Finding: rule.Detail})
 		}
 	}
-	return said(command.AuditReply(audit))
+}
+
+// certificateRecord is the `status` stage about the record the check's
+// codecheck.yml names as its report: `check zenodo` in one line. Silent
+// without a configuration, which its own stage says, and without a report
+// that is a Zenodo record, such as a placeholder the rules report already.
+//
+// clean is set when nothing about the record stands in the way of the
+// register: the audit is, or the record is where the policy does not apply.
+func certificateRecord(loaded func() (check.Context, error), services *check.Services, clean *bool,
+) func(context.Context) string {
+	return func(ctx context.Context) string {
+		configuration, err := loaded()
+		if err != nil {
+			return ""
+		}
+		target, err := check.ParseZenodoTarget(strings.TrimSpace(configuration.Config.Report))
+		if err != nil {
+			*clean = errors.Is(err, check.ErrOutOfScope)
+			return ""
+		}
+		var audit command.Audit
+		audited(ctx, &audit, target, configuration, services)
+		*clean = audit.Clean()
+		return command.AuditLine(audit)
+	}
 }
 
 // zenodoAmong is where the first `check zenodo` is among a comment's

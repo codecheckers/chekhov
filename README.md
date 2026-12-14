@@ -25,6 +25,10 @@ in order.
 @chekhovbot remind me in 2 weeks
 ```
 
+`status` also says in one line whether the certificate is published and follows
+the curation policy, and names `check register` and `register` once nothing else
+is left.
+
 ## Who may ask the bot
 
 Not every GitHub account. `@chekhovbot` takes commands from:

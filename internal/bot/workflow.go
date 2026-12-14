@@ -104,12 +104,56 @@ func (s *Server) status(ctx context.Context, event mention, parsed command.Comma
 		stages = append(stages, fixed(command.NoTarget("status", "the configuration", false)))
 	} else {
 		loaded := s.loading(target, services)
+		// What stands in the way of the register, as the stages find it: the
+		// rules of both parts, and the record.
+		var passed, recorded bool
 		stages = append(stages,
-			stage{Name: "the configuration", Run: s.summarising(loaded, target, "config")},
-			stage{Name: "the bundle", Run: s.summarising(loaded, target, "bundle")})
+			stage{Name: "the configuration", Run: s.judging(loaded, target, "config",
+				func(report check.Report, err error) {
+					pending, decided := placeholdersLeft(report)
+					passed = unfailed(report, err) && decided && !pending
+				})},
+			stage{Name: "the bundle", Run: s.judging(loaded, target, "bundle",
+				func(report check.Report, err error) { passed = passed && unfailed(report, err) })},
+			stage{Name: "the certificate record", Run: certificateRecord(loaded, services, &recorded)},
+			// Unnamed: one look at the register, which the record has read
+			// for a certificate already.
+			stage{Run: func(context.Context) string {
+				// A repository the command names need not be this check's.
+				if len(parsed.Args) > 0 || !passed || !recorded || !s.awaitsRegister(about, loaded, services) {
+					return ""
+				}
+				return "\n" + command.ReadyToRegister()
+			}})
 	}
 
 	return (&progress{server: s, event: event, heading: command.StatusHeading, stages: stages}).run(ctx)
+}
+
+// unfailed says a part of the catalogue ran and no rule of it failed; a warning
+// does not stop a check being registered.
+func unfailed(report check.Report, err error) bool {
+	return err == nil && report.Refused == nil && len(report.Failures()) == 0
+}
+
+// awaitsRegister says the check is open, on a record that verifies, under the
+// identifier its configuration carries, and register.csv has no row for it.
+// Anything that cannot be read is a no: a next step is only named when it is
+// one.
+func (s *Server) awaitsRegister(about whatTheBotKnows, loaded func() (check.Context, error),
+	services *check.Services) bool {
+	if about.reading.Tampered != nil || !about.labelsRead || about.issue.Closed {
+		return false
+	}
+	// The record's alone, not heldCertificate's title fallback: `register`
+	// builds its row from the record.
+	held := about.reading.Record.Certificate
+	configuration, err := loaded()
+	if held == "" || err != nil || strings.TrimSpace(configuration.Config.Certificate) != held {
+		return false
+	}
+	_, listed, err := services.RowOfCertificate(held)
+	return err == nil && !listed
 }
 
 // checkFinish ends a check: the rules decide the labels, and the register

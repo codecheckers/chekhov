@@ -324,7 +324,7 @@ var registry = []Definition{
 	{
 		Name:            Status,
 		WarnsUnreserved: true,
-		Summary:         "Say where this check stands: the record, the labels, and what is still open",
+		Summary:         "Say where this check stands: the record, the labels, the certificate on Zenodo, and what is still open",
 		Usage:           "status [<repository>|<certificate>]",
 		Group:           GroupWorkflow,
 		Roles:           Roles{RoleAnyone},
