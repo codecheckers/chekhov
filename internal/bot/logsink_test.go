@@ -39,8 +39,52 @@ type fakeLog struct {
 	// assigned is who was assigned, by issue; refuseAssign assigns nobody.
 	assigned     map[int][]string
 	refuseAssign bool
-	// hold, when set, keeps every write waiting until it is closed.
-	hold chan struct{}
+	// hold, when set, keeps every write waiting until it is closed. waiting,
+	// when set, is sent to by each write as it starts to wait, so that a test
+	// knows the worker is stuck and not merely not yet scheduled.
+	hold    chan struct{}
+	waiting chan struct{}
+}
+
+// held waits for a write to be released by hold, saying so first.
+func (f *fakeLog) held() {
+	if f.hold == nil {
+		return
+	}
+	if f.waiting != nil {
+		select {
+		case f.waiting <- struct{}{}:
+		default:
+		}
+	}
+	<-f.hold
+}
+
+// holdWrites makes every write of the fake wait until the test ends. Call it
+// after logged, whose cleanup closes the sink and would otherwise wait out its
+// deadline for writes nobody has released yet.
+func (f *fakeLog) holdWrites(t *testing.T) {
+	t.Helper()
+	f.hold = make(chan struct{})
+	f.waiting = make(chan struct{}, 1)
+	t.Cleanup(func() { close(f.hold) })
+}
+
+// fillQueue stops the sink's worker in a write and then fills its queue, so
+// that the next record offered is dropped. The worker is waited for rather
+// than assumed: a worker not yet scheduled has taken nothing, and takes a
+// record once the queue is full, which leaves room for the next one.
+func fillQueue(t *testing.T, logger *slog.Logger, log *fakeLog) {
+	t.Helper()
+	logger.Error("stuck")
+	select {
+	case <-log.waiting:
+	case <-time.After(10 * time.Second):
+		t.Fatal("the sink's worker never started a write")
+	}
+	for i := range sinkQueue + 2 {
+		logger.Error("filler", "n", i)
+	}
 }
 
 func newFakeLog() *fakeLog {
@@ -68,9 +112,7 @@ func (f *fakeLog) OpenLabelledIssues(_ context.Context, repository, label string
 }
 
 func (f *fakeLog) CreateIssue(_ context.Context, repository, title, body string, labels []string) (int, error) {
-	if f.hold != nil {
-		<-f.hold
-	}
+	f.held()
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	number := len(f.issues) + 1
@@ -81,9 +123,7 @@ func (f *fakeLog) CreateIssue(_ context.Context, repository, title, body string,
 }
 
 func (f *fakeLog) Comment(_ context.Context, repository string, issue int, body string) (int64, error) {
-	if f.hold != nil {
-		<-f.hold
-	}
+	f.held()
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.comments++
@@ -542,12 +582,9 @@ func TestAPanicsReportQuotesItsIssue(t *testing.T) {
 // and the admin issue falls back to naming the repository.
 func TestADroppedReportIsNotWaitedFor(t *testing.T) {
 	log := newFakeLog()
-	log.hold = make(chan struct{})
-	defer close(log.hold)
 	logger, sink, _ := logged(t, log, "development")
-	for i := range sinkQueue + 2 {
-		logger.Error("filler", "n", i)
-	}
+	log.holdWrites(t)
+	fillQueue(t, logger, log)
 	logger.Error("panicked", reportKey, "a-made-up-report")
 
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
@@ -565,13 +602,10 @@ func TestTheAdminIssueFallsBackWhenTheReportIsDropped(t *testing.T) {
 	t.Setenv("CHEKHOV_ADMIN_ISSUE", "99")
 	server, replies := testServer(t)
 	log := newFakeLog()
-	log.hold = make(chan struct{})
-	defer close(log.hold)
 	logger, sink, _ := logged(t, log, "development")
+	log.holdWrites(t)
 	server.Logger, server.logSink = logger, sink
-	for i := range sinkQueue + 2 {
-		logger.Error("filler", "n", i)
-	}
+	fillQueue(t, logger, log)
 
 	started := time.Now()
 	panicIn(server, mention{Repository: server.Settings.TargetRepository(), Issue: 7, Author: "a-codechecker"}, "a-made-up-value")

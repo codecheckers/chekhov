@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.62.3] - 2026-12-15
+
+### Fixed
+
+- Two tests of the admin issue's report no longer fail now and then: one waits
+  for the log sink's worker to be stuck before it fills the queue, the other for
+  the report written on its own goroutine.
+
 ## [0.62.2] - 2026-12-15
 
 ### Changed

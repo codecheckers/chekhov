@@ -343,6 +343,9 @@ func TestAPanicAskingMastodonCostsTheAnswerAndNotTheProcess(t *testing.T) {
 	toots.limitPanic = "boom"
 
 	reply := announceAs(server, "nuest", "1970-001")
+	// The admin issue is written on a goroutine of its own, as panicIn waits
+	// for: the answer is back before the report is.
+	server.reporting.Wait()
 
 	if !strings.Contains(reply, "I could not ask") || !strings.Contains(reply, "logged") {
 		t.Errorf("the reply does not say the step failed:\n%s", reply)
