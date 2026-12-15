@@ -139,3 +139,35 @@ func TestCheckReadySaysWhenItCannotReadTheIssue(t *testing.T) {
 		t.Errorf("the reply blames the issue:\n%s", reply)
 	}
 }
+
+// The author instructions are linked on the line about a codecheck.yml that is
+// not there, and not on the line about one that is there without a manifest:
+// that file exists, and the rules say what is wrong with it (register#204).
+func TestCheckReadyLinksTheGuideOnlyForAMissingCodecheckYml(t *testing.T) {
+	const link = "([author instructions](https://codecheck.org.uk/guide/community-workflow-author#2-requirements))"
+	line := func(reply string) string {
+		for _, line := range strings.Split(reply, "\n") {
+			if strings.Contains(line, "a codecheck.yml with a manifest") {
+				return line
+			}
+		}
+		t.Fatalf("no line about the codecheck.yml:\n%s", reply)
+		return ""
+	}
+
+	server, stub := readyingWith(t, demoIssueBody, "{{server}}/paper")
+	stub.Remove("/raw/codecheckers/demo/HEAD/codecheck.yml")
+	stub.JSON("/github/repos/codecheckers/demo/contents/", `[
+	  {"name": "README.md", "type": "file"},
+	  {"name": "LICENSE", "type": "file"}
+	]`)
+	if got := line(answer(t, server, command.CheckReady, nil, "")); !strings.HasPrefix(got, "- ✖") || !strings.Contains(got, link) {
+		t.Errorf("a missing codecheck.yml does not link the guide: %s", got)
+	}
+
+	server, stub = readyingWith(t, demoIssueBody, "{{server}}/paper")
+	stub.Text("/raw/codecheckers/demo/HEAD/codecheck.yml", "---\npaper:\n  reference: "+stub.URL+"/paper\n")
+	if got := line(answer(t, server, command.CheckReady, nil, "")); !strings.HasPrefix(got, "- ✖") || strings.Contains(got, "author instructions") {
+		t.Errorf("a codecheck.yml without a manifest links the guide, or is not failed: %s", got)
+	}
+}
