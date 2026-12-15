@@ -402,8 +402,11 @@ func TestVenueSaysWhatTheRowWouldGet(t *testing.T) {
 	if len(path.moved) != 0 {
 		t.Errorf("venue wrote labels: %q", path.moved)
 	}
-	if reply := answer(t, server, command.Venue, []string{"FAKE", "Journal"}, ""); !strings.Contains(reply, "Usage") {
-		t.Errorf("words after venue are not answered with the usage; `venue set` is what takes them:\n%s", reply)
+	if reply := answer(t, server, command.Venue, []string{"FAKE", "Journal"}, ""); !strings.Contains(reply, "Usage") || !strings.Contains(reply, "venue set") {
+		t.Errorf("words after venue are not answered with the usage and `venue set`, which takes them:\n%s", reply)
+	}
+	if reply := answer(t, server, command.Repository, []string{"github::codecheckers/demo"}, ""); !strings.Contains(reply, "Usage") || !strings.Contains(reply, "repository set") {
+		t.Errorf("words after repository are not answered with the usage and `repository set`, which takes them:\n%s", reply)
 	}
 }
 
@@ -472,6 +475,18 @@ func TestRepositoryWarnsWhenTheIssueNamesNone(t *testing.T) {
 	for _, want := range []string{"⚠", "no Repository line I can read", "repository set github::owner/repo"} {
 		if !strings.Contains(reply, want) {
 			t.Errorf("the warning does not say %q:\n%s", want, reply)
+		}
+	}
+}
+
+// Without a store there is no register row to read either, and the refusal
+// says so, as `venue set` does, rather than speaking of the state of a check.
+func TestVenueWithoutAStoreRefusesAsAboutARegisterRow(t *testing.T) {
+	server, _ := registering(t, demoIssueBody, false)
+	server.Checks = nil
+	for _, name := range []command.Name{command.Venue, command.Repository} {
+		if reply := answer(t, server, name, nil, ""); !strings.Contains(reply, "a register row") {
+			t.Errorf("%s: the refusal does not name a register row:\n%s", name, reply)
 		}
 	}
 }

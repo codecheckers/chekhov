@@ -318,12 +318,19 @@ func (s *Server) venue(ctx context.Context, event mention, parsed command.Comman
 }
 
 // rowOf builds the row as far as it can for a command that only reads it. Such
-// a command takes no words - what `repository set` and `venue set` take - and
-// refuses a record that does not verify, as `check register` does.
+// a command takes no words - what `repository set` and `venue set` take, and
+// the reply says so - and refuses a record that does not verify, as `check
+// register` does and `certificate` does not: they say what the row would be,
+// and a row built from an edited record is not what `register` would open, so
+// `record accept` comes before either.
 func (s *Server) rowOf(ctx context.Context, event mention, parsed command.Command,
 	services *check.Services) (command.Row, string) {
 	if len(parsed.Args) > 0 {
-		return command.Row{}, usage(parsed.Name)
+		return command.Row{}, usageOf(parsed.Name) + "; to record one, use `" + command.Bot +
+			" " + string(parsed.Name) + " set`.\n"
+	}
+	if reply, ok := s.noCheck(event, "a register row"); !ok {
+		return command.Row{}, reply
 	}
 	about, refusal := s.about(ctx, event, command.Command{Name: parsed.Name}, services, true)
 	if refusal != "" {

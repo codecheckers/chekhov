@@ -71,9 +71,9 @@ on their own. See `docs/deployment.md`, "The private log repository".
 | `@chekhovbot register [<repository>] [<type>] [<venue>]` | Open a PR adding the row to `register.csv`, or update the one it opened (#21) | done |
 | `@chekhovbot certificate` | Say which certificate identifier this check holds (#56) | done |
 | `@chekhovbot certificate set [<id>] [anyway]` | Reserve/record the certificate identifier for this check: the record of the check, the title, the `id assigned` label (#20) | done |
-| `@chekhovbot venue` | Say the Type and Venue the row would get and where each came from; warn when one is not set or `venues.csv` does not list the venue | done |
+| `@chekhovbot venue` | Say the Type and Venue the row would get and where each came from; warn when one is not set or `venues.csv` does not list the venue; refuses a record that does not verify, as `check register`, until `record accept` | done |
 | `@chekhovbot venue set [<type>] <venue>` | Record the row's Type and Venue in the record of the check, where the labels do not say (#21) | done |
-| `@chekhovbot repository` | Say which repository the row names and where that came from; warn when none can be read | done |
+| `@chekhovbot repository` | Say which repository the row names and where that came from; warn when none can be read; refuses a record that does not verify, as `check register`, until `record accept` | done |
 | `@chekhovbot repository set <repository>` | Record the repository the row names, where the issue's Repository line does not (#21) | done |
 | `@chekhovbot check register [<repository>] [<type>] [<venue>]` | Build the row from the issue and the record, and run the rules on it before the PR (#21) | done |
 | `@chekhovbot check certificate <certificate>` | The register rules against a row already in `register.csv` (was `check register <certificate>`) | done |

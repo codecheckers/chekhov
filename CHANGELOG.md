@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.62.2] - 2026-12-15
+
+### Changed
+
+- Words after `venue` or `repository` are answered with the usage and a
+  pointer to `venue set` or `repository set`, which takes them.
+- `venue` and `repository` without a store say they cannot read a register row,
+  not the state of a check.
+- The documentation says that `venue` and `repository` refuse a record that
+  does not verify, as `check register` does, until `record accept`.
+
 ## [0.62.1] - 2026-12-15
 
 ### Changed
