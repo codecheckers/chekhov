@@ -437,6 +437,8 @@ func TestASubcommandTypoIsSuggested(t *testing.T) {
 		// reaches here - Parse matches the phrase and never asks.
 		{"status", Status, true},
 		{"rules", Rules, true},
+		// A slip of the one-word command after a parent that is a command.
+		{"statuss", Status, true},
 		{"config", "", false}, // a part of the catalogue, not a near miss
 		{"codecheckers/demo", "", false},
 		{"", "", false},
@@ -602,8 +604,10 @@ func TestChildrenAreTheCommandsAWordBegins(t *testing.T) {
 		"certificate":  {CertificateNext, CertificateSet},
 		"codecheckers": {CodecheckersSuggest},
 		"set":          {CertificateSet, RepositorySet, VenueSet},
-		"check":        {CheckReady, Start, CheckZenodo, Finish, CheckRegister},
-		"announce":     nil,
+		// `start` and `finish` are `check start` and `check finish` only as
+		// aliases, so they are not offered as something under `check`.
+		"check":    {CheckReady, CheckZenodo, CheckRegister},
+		"announce": nil,
 	} {
 		if got := Children(word, Roles{RoleEditor}); !slices.Equal(got, want) {
 			t.Errorf("Children(%q) = %q, want %q", word, got, want)
@@ -747,5 +751,14 @@ func TestEverySetCommandHasACommandThatReads(t *testing.T) {
 		if read.Group != definition.Group {
 			t.Errorf("%q is listed under %q, away from %s under %q", thing, read.Group, definition.Name, definition.Group)
 		}
+	}
+}
+
+// A word after a parent that is no command - `suggest` only begins
+// `suggest codecheckers` - is a slip of its subcommands alone: `venues` is
+// what somebody wants suggested, and not a slip for the command `venue`.
+func TestAWordAfterAParentThatIsNoCommandIsNotASlipOfAOneWordCommand(t *testing.T) {
+	if meant, found := SuggestSub("suggest", "venues"); found {
+		t.Errorf("SuggestSub(suggest, venues) = %q; the word is not a slip for a command", meant)
 	}
 }

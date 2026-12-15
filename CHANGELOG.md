@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.62.1] - 2026-12-15
+
+### Changed
+
+- A bare `check` no longer offers `start` and `finish` as something under it;
+  `check start` and `check finish` still work, as old forms.
+
+### Fixed
+
+- A slip of a one-word command after a parent that is itself a command is
+  suggested again - `check statuss` for `status` - which 0.62.0 had stopped
+  for every parent; only after a parent that is no command, as `suggest`, does
+  a word have to be spelled exactly.
+
 ## [0.62.0] - 2026-12-15
 
 ### Added
@@ -26,6 +40,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A word after a parent such as `suggest` is no longer taken for a slip of a
   one-word command it is close to (`suggest venues` for `venue`): the hint
   points at the parent's own commands.
+
 ## [0.61.1] - 2026-12-15
 
 ### Changed

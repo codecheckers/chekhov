@@ -427,9 +427,11 @@ func TestTheLabelNoteSeesTheLabelsTheCommandJustChanged(t *testing.T) {
 	}
 }
 
-// The assigned codechecker is offered `check start`, which is theirs to run,
-// although `check` itself asks nothing about who they are on the check: the
-// roles are read for what is offered, not only for what was typed (#56).
+// The assigned codechecker is offered `start`, which is theirs to run, when
+// they mistype it after `check`, and what is theirs under `check`, although
+// `check` itself asks nothing about who they are on the check: the roles are
+// read for what is offered, not only for what was typed (#56). Bare `check`
+// does not offer `start`, which is under it only as an old form.
 func TestTheAssignedCodecheckerIsOfferedTheirSubcommands(t *testing.T) {
 	server, _ := checking(t, "", "needs codechecker")
 	assignCodechecker(t, server, "a-codechecker")
@@ -437,7 +439,7 @@ func TestTheAssignedCodecheckerIsOfferedTheirSubcommands(t *testing.T) {
 
 	for written, want := range map[string]string{
 		"check strt": "Did you mean `@chekhovbot start`?",
-		"check":      "`@chekhovbot start`",
+		"check":      "`@chekhovbot check zenodo`",
 	} {
 		parsed, _ := command.Parse("@chekhovbot " + written)
 		if reply := server.answer(context.Background(), event, parsed).body; !strings.Contains(reply, want) {

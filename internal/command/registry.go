@@ -607,6 +607,7 @@ func SuggestSub(parent Name, word string) (Name, bool) {
 		return "", false
 	}
 	prefix := string(parent) + " "
+	_, parentIsCommand := index[string(parent)]
 	best, distance, bestIsSub := Name(""), 0, false
 	for _, definition := range registry {
 		if definition.Lists {
@@ -630,11 +631,13 @@ func SuggestSub(parent Name, word string) (Name, bool) {
 			// written after its parent, and `set certifcate` is as close to
 			// the `certificate` command as to `certificate set`.
 			d := editDistance(word, candidate)
-			// A one-word command counts only as spelled: `check status` is
-			// the plain `status`, but `suggest venues` is not a slip for
-			// `venue` - it is a word after a parent that begins commands of
-			// its own, and the answer is those.
-			if !isSub && d != 0 {
+			// After a parent that is a command, a one-word command counts
+			// near misses too: `check statuss` is the plain `status`. After
+			// one that is none - `suggest` only begins `suggest
+			// codecheckers` - it counts only as spelled, because a word there
+			// is what the subcommand takes: `suggest venues` is not a slip
+			// for `venue`.
+			if !isSub && d != 0 && !parentIsCommand {
 				continue
 			}
 			if best == "" || d < distance || (d == distance && isSub && !bestIsSub) {
@@ -695,11 +698,18 @@ var families = func() map[string][]Definition {
 
 // Children are the commands a word begins that somebody may run, each once and
 // by its name: `certificate` is `certificate next` and `certificate set`. The
-// aliases count, so `set`, which began them before #56, still finds
-// `certificate set`, `repository set` and `venue set`.
+// aliases count for a word that is no command, so `set`, which began them
+// before #56, still finds `certificate set`, `repository set` and `venue set`.
+// For a word that is a command they do not: `start` is `check start` only as an
+// old form, and bare `check` does not offer it as something under `check`.
 func Children(word string, roles Roles) []Name {
+	word = normalize(word)
+	_, isCommand := index[word]
 	var children []Name
-	for _, definition := range families[normalize(word)] {
+	for _, definition := range families[word] {
+		if isCommand && !strings.HasPrefix(string(definition.Name), word+" ") {
+			continue
+		}
 		if !definition.Hidden && definition.Permits(roles) {
 			children = append(children, definition.Name)
 		}
