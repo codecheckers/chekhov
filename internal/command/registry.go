@@ -7,20 +7,31 @@ import (
 	"strings"
 )
 
-// Groups the listing is arranged in, in the order they are shown: the life of
-// a check, from setting it up to what comes after the certificate is published,
-// with the editors' housekeeping and the codechecker lists' commands at the
-// end because they are not steps of a check. Within a group the commands are in
+// Groups the listing is arranged in, in the order they are shown: the steps of
+// a check, then what editors do around it, then the codechecker lists'
+// commands, which are not steps of a check. Within a group the commands are in
 // the order somebody would use them, which is the order of the registry.
+//
+// The groups from Codecheckers to Upkeep are subsections of one section of the
+// help page, "Editor commands" (editorGroups): they are what an editor does
+// beside running a check, and are listed apart so that somebody running one
+// does not have to read past them. Some may be run by anybody - `roles`,
+// `allowlist` - and the page says which.
 const (
-	GroupBasics  = "Basics"
-	GroupSetup   = "Set up a check"
-	GroupRun     = "Run the check"
-	GroupFinish  = "Finish and register"
-	GroupAfter   = "After publication"
-	GroupEditors = "Editor commands"
-	GroupLists   = "Codechecker registrations"
+	GroupBasics       = "Basics"
+	GroupRun          = "Run the check"
+	GroupFinish       = "Finish and register"
+	GroupAfter        = "After publication"
+	GroupCodecheckers = "Codecheckers"
+	GroupRoles        = "Roles on a check"
+	GroupCertificates = "Certificate and register row"
+	GroupAllowlist    = "Who may ask me"
+	GroupUpkeep       = "Upkeep"
+	GroupLists        = "Codechecker registrations"
 )
+
+// editorGroups are the subsections of the help page's "Editor commands".
+var editorGroups = []string{GroupCodecheckers, GroupRoles, GroupCertificates, GroupAllowlist, GroupUpkeep}
 
 // A Definition is one command the bot knows: what it is called, what it does,
 // and who may run it.
@@ -138,121 +149,6 @@ var registry = []Definition{
 		Hidden:  true,
 	},
 	{
-		Name:    ListCodecheckers,
-		Summary: "Say where the lists of codecheckers are",
-		Usage:   "codecheckers",
-		Group:   GroupSetup,
-		Roles:   Roles{RoleAnyone},
-	},
-	{
-		Name:          CodecheckersSuggest,
-		Aliases:       []string{"suggest codecheckers", "suggest codechecker"},
-		Summary:       "Propose codecheckers for this check, from a repository, a DOI, or a pasted abstract",
-		Usage:         "codecheckers suggest [<repository>|<DOI>|<certificate>]",
-		Group:         GroupSetup,
-		Roles:         Roles{RoleEditor},
-		AboutTheCheck: true,
-	},
-	{
-		Name:      Invite,
-		AsksAbout: true,
-		Summary:   "Open a registration on the codechecker list for somebody, and ask the owners to invite them if they are not in the organisation yet",
-		Usage:     "invite @user",
-		Group:     GroupSetup,
-		Roles:     Roles{RoleEditor},
-	},
-	{
-		Name:            Assign,
-		WarnsUnreserved: true,
-		Summary:         "Give somebody a role on this check",
-		Usage:           "assign @user as codechecker|author|handling editor [in <team>]",
-		Group:           GroupSetup,
-		Roles:           Roles{RoleEditor},
-		AboutTheCheck:   true,
-	},
-	{
-		Name:          Remove,
-		Summary:       "Take a role away again",
-		Usage:         "remove @user as codechecker|author|handling editor",
-		Group:         GroupSetup,
-		Roles:         Roles{RoleEditor},
-		AboutTheCheck: true,
-	},
-	{
-		Name:          ListRoles,
-		Summary:       "Say who holds which role on this check",
-		Usage:         "roles",
-		Group:         GroupSetup,
-		Roles:         Roles{RoleAnyone},
-		AboutTheCheck: true,
-	},
-	{
-		Name:    Certificate,
-		Summary: "Say which certificate identifier this check holds",
-		Usage:   "certificate",
-		Group:   GroupSetup,
-		Roles:   Roles{RoleAnyone},
-	},
-	{
-		Name:    CertificateNext,
-		Aliases: []string{"next certificate"},
-		Summary: "Say which certificate identifier comes next, from `register.csv` and the issues",
-		Usage:   "certificate next",
-		Group:   GroupSetup,
-		Roles:   Roles{RoleEditor},
-	},
-	{
-		Name:    CertificateSet,
-		Aliases: []string{"set certificate"},
-		Summary: "Reserve a certificate identifier for this check: the next one, or the one given",
-		Usage:   "certificate set [YYYY-NNN] [anyway]",
-		Group:   GroupSetup,
-		Roles:   Roles{RoleEditor},
-	},
-	{
-		Name:            RepositorySet,
-		WarnsUnreserved: true,
-		Aliases:         []string{"set repository"},
-		Summary:         "Record the repository this check's register row names, where the issue's Repository line does not",
-		Usage:           "repository set <repository>",
-		Group:           GroupSetup,
-		Roles:           Roles{RoleEditor},
-	},
-	{
-		Name:            VenueSet,
-		WarnsUnreserved: true,
-		Aliases:         []string{"set venue"},
-		Summary:         "Record the Type and Venue of this check's register row, where its labels do not say",
-		Usage:           "venue set [<type>] <venue>",
-		Group:           GroupSetup,
-		Roles:           Roles{RoleEditor},
-		NamesInFull:     true,
-	},
-	{
-		Name:      Allowlist,
-		AsksAbout: true,
-		Summary:   "Say who an editor has added to those who may ask me on this check",
-		Usage:     "allowlist",
-		Group:     GroupSetup,
-		Roles:     Roles{RoleAnyone},
-	},
-	{
-		Name:      AllowlistAdd,
-		AsksAbout: true,
-		Summary:   "Let somebody ask me on this check who otherwise could not; it gives them no role",
-		Usage:     "allowlist add @user",
-		Group:     GroupSetup,
-		Roles:     Roles{RoleEditor},
-	},
-	{
-		Name:      AllowlistRemove,
-		AsksAbout: true,
-		Summary:   "Take somebody off this check's allowlist",
-		Usage:     "allowlist remove @user",
-		Group:     GroupSetup,
-		Roles:     Roles{RoleEditor},
-	},
-	{
 		Name:    CheckReady,
 		Summary: "Say whether a check can start: a README, a `codecheck.yml` with a manifest, a licence, and a paper",
 		Usage:   "check ready [<repository>|<certificate>]",
@@ -354,18 +250,147 @@ var registry = []Definition{
 		Roles: Roles{RoleEditor},
 	},
 	{
+		Name:    ListCodecheckers,
+		Summary: "Say where the lists of codecheckers are",
+		Usage:   "codecheckers",
+		Group:   GroupCodecheckers,
+		Roles:   Roles{RoleAnyone},
+	},
+	{
+		Name:          CodecheckersSuggest,
+		Aliases:       []string{"suggest codecheckers", "suggest codechecker"},
+		Summary:       "Propose codecheckers for this check, from a repository, a DOI, or a pasted abstract",
+		Usage:         "codecheckers suggest [<repository>|<DOI>|<certificate>]",
+		Group:         GroupCodecheckers,
+		Roles:         Roles{RoleEditor},
+		AboutTheCheck: true,
+	},
+	{
+		Name:      Invite,
+		AsksAbout: true,
+		Summary:   "Open a registration on the codechecker list for somebody, and ask the owners to invite them if they are not in the organisation yet",
+		Usage:     "invite @user",
+		Group:     GroupCodecheckers,
+		Roles:     Roles{RoleEditor},
+	},
+	{
+		Name:            Assign,
+		WarnsUnreserved: true,
+		Summary:         "Give somebody a role on this check",
+		Usage:           "assign @user as codechecker|author|handling editor [in <team>]",
+		Group:           GroupRoles,
+		Roles:           Roles{RoleEditor},
+		AboutTheCheck:   true,
+	},
+	{
+		Name:          Remove,
+		Summary:       "Take a role away again",
+		Usage:         "remove @user as codechecker|author|handling editor",
+		Group:         GroupRoles,
+		Roles:         Roles{RoleEditor},
+		AboutTheCheck: true,
+	},
+	{
+		Name:          ListRoles,
+		Summary:       "Say who holds which role on this check",
+		Usage:         "roles",
+		Group:         GroupRoles,
+		Roles:         Roles{RoleAnyone},
+		AboutTheCheck: true,
+	},
+	{
+		Name:    Certificate,
+		Summary: "Say which certificate identifier this check holds",
+		Usage:   "certificate",
+		Group:   GroupCertificates,
+		Roles:   Roles{RoleAnyone},
+	},
+	{
+		Name:    CertificateNext,
+		Aliases: []string{"next certificate"},
+		Summary: "Say which certificate identifier comes next, from `register.csv` and the issues",
+		Usage:   "certificate next",
+		Group:   GroupCertificates,
+		Roles:   Roles{RoleEditor},
+	},
+	{
+		Name:    CertificateSet,
+		Aliases: []string{"set certificate"},
+		Summary: "Reserve a certificate identifier for this check: the next one, or the one given",
+		Usage:   "certificate set [YYYY-NNN] [anyway]",
+		Group:   GroupCertificates,
+		Roles:   Roles{RoleEditor},
+	},
+	{
+		Name:    Repository,
+		Summary: "Say which repository this check's register row names, and where that came from",
+		Usage:   "repository",
+		Group:   GroupCertificates,
+		Roles:   Roles{RoleAnyone},
+	},
+	{
+		Name:            RepositorySet,
+		WarnsUnreserved: true,
+		Aliases:         []string{"set repository"},
+		Summary:         "Record the repository this check's register row names, where the issue's Repository line does not",
+		Usage:           "repository set <repository>",
+		Group:           GroupCertificates,
+		Roles:           Roles{RoleEditor},
+	},
+	{
+		Name:    Venue,
+		Summary: "Say the Type and Venue this check's register row would get, and warn when they are not set or `venues.csv` does not list the venue",
+		Usage:   "venue",
+		Group:   GroupCertificates,
+		Roles:   Roles{RoleAnyone},
+	},
+	{
+		Name:            VenueSet,
+		WarnsUnreserved: true,
+		Aliases:         []string{"set venue"},
+		Summary:         "Record the Type and Venue of this check's register row, where its labels do not say",
+		Usage:           "venue set [<type>] <venue>",
+		Group:           GroupCertificates,
+		Roles:           Roles{RoleEditor},
+		NamesInFull:     true,
+	},
+	{
+		Name:      Allowlist,
+		AsksAbout: true,
+		Summary:   "Say who an editor has added to those who may ask me on this check",
+		Usage:     "allowlist",
+		Group:     GroupAllowlist,
+		Roles:     Roles{RoleAnyone},
+	},
+	{
+		Name:      AllowlistAdd,
+		AsksAbout: true,
+		Summary:   "Let somebody ask me on this check who otherwise could not; it gives them no role",
+		Usage:     "allowlist add @user",
+		Group:     GroupAllowlist,
+		Roles:     Roles{RoleEditor},
+	},
+	{
+		Name:      AllowlistRemove,
+		AsksAbout: true,
+		Summary:   "Take somebody off this check's allowlist",
+		Usage:     "allowlist remove @user",
+		Group:     GroupAllowlist,
+		Roles:     Roles{RoleEditor},
+	},
+	{
 		Name:    RecordAccept,
 		Aliases: []string{"accept record", "accept roles", "accept"},
 		Summary: "Adopt the record of this check - roles, certificate - after somebody edited it",
 		Usage:   "record accept",
-		Group:   GroupEditors,
+		Group:   GroupUpkeep,
 		Roles:   Roles{RoleEditor},
 	},
 	{
 		Name:    Nudge,
 		Summary: "Pick up what earlier replies left outstanding, across the register",
 		Usage:   "nudge",
-		Group:   GroupEditors,
+		Group:   GroupUpkeep,
 		Roles:   Roles{RoleEditor},
 	},
 	{
@@ -374,7 +399,7 @@ var registry = []Definition{
 		Summary: "Read the organisation's teams again, after a membership change, to ensure access " +
 			"to bot commands for example; currently, the list is refreshed every 24 hours",
 		Usage: "teams refresh",
-		Group: GroupEditors,
+		Group: GroupUpkeep,
 		Roles: Roles{RoleEditor},
 	},
 	{
@@ -382,7 +407,7 @@ var registry = []Definition{
 		Summary: "Put what the bot logged about this check in the private log repository, " +
 			"assigned to you; the reply here is the link alone",
 		Usage: "log",
-		Group: GroupEditors,
+		Group: GroupUpkeep,
 		Roles: Roles{RoleEditor},
 	},
 	{
@@ -390,7 +415,7 @@ var registry = []Definition{
 		Summary: "Put what the bot logged about no check - the nightly sweep, its start, the teams - " +
 			"in the private log repository, assigned to you",
 		Usage: "log sweep",
-		Group: GroupEditors,
+		Group: GroupUpkeep,
 		Roles: Roles{RoleEditor},
 	},
 	{
@@ -400,7 +425,7 @@ var registry = []Definition{
 		Name:    Panic,
 		Summary: "Panic on purpose, to test that errors are reported in the private log repository",
 		Usage:   "panic",
-		Group:   GroupEditors,
+		Group:   GroupUpkeep,
 		Roles:   Roles{RoleEditor},
 		Hidden:  true,
 	},
@@ -605,6 +630,13 @@ func SuggestSub(parent Name, word string) (Name, bool) {
 			// written after its parent, and `set certifcate` is as close to
 			// the `certificate` command as to `certificate set`.
 			d := editDistance(word, candidate)
+			// A one-word command counts only as spelled: `check status` is
+			// the plain `status`, but `suggest venues` is not a slip for
+			// `venue` - it is a word after a parent that begins commands of
+			// its own, and the answer is those.
+			if !isSub && d != 0 {
+				continue
+			}
 			if best == "" || d < distance || (d == distance && isSub && !bestIsSub) {
 				best, distance, bestIsSub = definition.Name, d, isSub
 			}
@@ -784,7 +816,7 @@ func byGroup(definitions []Definition) []section {
 // declared order first, anything new after it, alphabetically, so a group
 // added without a thought here is still listed.
 func groups() []string {
-	known := []string{GroupBasics, GroupSetup, GroupRun, GroupFinish, GroupAfter, GroupEditors, GroupLists}
+	known := slices.Concat([]string{GroupBasics, GroupRun, GroupFinish, GroupAfter}, editorGroups, []string{GroupLists})
 	var extra []string
 	for _, definition := range registry {
 		if !slices.Contains(known, definition.Group) && !slices.Contains(extra, definition.Group) {

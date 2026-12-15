@@ -44,22 +44,81 @@ func (r Row) fields() []RowField {
 // RowTable shows the row, each column with where it came from, so a value
 // read off a label is seen to be one before it is in a pull request.
 func RowTable(row Row) string {
+	return fieldTable(0, row.fields())
+}
+
+// fieldTable shows some of the columns, from the one at index first on: the
+// row as a whole, or the part of it a command is about.
+func fieldTable(first int, fields []RowField) string {
 	var table strings.Builder
 	table.WriteString("| Column | Value | From |\n|---|---|---|\n")
-	for i, field := range row.fields() {
+	for i, field := range fields {
 		value, from := "—", field.Missing
 		if field.Value != "" {
 			value, from = Code(field.Value), field.From
 		}
 		// A repository with a sub-directory is written with a pipe, which
 		// would end the cell, code span or not.
-		fmt.Fprintf(&table, "| %s | %s | %s |\n", rowColumns[i], escapePipes(value), escapePipes(from))
+		fmt.Fprintf(&table, "| %s | %s | %s |\n", rowColumns[first+i], escapePipes(value), escapePipes(from))
 	}
 	return table.String()
 }
 
 // rowColumns are the columns of register.csv a row fills, in Row's order.
 var rowColumns = []string{"Certificate", "Repository", "Type", "Venue", "Issue"}
+
+// Where the columns a read command shows begin, in rowColumns and Row.fields.
+const (
+	columnRepository = 1
+	columnType       = 2
+)
+
+// VenueReply is the reply to `venue`: the Type and Venue the row would get,
+// each with where it came from, and a warning for what would keep the row from
+// being right - a column nothing sets, a venue `venues.csv` does not list
+// (`CC-REG-005`), or a `venues.csv` that could not be read to say.
+func VenueReply(row Row, unlisted bool, readErr error) string {
+	var out strings.Builder
+	out.WriteString("The type and venue of this check's register row:\n\n")
+	out.WriteString(fieldTable(columnType, []RowField{row.Type, row.Venue}))
+	warned := false
+	warn := func(format string, args ...any) {
+		warned = true
+		fmt.Fprintf(&out, "\n⚠ "+format+"\n", args...)
+	}
+	for i, field := range []RowField{row.Type, row.Venue} {
+		if field.Value == "" {
+			warn("The row has no %s: %s.", strings.ToLower(rowColumns[columnType+i]), field.Missing)
+		}
+	}
+	switch {
+	case row.Venue.Value == "":
+	case readErr != nil:
+		warn("I could not read `venues.csv`, so I cannot say whether %s is spelled as it lists it: %s",
+			Code(row.Venue.Value), readErr)
+	case unlisted:
+		warn("%s is not in `venues.csv`, which `CC-REG-005` will warn about until it is added there.",
+			Code(row.Venue.Value))
+	}
+	if !warned {
+		out.WriteString("\n✔ The type and venue are set, and `venues.csv` lists the venue.\n")
+	}
+	return out.String()
+}
+
+// RepositoryReply is the reply to `repository`: which repository the row
+// names and where that came from, or why there is none.
+func RepositoryReply(row Row) string {
+	var out strings.Builder
+	out.WriteString("The repository of this check's register row:\n\n")
+	out.WriteString(fieldTable(columnRepository, []RowField{row.Repository}))
+	if row.Repository.Value == "" {
+		fmt.Fprintf(&out, "\n⚠ The row has no repository: %s.\n", row.Repository.Missing)
+	} else {
+		out.WriteString("\n✔ The row names a repository.\n")
+	}
+	return out.String()
+}
 
 // RowIncomplete is the reply when a column could not be filled: the row as
 // far as it goes, and nothing run, because rules judging half a row would

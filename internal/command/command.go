@@ -102,6 +102,12 @@ const (
 	CertificateNext Name = "certificate next"
 	// CertificateSet reserves a certificate identifier for this check.
 	CertificateSet Name = "certificate set"
+	// Repository and Venue say what the register row would hold, and where it
+	// came from, with a warning when it is not properly set: the reads of
+	// RepositorySet and VenueSet, as Certificate is of CertificateSet. A rule
+	// of the registry test: whatever can be set can be read.
+	Repository Name = "repository"
+	Venue      Name = "venue"
 	// RepositorySet and VenueSet record what the register row says where the
 	// issue does not (#21).
 	RepositorySet Name = "repository set"

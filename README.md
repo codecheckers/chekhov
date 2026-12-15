@@ -158,7 +158,8 @@ them, and a mistyped handle would notify a stranger; `include open` on the
 lists keeps the same rule.
 `@chekhovbot check register` builds the row the check would get in
 `register.csv` - from the issue's Repository line and labels, or what an editor
-set with `repository set` and `venue set` - and runs the rules on it before
+set with `repository set` and `venue set`, which `repository` and `venue` read back and warn
+about - and runs the rules on it before
 anything is written; `@chekhovbot register` then opens the pull request adding
 it, for an editor to merge, and `@chekhovbot check certificate <certificate>`
 runs the rules on a row already there. It runs

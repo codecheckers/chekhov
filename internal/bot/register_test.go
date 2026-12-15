@@ -377,3 +377,101 @@ func TestRegisterOpensNothingFromThePreview(t *testing.T) {
 		t.Errorf("the preview did not say it opens nothing:\n%s", reply)
 	}
 }
+
+// `venue` is the read command of `venue set`: the Type and Venue the row would
+// get, each with where it came from - the same words `check register` uses -
+// and a warning for whatever would keep the row from being right.
+func TestVenueSaysWhatTheRowWouldGet(t *testing.T) {
+	server, path := registering(t, demoIssueBody, false, "journal", "FAKE Journal")
+
+	reply := answer(t, server, command.Venue, nil, "")
+	for _, want := range []string{
+		"| Type | `journal` | the label `journal` |",
+		"| Venue | `FAKE Journal` | the labels |",
+		"✔",
+	} {
+		if !strings.Contains(reply, want) {
+			t.Errorf("the reply does not say %q:\n%s", want, reply)
+		}
+	}
+	for _, unwanted := range []string{"⚠", "| Certificate |", "| Repository |", "| Issue |"} {
+		if strings.Contains(reply, unwanted) {
+			t.Errorf("the reply says %q, which is not the venue's:\n%s", unwanted, reply)
+		}
+	}
+	if len(path.moved) != 0 {
+		t.Errorf("venue wrote labels: %q", path.moved)
+	}
+	if reply := answer(t, server, command.Venue, []string{"FAKE", "Journal"}, ""); !strings.Contains(reply, "Usage") {
+		t.Errorf("words after venue are not answered with the usage; `venue set` is what takes them:\n%s", reply)
+	}
+}
+
+// A row with no type or venue in the issue is not properly set, and the
+// warning says how to set them: the same lines `check register` gives.
+func TestVenueWarnsWhenNothingSetsIt(t *testing.T) {
+	server, _ := registering(t, demoIssueBody, false)
+
+	reply := answer(t, server, command.Venue, nil, "")
+	for _, want := range []string{"⚠", "carries no type label", "no label names a venue", "venue set <type> <venue>"} {
+		if !strings.Contains(reply, want) {
+			t.Errorf("the warning does not say %q:\n%s", want, reply)
+		}
+	}
+	if strings.Contains(reply, "✔") {
+		t.Errorf("an unset venue is reported as fine:\n%s", reply)
+	}
+}
+
+// What `venue set` recorded is what `venue` reads, and a venue venues.csv does
+// not list is set but not properly: CC-REG-005 warns about it, as `venue set`
+// said when it was recorded.
+func TestVenueReadsWhatVenueSetRecorded(t *testing.T) {
+	server, _ := registering(t, demoIssueBody, false)
+
+	answer(t, server, command.VenueSet, []string{"journal", "FAKE", "Journal"}, "")
+	reply := answer(t, server, command.Venue, nil, "")
+	if !strings.Contains(reply, "| Venue | `FAKE Journal` | the record |") || !strings.Contains(reply, "✔") || strings.Contains(reply, "⚠") {
+		t.Errorf("a venue that was set is not read back as set:\n%s", reply)
+	}
+
+	answer(t, server, command.VenueSet, []string{"journal", "Somewhere", "Else"}, "")
+	reply = answer(t, server, command.Venue, nil, "")
+	if !strings.Contains(reply, "⚠") || !strings.Contains(reply, "`Somewhere Else` is not in `venues.csv`") || !strings.Contains(reply, "CC-REG-005") {
+		t.Errorf("a venue venues.csv does not list is not warned about:\n%s", reply)
+	}
+	if strings.Contains(reply, "✔") {
+		t.Errorf("an unlisted venue is reported as fine:\n%s", reply)
+	}
+}
+
+// `repository` is the read command of `repository set`: where the row would
+// point, and where that came from, or why there is no repository and how to
+// give one.
+func TestRepositorySaysWhereTheRowPoints(t *testing.T) {
+	server, _ := registering(t, demoIssueBody, false)
+
+	reply := answer(t, server, command.Repository, nil, "")
+	if !strings.Contains(reply, "| Repository | `github::codecheckers/demo` | the issue's Repository line |") || strings.Contains(reply, "⚠") {
+		t.Errorf("the repository of the issue is not said:\n%s", reply)
+	}
+	answer(t, server, command.RepositorySet, []string{"github::codecheckers/other"}, "")
+	reply = answer(t, server, command.Repository, nil, "")
+	if !strings.Contains(reply, "| Repository | `github::codecheckers/other` | the record |") {
+		t.Errorf("a repository that was set is not read back:\n%s", reply)
+	}
+	if strings.Contains(reply, "| Type |") || strings.Contains(reply, "| Venue |") {
+		t.Errorf("the reply says more than the repository:\n%s", reply)
+	}
+}
+
+func TestRepositoryWarnsWhenTheIssueNamesNone(t *testing.T) {
+	server, _ := registering(t, "no repository here", false)
+
+	reply := answer(t, server, command.Repository, nil, "")
+	for _, want := range []string{"⚠", "no Repository line I can read", "repository set github::owner/repo"} {
+		if !strings.Contains(reply, want) {
+			t.Errorf("the warning does not say %q:\n%s", want, reply)
+		}
+	}
+}

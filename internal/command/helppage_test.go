@@ -96,7 +96,8 @@ func TestHelpPageSetsTheEditorCommandsApart(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	page := string(rendered)
+	// The templates escape more than html.EscapeString, so compare the text.
+	page := html.UnescapeString(strings.ReplaceAll(string(rendered), "<wbr>", ""))
 	if strings.Contains(page, `href="#editors"`) {
 		t.Error("the editor commands are offered as a place of their own")
 	}
@@ -111,12 +112,34 @@ func TestHelpPageSetsTheEditorCommandsApart(t *testing.T) {
 	if !strings.Contains(editors, "<h2>Editor commands</h2>") || !strings.Contains(editors, "<p>") {
 		t.Errorf("the section has no heading and a sentence of introduction:\n%s", editors)
 	}
-	for _, name := range []Name{RecordAccept, Nudge, TeamsRefresh, Log, LogSweep} {
-		definition, _ := Lookup(string(name))
-		row := "<code>" + Bot + " " + definition.Usage + "</code>"
-		if !strings.Contains(editors, row) || strings.Contains(beforeEditors, row) {
-			t.Errorf("%s is not only in the editor commands", name)
+	// Subsections, in order, each with its commands: the group rows of the
+	// table are their headings.
+	subsections := []struct {
+		title    string
+		commands []Name
+	}{
+		{GroupCodecheckers, []Name{ListCodecheckers, CodecheckersSuggest, Invite}},
+		{GroupRoles, []Name{Assign, Remove, ListRoles}},
+		{GroupCertificates, []Name{Certificate, CertificateNext, CertificateSet, Repository, RepositorySet, Venue, VenueSet}},
+		{GroupAllowlist, []Name{Allowlist, AllowlistAdd, AllowlistRemove}},
+		{GroupUpkeep, []Name{RecordAccept, Nudge, TeamsRefresh, Log, LogSweep}},
+	}
+	rest := editors
+	for _, subsection := range subsections {
+		_, after, found := strings.Cut(rest, `<th colspan="3">`+subsection.title+`</th>`)
+		if !found {
+			t.Errorf("the editor commands have no subsection %q, or not in order", subsection.title)
+			continue
 		}
+		body, next, _ := strings.Cut(after, `class="group"`)
+		for _, name := range subsection.commands {
+			definition, _ := Lookup(string(name))
+			row := "<code>" + Bot + " " + definition.Usage + "</code>"
+			if !strings.Contains(body, row) || strings.Contains(beforeEditors, row) {
+				t.Errorf("%s is not in %q, or is also on the register's part of the page", name, subsection.title)
+			}
+		}
+		rest = next
 	}
 }
 

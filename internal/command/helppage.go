@@ -5,6 +5,7 @@ import (
 	_ "embed"
 	"html"
 	"html/template"
+	"slices"
 	"strings"
 )
 
@@ -109,7 +110,7 @@ and the bot answers it as soon as it is opened.{{else}}Each CODECHECK has its ow
 <colgroup><col class="command"><col><col class="who"></colgroup>
 <thead><tr><th>Command</th><th>What it does</th><th>Who may run it</th></tr></thead>
 {{range .Sections}}<tbody>
-{{if .Title}}<tr class="group"><th colspan="3">{{.Title}}</th></tr>{{end}}
+<tr class="group"><th colspan="3">{{.Title}}</th></tr>
 {{range .Commands}}<tr><td><code>{{$.Mention}} {{usage .Usage}}</code></td><td>{{code .Summary}}{{if .Lists}}<span class="where">In {{.Where}}</span>{{end}}</td><td class="may">{{.Who}}</td></tr>
 {{end}}</tbody>
 {{end}}</table>
@@ -150,7 +151,7 @@ func HelpPage(d Deployment) ([]byte, error) {
 		case definition.Hidden:
 		case definition.Lists:
 			lists = append(lists, definition)
-		case definition.Group == GroupEditors:
+		case slices.Contains(editorGroups, definition.Group):
 			editors = append(editors, definition)
 		default:
 			register = append(register, definition)
@@ -158,9 +159,10 @@ func HelpPage(d Deployment) ([]byte, error) {
 	}
 	places := []helpPlace{
 		{ID: "register", Title: "On the register", Repository: d.Register, Sections: byGroup(register)},
-		{ID: "editors", Title: GroupEditors, Repository: d.Register, Sections: untitled(byGroup(editors)), Aside: true,
-			Intro: "Housekeeping for the editors, asked in any issue of the register: the record, who may ask " +
-				"me, the nightly sweep and what I logged. Nothing here is needed to run a check."},
+		{ID: "editors", Title: "Editor commands", Repository: d.Register, Sections: byGroup(editors), Aside: true,
+			Intro: "What editors do beside running a check, asked in any issue of the register: choosing " +
+				"codecheckers, giving roles, reserving certificate identifiers, and keeping the bot in order. " +
+				"Some may be run by anybody; the last column says who."},
 	}
 	if d.Lists != "" {
 		places = append(places, helpPlace{ID: "lists", Title: "On the codechecker lists", Repository: d.Lists,
@@ -175,15 +177,6 @@ func HelpPage(d Deployment) ([]byte, error) {
 		"Places":     places,
 	})
 	return page.Bytes(), err
-}
-
-// untitled drops the group headings of sections that already sit under a
-// heading of their own: the editors' commands would say it twice.
-func untitled(sections []section) []section {
-	for i := range sections {
-		sections[i].Title = ""
-	}
-	return sections
 }
 
 // inlineCode renders the backticks of a summary as GitHub renders them in the

@@ -455,7 +455,7 @@ func TestASubcommandTypoIsSuggested(t *testing.T) {
 	}
 }
 
-// A word that only begins phrases is answered with the phrases: `repository`
+// A word that only begins phrases is answered with the phrases: `record`
 // alone is half a command, and `set` - how three of them began before #56 -
 // is none of the three things it could set. `set venu` is one of them
 // mistyped, answered with the form it is written in now.
@@ -463,7 +463,7 @@ func TestTheFirstWordOfAPhraseIsAnsweredWithThePhrases(t *testing.T) {
 	for raw, want := range map[string]string{
 		"set":             "`@chekhovbot certificate set`, `@chekhovbot repository set` or `@chekhovbot venue set`",
 		"set venu Nature": "Did you mean `@chekhovbot venue set`?",
-		"repository":      "`@chekhovbot repository` needs a second word.\n\nDid you mean `@chekhovbot repository set`?",
+		"record":          "`@chekhovbot record` needs a second word.\n\nDid you mean `@chekhovbot record accept`?",
 		"teams":           "Did you mean `@chekhovbot teams refresh`?",
 		"next":            "Did you mean `@chekhovbot certificate next`?",
 		"suggest":         "Did you mean `@chekhovbot codecheckers suggest`?",
@@ -687,20 +687,22 @@ func TestAHiddenEditorsCommandIsNeverSuggested(t *testing.T) {
 // in the order they are used: somebody reading down a table is reading the
 // steps. Hidden commands stay out of the count, as they stay out of the page.
 func TestTheGroupsFollowACheckThroughItsLife(t *testing.T) {
-	order := []string{GroupBasics, GroupSetup, GroupRun, GroupFinish, GroupAfter, GroupEditors, GroupLists}
+	order := []string{GroupBasics, GroupRun, GroupFinish, GroupAfter,
+		GroupCodecheckers, GroupRoles, GroupCertificates, GroupAllowlist, GroupUpkeep, GroupLists}
 	if got := groups(); !slices.Equal(got, order) {
 		t.Fatalf("groups = %q, want %q", got, order)
 	}
 	want := map[string][]Name{
-		GroupBasics: {Commands, Version},
-		GroupSetup: {ListCodecheckers, CodecheckersSuggest, Invite, Assign, Remove, ListRoles,
-			Certificate, CertificateNext, CertificateSet, RepositorySet, VenueSet,
-			Allowlist, AllowlistAdd, AllowlistRemove},
-		GroupRun:     {CheckReady, Start, Status, Remind, Check, CheckZenodo, Rules},
-		GroupFinish:  {Finish, CheckRegister, Register},
-		GroupAfter:   {Announce, Follow},
-		GroupEditors: {RecordAccept, Nudge, TeamsRefresh, Log, LogSweep},
-		GroupLists:   {IncludeCheck, IncludeOpen, Include},
+		GroupBasics:       {Commands, Version},
+		GroupRun:          {CheckReady, Start, Status, Remind, Check, CheckZenodo, Rules},
+		GroupFinish:       {Finish, CheckRegister, Register},
+		GroupAfter:        {Announce, Follow},
+		GroupCodecheckers: {ListCodecheckers, CodecheckersSuggest, Invite},
+		GroupRoles:        {Assign, Remove, ListRoles},
+		GroupCertificates: {Certificate, CertificateNext, CertificateSet, Repository, RepositorySet, Venue, VenueSet},
+		GroupAllowlist:    {Allowlist, AllowlistAdd, AllowlistRemove},
+		GroupUpkeep:       {RecordAccept, Nudge, TeamsRefresh, Log, LogSweep},
+		GroupLists:        {IncludeCheck, IncludeOpen, Include},
 	}
 	shown := 0
 	for _, group := range order {
@@ -722,5 +724,28 @@ func TestTheGroupsFollowACheckThroughItsLife(t *testing.T) {
 	}
 	if shown != 0 {
 		t.Errorf("a command is in no group of the listing, or in two: %d off", shown)
+	}
+}
+
+// Whatever can be set can be read: a command written `<thing> set` has a
+// `<thing>` that says what is set, for anyone who may see the check, so that
+// nobody has to set a value to find out what it is.
+func TestEverySetCommandHasACommandThatReads(t *testing.T) {
+	for _, definition := range registry {
+		thing, isSet := strings.CutSuffix(string(definition.Name), " set")
+		if !isSet {
+			continue
+		}
+		read, found := Lookup(thing)
+		if !found || read.Name != Name(thing) {
+			t.Errorf("%s has no %q command that reads what it sets", definition.Name, thing)
+			continue
+		}
+		if !read.Permits(Roles{RoleAnyone}) {
+			t.Errorf("%q reads what %s sets, and is for %s", thing, definition.Name, read.Who())
+		}
+		if read.Group != definition.Group {
+			t.Errorf("%q is listed under %q, away from %s under %q", thing, read.Group, definition.Name, definition.Group)
+		}
 	}
 }

@@ -151,6 +151,12 @@ func TestASubcommandIsMatchedBeforeItsCommand(t *testing.T) {
 	}{
 		{"@chekhovbot check start", Start, nil},
 		{"@chekhovbot start", Start, nil},
+		// A command that is a read and begins others: its own words after it
+		// are an argument, and a phrase is still the phrase.
+		{"@chekhovbot venue", Venue, nil},
+		{"@chekhovbot repository", Repository, nil},
+		{"@chekhovbot venue set journal JOSS", VenueSet, []string{"journal", "JOSS"}},
+		{"@chekhovbot repository set github::codecheckers/demo", RepositorySet, []string{"github::codecheckers/demo"}},
 		{"@chekhovbot codecheck start", Start, nil},
 		{"@chekhovbot finish 2026-001", Finish, []string{"2026-001"}},
 		{"@chekhovbot codecheck finish", Finish, nil},

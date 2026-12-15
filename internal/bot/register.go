@@ -288,6 +288,50 @@ func firstOf(fields ...command.RowField) command.RowField {
 	return fields[len(fields)-1]
 }
 
+// repository is `repository`: where the row would point, and from where, the
+// way `check register` builds it - the record first, then the issue.
+func (s *Server) repository(ctx context.Context, event mention, parsed command.Command,
+	services *check.Services) string {
+	row, reply := s.rowOf(ctx, event, parsed, services)
+	if reply != "" {
+		return reply
+	}
+	return command.RepositoryReply(row)
+}
+
+// venue is `venue`: the Type and Venue the row would get, and whether they are
+// properly set - given at all, and a venue `venues.csv` lists.
+func (s *Server) venue(ctx context.Context, event mention, parsed command.Command,
+	services *check.Services) string {
+	row, reply := s.rowOf(ctx, event, parsed, services)
+	if reply != "" {
+		return reply
+	}
+	var unlisted bool
+	var err error
+	if row.Venue.Value != "" {
+		var listed bool
+		_, listed, err = services.Venue(row.Venue.Value)
+		unlisted = err == nil && !listed
+	}
+	return command.VenueReply(row, unlisted, err)
+}
+
+// rowOf builds the row as far as it can for a command that only reads it. Such
+// a command takes no words - what `repository set` and `venue set` take - and
+// refuses a record that does not verify, as `check register` does.
+func (s *Server) rowOf(ctx context.Context, event mention, parsed command.Command,
+	services *check.Services) (command.Row, string) {
+	if len(parsed.Args) > 0 {
+		return command.Row{}, usage(parsed.Name)
+	}
+	about, refusal := s.about(ctx, event, command.Command{Name: parsed.Name}, services, true)
+	if refusal != "" {
+		return command.Row{}, refusal
+	}
+	return s.rowFor(about, rowGiven{}, event.Issue, services), ""
+}
+
 // setRepository records the repository the row names.
 func (s *Server) setRepository(ctx context.Context, event mention, parsed command.Command) string {
 	if reply, ok := s.noCheck(event, "a register row"); !ok {

@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.62.0] - 2026-12-15
+
+### Added
+
+- `venue` says the Type and Venue this check's register row would get, and
+  where each came from, and warns when one is not set or `venues.csv` does not
+  list the venue; `repository` says which repository the row names, and warns
+  when none can be read. They are the reads of `venue set` and `repository set`,
+  as `certificate` is of `certificate set`.
+
+### Changed
+
+- The help page sets the commands editors use apart in "Editor commands", in
+  subsections: codecheckers, roles on a check, certificate and register row,
+  who may ask me, and upkeep. The groups of the listing are those, with "Set up
+  a check" gone.
+- A word after a parent such as `suggest` is no longer taken for a slip of a
+  one-word command it is close to (`suggest venues` for `venue`): the hint
+  points at the parent's own commands.
 ## [0.61.1] - 2026-12-15
 
 ### Changed

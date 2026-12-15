@@ -771,6 +771,10 @@ func (s *Server) run(ctx context.Context, event mention, parsed command.Command,
 		return said(s.nextCertificate(ctx, parsed, services))
 	case command.CertificateSet:
 		return said(s.setCertificate(ctx, event, parsed, services))
+	case command.Repository:
+		return said(s.repository(ctx, event, parsed, services))
+	case command.Venue:
+		return said(s.venue(ctx, event, parsed, services))
 	case command.RepositorySet:
 		return said(s.setRepository(ctx, event, parsed))
 	case command.VenueSet:
