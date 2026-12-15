@@ -20,6 +20,7 @@ in order.
 @chekhovbot codecheckers suggest
 @chekhovbot check codecheck.yml
 @chekhovbot check ready
+@chekhovbot check config          # no repository named: this check's own
 @chekhovbot start
 @chekhovbot status
 @chekhovbot remind me in 2 weeks

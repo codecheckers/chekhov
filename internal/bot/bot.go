@@ -1289,9 +1289,18 @@ func (s *Server) version() string {
 // The target may be written however a person finds natural - a repository
 // spec, a shortcut, or a certificate identifier the register knows - and
 // check.ResolveTarget decides which. Working out from the issue alone which
-// configuration it is about is still to come.
+// configuration it is about is still to come: with no target, the check's own
+// repository is read when its record or issue names one.
 func (s *Server) check(ctx context.Context, event mention, parsed command.Command, services *check.Services) answered {
 	part, target := checkArguments(parsed)
+	// Nothing named: the check's own repository, when it has one. A guess
+	// would be worse than asking, so only what the record or the Repository
+	// line says.
+	if target == "" {
+		if record, issue, ok := s.ownCheck(ctx, event); ok {
+			target = s.ownRepository(record, issue, services)
+		}
+	}
 	if target == "" {
 		return said(fmt.Sprintf("I need to be told what to check:\n\n"+
 			"    %s check codecheckers/repository\n"+

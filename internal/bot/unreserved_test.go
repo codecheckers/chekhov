@@ -144,3 +144,28 @@ func TestAnotherRepositoryIsNotJudgedByWhatThisCheckReserved(t *testing.T) {
 		t.Errorf("a repository of somebody else's was judged against this check's identifier:\n%s", reply)
 	}
 }
+
+// `check config` with nothing named reads the check's own repository, the one
+// its record or its Repository line names, and judges it as `status` does.
+func TestCheckWithoutATargetReadsTheChecksOwnRepository(t *testing.T) {
+	server, _ := registering(t, demoIssueBody, false, "journal", "FAKE Journal")
+	reserve(t, server, "1970-005")
+
+	reply := answer(t, server, command.Check, []string{"config"}, "")
+	if strings.Contains(reply, "I need to be told") {
+		t.Fatalf("the check's own repository was not used:\n%s", reply)
+	}
+	for _, want := range []string{"codecheckers/demo", "CC-CFG-034", "1970-005"} {
+		if !strings.Contains(reply, want) {
+			t.Errorf("the reply does not say %q:\n%s", want, reply)
+		}
+	}
+}
+
+// Nothing named and nothing known is still a question, not a guess.
+func TestCheckWithoutATargetAndWithoutARepositoryAsks(t *testing.T) {
+	server, _ := registering(t, "A check with no repository line.", false)
+	if reply := answer(t, server, command.Check, []string{"config"}, ""); !strings.Contains(reply, "I need to be told what to check") {
+		t.Errorf("a repository was invented:\n%s", reply)
+	}
+}

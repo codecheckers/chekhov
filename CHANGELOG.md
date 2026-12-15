@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.65.0] - 2026-12-15
+
+### Added
+
+- `check config` (and the other parts) with no repository named reads the check's own repository, the one its record or its Repository line names, and asks as before when there is none.
+
 ## [0.64.0] - 2026-12-15
 
 ### Added
