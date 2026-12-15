@@ -244,8 +244,8 @@ func TestSettingsURL(t *testing.T) {
 			"https://github.com/codecheckers/demo/settings#danger-zone"},
 		{RepositorySpec{Type: "github", Path: "codecheckers/demo", SubPath: "a/paper"},
 			"https://github.com/codecheckers/demo/settings#danger-zone"},
-		{RepositorySpec{Type: "gitlab", Path: "cdchk/community-codechecks/demo"},
-			"https://gitlab.com/cdchk/community-codechecks/demo/edit#js-project-advanced-settings"},
+		{RepositorySpec{Type: "gitlab", Path: "cdchck/community-codechecks/demo"},
+			"https://gitlab.com/cdchck/community-codechecks/demo/edit#js-project-advanced-settings"},
 		{RepositorySpec{Type: "osf", Path: "abcde"}, ""},
 	} {
 		if got := test.spec.SettingsURL(); got != test.want {
