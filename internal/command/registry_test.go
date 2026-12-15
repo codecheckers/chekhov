@@ -93,7 +93,7 @@ func TestListingTableIsNotBrokenByUsageLines(t *testing.T) {
 func TestEditorCommandsAreHiddenFromEveryoneElse(t *testing.T) {
 	editorOnly := Definition{
 		Name: "promote", Summary: "Promote the check",
-		Usage: "promote", Group: GroupValidation, Roles: Roles{RoleEditor},
+		Usage: "promote", Group: GroupRun, Roles: Roles{RoleEditor},
 	}
 	registry = append(registry, editorOnly)
 	t.Cleanup(func() { registry = registry[:len(registry)-1] })
@@ -602,7 +602,7 @@ func TestChildrenAreTheCommandsAWordBegins(t *testing.T) {
 		"certificate":  {CertificateNext, CertificateSet},
 		"codecheckers": {CodecheckersSuggest},
 		"set":          {CertificateSet, RepositorySet, VenueSet},
-		"check":        {CheckReady, CheckZenodo, Start, Finish, CheckRegister},
+		"check":        {CheckReady, Start, CheckZenodo, Finish, CheckRegister},
 		"announce":     nil,
 	} {
 		if got := Children(word, Roles{RoleEditor}); !slices.Equal(got, want) {
@@ -680,5 +680,47 @@ func TestAHiddenEditorsCommandIsNeverSuggested(t *testing.T) {
 	}
 	if got, found := Suggest("helo"); !found || got != Hello {
 		t.Errorf("a hidden command for anyone is still suggested: %q %v", got, found)
+	}
+}
+
+// The groups follow a check through its life, and a group lists its commands
+// in the order they are used: somebody reading down a table is reading the
+// steps. Hidden commands stay out of the count, as they stay out of the page.
+func TestTheGroupsFollowACheckThroughItsLife(t *testing.T) {
+	order := []string{GroupBasics, GroupSetup, GroupRun, GroupFinish, GroupAfter, GroupEditors, GroupLists}
+	if got := groups(); !slices.Equal(got, order) {
+		t.Fatalf("groups = %q, want %q", got, order)
+	}
+	want := map[string][]Name{
+		GroupBasics: {Commands, Version},
+		GroupSetup: {ListCodecheckers, CodecheckersSuggest, Invite, Assign, Remove, ListRoles,
+			Certificate, CertificateNext, CertificateSet, RepositorySet, VenueSet,
+			Allowlist, AllowlistAdd, AllowlistRemove},
+		GroupRun:     {CheckReady, Start, Status, Remind, Check, CheckZenodo, Rules},
+		GroupFinish:  {Finish, CheckRegister, Register},
+		GroupAfter:   {Announce, Follow},
+		GroupEditors: {RecordAccept, Nudge, TeamsRefresh, Log, LogSweep},
+		GroupLists:   {IncludeCheck, IncludeOpen, Include},
+	}
+	shown := 0
+	for _, group := range order {
+		var got []Name
+		for _, definition := range registry {
+			if definition.Group == group && !definition.Hidden {
+				got = append(got, definition.Name)
+			}
+		}
+		if !slices.Equal(got, want[group]) {
+			t.Errorf("%s = %q, want %q", group, got, want[group])
+		}
+		shown += len(got)
+	}
+	for _, definition := range registry {
+		if !definition.Hidden {
+			shown--
+		}
+	}
+	if shown != 0 {
+		t.Errorf("a command is in no group of the listing, or in two: %d off", shown)
 	}
 }

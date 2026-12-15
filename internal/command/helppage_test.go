@@ -87,3 +87,64 @@ func TestSummariesPairTheirBackticks(t *testing.T) {
 		}
 	}
 }
+
+// The editors' housekeeping is a section of its own after the register's
+// commands, not a card among the places: it is asked in the same issues, and
+// is not what somebody running a check looks for.
+func TestHelpPageSetsTheEditorCommandsApart(t *testing.T) {
+	rendered, err := HelpPage(Deployment{Register: "codecheckers/testing-dev-register", Lists: "codecheckers/testing-dev-codecheckers", Bot: "chekhovbot"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	page := string(rendered)
+	if strings.Contains(page, `href="#editors"`) {
+		t.Error("the editor commands are offered as a place of their own")
+	}
+	beforeEditors, afterEditors, found := strings.Cut(page, `id="editors"`)
+	if !found {
+		t.Fatal("the editor commands have no section")
+	}
+	editors, _, _ := strings.Cut(afterEditors, "</section>")
+	if strings.Count(editors, "Editor commands") != 1 {
+		t.Error("the section says its name twice: as a heading and as a group of its table")
+	}
+	if !strings.Contains(editors, "<h2>Editor commands</h2>") || !strings.Contains(editors, "<p>") {
+		t.Errorf("the section has no heading and a sentence of introduction:\n%s", editors)
+	}
+	for _, name := range []Name{RecordAccept, Nudge, TeamsRefresh, Log, LogSweep} {
+		definition, _ := Lookup(string(name))
+		row := "<code>" + Bot + " " + definition.Usage + "</code>"
+		if !strings.Contains(editors, row) || strings.Contains(beforeEditors, row) {
+			t.Errorf("%s is not only in the editor commands", name)
+		}
+	}
+}
+
+// A listing is for what to type: an alias is the same command spelled another
+// way, and listed beside it makes two commands of one.
+func TestNoListingNamesAnAlias(t *testing.T) {
+	rendered, err := HelpPage(Deployment{Register: "codecheckers/testing-dev-register", Lists: "codecheckers/testing-dev-codecheckers"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	shown := map[string]string{
+		"the help page":  html.UnescapeString(string(rendered)),
+		"the listing":    Listing(Roles{RoleEditor}),
+		"the empty list": Listing(nil),
+	}
+	for _, definition := range Definitions() {
+		for _, alias := range definition.Aliases {
+			for where, text := range shown {
+				if strings.Contains(text, "`"+Bot+" "+alias+"`") || strings.Contains(text, "`"+Bot+" "+alias+" ") {
+					t.Errorf("%s lists %q, an alias of %s", where, alias, definition.Name)
+				}
+			}
+		}
+		// An alias in a summary is as good as one in a row.
+		for _, alias := range definition.Aliases {
+			if strings.Contains(definition.Summary, "`"+alias+"`") {
+				t.Errorf("the summary of %s names its alias %q", definition.Name, alias)
+			}
+		}
+	}
+}

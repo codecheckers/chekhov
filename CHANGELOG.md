@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.61.1] - 2026-12-15
+
+### Changed
+
+- The commands are listed in groups that follow a check through its life: set
+  up, run, finish and register, after publication. `check ready` is now listed
+  before `start`, where it belongs.
+- The help page sets the editors' housekeeping - `record accept`, `nudge`,
+  `teams refresh`, `log` - apart in a section of its own, "Editor commands".
+- `commands` no longer says that `help` does the same: a listing names the
+  command, not the other ways of writing it.
+
 ## [0.61.0] - 2026-12-15
 
 ### Changed

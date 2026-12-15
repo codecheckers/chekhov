@@ -54,7 +54,7 @@ nav.places { display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem; }
 nav.places a { flex: 1 1 18rem; border: 1px solid #e9ecef; border-left: .5rem solid var(--place); border-radius: .25rem; padding: .6rem .8rem; color: inherit; }
 nav.places strong { display: block; color: var(--place); }
 section { border-top: .4rem solid var(--place); margin-top: 3rem; }
-.register { --place: #008033; }
+.register, .editors { --place: #008033; }
 .lists { --place: #b35c00; }
 #site-footer { margin-top: 3rem; }
 #content section h2 { color: var(--place); margin-top: 1rem; }
@@ -94,22 +94,22 @@ check, and those an editor has added with <code>{{.Mention}} allowlist add</code
 On the codechecker lists also the person a registration is for. I run nothing
 for anybody else. The tables say which role a command needs on top of that.</p>
 <p>Each command works in <strong>one place only</strong>:</p>
-<nav class="places">{{range .Places}}
-<a class="{{.ID}}" href="#{{.ID}}"><strong>{{.Title}}</strong>issues of {{.Repository}}</a>{{end}}
+<nav class="places">{{range .Places}}{{if not .Aside}}
+<a class="{{.ID}}" href="#{{.ID}}"><strong>{{.Title}}</strong>issues of {{.Repository}}</a>{{end}}{{end}}
 </nav>
 {{range .Places}}
 <section class="{{.ID}}" id="{{.ID}}">
 <h2>{{.Title}}</h2>
-<p>Comment in an issue of
+{{if .Intro}}<p>{{.Intro}}</p>{{else}}<p>Comment in an issue of
 <a href="https://github.com/{{.Repository}}/issues">{{.Repository}}</a>.
 {{if .RegistrationLabel}}People register as codecheckers there.
 A registration is an issue labelled <code>{{.RegistrationLabel}}</code>,
-and the bot answers it as soon as it is opened.{{else}}Each CODECHECK has its own issue there.{{end}}</p>
+and the bot answers it as soon as it is opened.{{else}}Each CODECHECK has its own issue there.{{end}}</p>{{end}}
 <table>
 <colgroup><col class="command"><col><col class="who"></colgroup>
 <thead><tr><th>Command</th><th>What it does</th><th>Who may run it</th></tr></thead>
 {{range .Sections}}<tbody>
-<tr class="group"><th colspan="3">{{.Title}}</th></tr>
+{{if .Title}}<tr class="group"><th colspan="3">{{.Title}}</th></tr>{{end}}
 {{range .Commands}}<tr><td><code>{{$.Mention}} {{usage .Usage}}</code></td><td>{{code .Summary}}{{if .Lists}}<span class="where">In {{.Where}}</span>{{end}}</td><td class="may">{{.Who}}</td></tr>
 {{end}}</tbody>
 {{end}}</table>
@@ -127,6 +127,12 @@ type helpPlace struct {
 	Sections              []section
 	// RegistrationLabel is set on the lists alone.
 	RegistrationLabel string
+	// Intro replaces the usual sentence about where to comment, and Aside
+	// keeps the section off the list of places: the editors' commands are
+	// asked in the register's issues like the rest, and are a section of the
+	// page rather than somewhere else to go.
+	Intro string
+	Aside bool
 }
 
 // HelpPage is the registry as a web page, so that looking a command up does
@@ -138,17 +144,24 @@ type helpPlace struct {
 // different commands; the lists are left out where the deployment does not
 // work on them. About the machine it says what /healthz says in production.
 func HelpPage(d Deployment) ([]byte, error) {
-	var register, lists []Definition
+	var register, editors, lists []Definition
 	for _, definition := range registry {
 		switch {
 		case definition.Hidden:
 		case definition.Lists:
 			lists = append(lists, definition)
+		case definition.Group == GroupEditors:
+			editors = append(editors, definition)
 		default:
 			register = append(register, definition)
 		}
 	}
-	places := []helpPlace{{ID: "register", Title: "On the register", Repository: d.Register, Sections: byGroup(register)}}
+	places := []helpPlace{
+		{ID: "register", Title: "On the register", Repository: d.Register, Sections: byGroup(register)},
+		{ID: "editors", Title: GroupEditors, Repository: d.Register, Sections: untitled(byGroup(editors)), Aside: true,
+			Intro: "Housekeeping for the editors, asked in any issue of the register: the record, who may ask " +
+				"me, the nightly sweep and what I logged. Nothing here is needed to run a check."},
+	}
 	if d.Lists != "" {
 		places = append(places, helpPlace{ID: "lists", Title: "On the codechecker lists", Repository: d.Lists,
 			Sections: byGroup(lists), RegistrationLabel: d.RegistrationLabel})
@@ -162,6 +175,15 @@ func HelpPage(d Deployment) ([]byte, error) {
 		"Places":     places,
 	})
 	return page.Bytes(), err
+}
+
+// untitled drops the group headings of sections that already sit under a
+// heading of their own: the editors' commands would say it twice.
+func untitled(sections []section) []section {
+	for i := range sections {
+		sections[i].Title = ""
+	}
+	return sections
 }
 
 // inlineCode renders the backticks of a summary as GitHub renders them in the

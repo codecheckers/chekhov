@@ -7,13 +7,19 @@ import (
 	"strings"
 )
 
-// Groups the listing is arranged in, in the order they are shown.
+// Groups the listing is arranged in, in the order they are shown: the life of
+// a check, from setting it up to what comes after the certificate is published,
+// with the editors' housekeeping and the codechecker lists' commands at the
+// end because they are not steps of a check. Within a group the commands are in
+// the order somebody would use them, which is the order of the registry.
 const (
-	GroupBasics     = "Basics"
-	GroupValidation = "Validation"
-	GroupRegister   = "Register"
-	GroupPeople     = "People"
-	GroupWorkflow   = "Workflow"
+	GroupBasics  = "Basics"
+	GroupSetup   = "Set up a check"
+	GroupRun     = "Run the check"
+	GroupFinish  = "Finish and register"
+	GroupAfter   = "After publication"
+	GroupEditors = "Editor commands"
+	GroupLists   = "Codechecker registrations"
 )
 
 // A Definition is one command the bot knows: what it is called, what it does,
@@ -93,8 +99,15 @@ var registry = []Definition{
 	{
 		Name:    Commands,
 		Aliases: []string{"help"},
-		Summary: "List the commands you can use; `help` does the same",
+		Summary: "List the commands you can use",
 		Usage:   "commands",
+		Group:   GroupBasics,
+		Roles:   Roles{RoleAnyone},
+	},
+	{
+		Name:    Version,
+		Summary: "Report which build is running, and which register it works on",
+		Usage:   "version",
 		Group:   GroupBasics,
 		Roles:   Roles{RoleAnyone},
 	},
@@ -125,118 +138,10 @@ var registry = []Definition{
 		Hidden:  true,
 	},
 	{
-		Name: Log,
-		Summary: "Put what the bot logged about this check in the private log repository, " +
-			"assigned to you; the reply here is the link alone",
-		Usage: "log",
-		Group: GroupBasics,
-		Roles: Roles{RoleEditor},
-	},
-	{
-		Name: LogSweep,
-		Summary: "Put what the bot logged about no check - the nightly sweep, its start, the teams - " +
-			"in the private log repository, assigned to you",
-		Usage: "log sweep",
-		Group: GroupBasics,
-		Roles: Roles{RoleEditor},
-	},
-	{
-		// Hidden and the editors': it is a test of the error reports, not
-		// something a codechecker needs, and the panic it causes reaches the
-		// admin issue and the private log repository.
-		Name:    Panic,
-		Summary: "Panic on purpose, to test that errors are reported in the private log repository",
-		Usage:   "panic",
-		Group:   GroupBasics,
-		Roles:   Roles{RoleEditor},
-		Hidden:  true,
-	},
-	{
-		Name:    Version,
-		Summary: "Report which build is running, and which register it works on",
-		Usage:   "version",
-		Group:   GroupBasics,
-		Roles:   Roles{RoleAnyone},
-	},
-	{
-		Name:    TeamsRefresh,
-		Aliases: []string{"refresh teams", "refresh"},
-		Summary: "Read the organisation's teams again, after a membership change, to ensure access " +
-			"to bot commands for example; currently, the list is refreshed every 24 hours",
-		Usage: "teams refresh",
-		Group: GroupBasics,
-		Roles: Roles{RoleEditor},
-	},
-	{
-		Name:            Assign,
-		WarnsUnreserved: true,
-		Summary:         "Give somebody a role on this check",
-		Usage:           "assign @user as codechecker|author|handling editor [in <team>]",
-		Group:           GroupPeople,
-		Roles:           Roles{RoleEditor},
-		AboutTheCheck:   true,
-	},
-	{
-		Name:      Invite,
-		AsksAbout: true,
-		Summary:   "Open a registration on the codechecker list for somebody, and ask the owners to invite them if they are not in the organisation yet",
-		Usage:     "invite @user",
-		Group:     GroupPeople,
-		Roles:     Roles{RoleEditor},
-	},
-	{
-		Name:          Remove,
-		Summary:       "Take a role away again",
-		Usage:         "remove @user as codechecker|author|handling editor",
-		Group:         GroupPeople,
-		Roles:         Roles{RoleEditor},
-		AboutTheCheck: true,
-	},
-	{
-		Name:          ListRoles,
-		Summary:       "Say who holds which role on this check",
-		Usage:         "roles",
-		Group:         GroupPeople,
-		Roles:         Roles{RoleAnyone},
-		AboutTheCheck: true,
-	},
-	{
-		Name:    RecordAccept,
-		Aliases: []string{"accept record", "accept roles", "accept"},
-		Summary: "Adopt the record of this check - roles, certificate - after somebody edited it",
-		Usage:   "record accept",
-		Group:   GroupPeople,
-		Roles:   Roles{RoleEditor},
-	},
-	{
-		Name:      Allowlist,
-		AsksAbout: true,
-		Summary:   "Say who an editor has added to those who may ask me on this check",
-		Usage:     "allowlist",
-		Group:     GroupPeople,
-		Roles:     Roles{RoleAnyone},
-	},
-	{
-		Name:      AllowlistAdd,
-		AsksAbout: true,
-		Summary:   "Let somebody ask me on this check who otherwise could not; it gives them no role",
-		Usage:     "allowlist add @user",
-		Group:     GroupPeople,
-		Roles:     Roles{RoleEditor},
-	},
-	{
-		Name:      AllowlistRemove,
-		AsksAbout: true,
-		Summary:   "Take somebody off this check's allowlist",
-		Usage:     "allowlist remove @user",
-		Group:     GroupPeople,
-		Roles:     Roles{RoleEditor},
-	},
-	{
 		Name:    ListCodecheckers,
 		Summary: "Say where the lists of codecheckers are",
 		Usage:   "codecheckers",
-		Group:   GroupPeople,
+		Group:   GroupSetup,
 		Roles:   Roles{RoleAnyone},
 	},
 	{
@@ -244,114 +149,48 @@ var registry = []Definition{
 		Aliases:       []string{"suggest codecheckers", "suggest codechecker"},
 		Summary:       "Propose codecheckers for this check, from a repository, a DOI, or a pasted abstract",
 		Usage:         "codecheckers suggest [<repository>|<DOI>|<certificate>]",
-		Group:         GroupPeople,
+		Group:         GroupSetup,
 		Roles:         Roles{RoleEditor},
 		AboutTheCheck: true,
 	},
 	{
-		Name:    IncludeCheck,
-		Summary: "Say what a registration as a codechecker still needs: the row, the ORCID, a way to reach you, and whether you are listed already",
-		Usage:   "include check",
-		Group:   GroupPeople,
-		Roles:   Roles{RoleAnyone},
-		Lists:   true,
-	},
-	{
-		Name:          IncludeOpen,
-		AsksAbout:     true,
-		Summary:       "Open a registration for somebody, asking for their row",
-		Usage:         "include open @handle",
-		Group:         GroupPeople,
-		Roles:         Roles{RoleEditor},
-		Lists:         true,
-		AnyListsIssue: true,
-	},
-	{
-		Name:    Include,
-		Summary: "Add a registered codechecker: the pull request adding their row to the list, and the team once they are in the organisation",
-		Usage:   "include",
-		Group:   GroupPeople,
-		Roles:   Roles{RoleEditor},
-		Lists:   true,
-	},
-	{
-		Name:    Nudge,
-		Summary: "Pick up what earlier replies left outstanding, across the register",
-		Usage:   "nudge",
-		Group:   GroupPeople,
-		Roles:   Roles{RoleEditor},
-	},
-	{
-		Name:    Check,
-		Summary: "Validate a `codecheck.yml` against the CODECHECK rules, describe the repository under check, or ask whether its links answer",
-		Usage:   "check [config|metadata [references]|bundle|report|certificate|repository|links] <repository, or certificate>",
-		Group:   GroupValidation,
-		Roles:   Roles{RoleAnyone},
-	},
-	{
-		Name:    CheckReady,
-		Summary: "Say whether a check can start: a README, a `codecheck.yml` with a manifest, a licence, and a paper",
-		Usage:   "check ready [<repository>|<certificate>]",
-		Group:   GroupValidation,
-		Roles:   Roles{RoleAnyone},
-	},
-	{
-		Name:            CheckZenodo,
-		WarnsUnreserved: true,
-		Summary:         "Audit the certificate's Zenodo record, or a draft by its share link, against the community's curation policy",
-		Usage:           "check zenodo [<DOI>|<record link>|<share link>]",
-		Group:           GroupValidation,
-		Roles:           Roles{RoleAnyone},
-	},
-	{
-		Name:      Remind,
+		Name:      Invite,
 		AsksAbout: true,
-		Summary:   "Remind yourself, or somebody on this check, in some days or weeks; a reason can follow on the next lines",
-		Usage:     "remind me|@user in <n> days|weeks",
-		Group:     GroupWorkflow,
-		// Anyone may remind themselves; who may remind somebody else is
-		// decided in the command, because it depends on whom it names.
-		Roles: Roles{RoleAnyone},
+		Summary:   "Open a registration on the codechecker list for somebody, and ask the owners to invite them if they are not in the organisation yet",
+		Usage:     "invite @user",
+		Group:     GroupSetup,
+		Roles:     Roles{RoleEditor},
 	},
 	{
-		Name:          Start,
-		Aliases:       []string{"check start", "codecheck start"},
-		Summary:       "Begin this check: the labels, what the repository holds, and the checklist",
-		Usage:         "start [<repository>|<certificate>]",
-		Group:         GroupWorkflow,
-		Roles:         Roles{RoleEditor, RoleAssignedCodechecker},
-		AboutTheCheck: true,
-	},
-	{
-		Name:            Status,
+		Name:            Assign,
 		WarnsUnreserved: true,
-		Summary:         "Say where this check stands: the record, the labels, the certificate on Zenodo, and what is still open",
-		Usage:           "status [<repository>|<certificate>]",
-		Group:           GroupWorkflow,
-		Roles:           Roles{RoleAnyone},
+		Summary:         "Give somebody a role on this check",
+		Usage:           "assign @user as codechecker|author|handling editor [in <team>]",
+		Group:           GroupSetup,
+		Roles:           Roles{RoleEditor},
 		AboutTheCheck:   true,
 	},
 	{
-		Name:          Finish,
-		Aliases:       []string{"check finish", "codecheck finish"},
-		Summary:       "Finish this check: run the rules, move the labels, and point at `register`",
-		Usage:         "finish [<repository>|<certificate>]",
-		Group:         GroupWorkflow,
+		Name:          Remove,
+		Summary:       "Take a role away again",
+		Usage:         "remove @user as codechecker|author|handling editor",
+		Group:         GroupSetup,
 		Roles:         Roles{RoleEditor},
 		AboutTheCheck: true,
 	},
 	{
-		Name:    Rules,
-		Summary: "Say which rules I judge by, and whether they are the register's current ones",
-		Usage:   "rules",
-		Group:   GroupValidation,
-		Roles:   Roles{RoleAnyone},
+		Name:          ListRoles,
+		Summary:       "Say who holds which role on this check",
+		Usage:         "roles",
+		Group:         GroupSetup,
+		Roles:         Roles{RoleAnyone},
+		AboutTheCheck: true,
 	},
 	{
 		Name:    Certificate,
 		Summary: "Say which certificate identifier this check holds",
 		Usage:   "certificate",
-		Group:   GroupRegister,
+		Group:   GroupSetup,
 		Roles:   Roles{RoleAnyone},
 	},
 	{
@@ -359,7 +198,7 @@ var registry = []Definition{
 		Aliases: []string{"next certificate"},
 		Summary: "Say which certificate identifier comes next, from `register.csv` and the issues",
 		Usage:   "certificate next",
-		Group:   GroupRegister,
+		Group:   GroupSetup,
 		Roles:   Roles{RoleEditor},
 	},
 	{
@@ -367,7 +206,7 @@ var registry = []Definition{
 		Aliases: []string{"set certificate"},
 		Summary: "Reserve a certificate identifier for this check: the next one, or the one given",
 		Usage:   "certificate set [YYYY-NNN] [anyway]",
-		Group:   GroupRegister,
+		Group:   GroupSetup,
 		Roles:   Roles{RoleEditor},
 	},
 	{
@@ -376,7 +215,7 @@ var registry = []Definition{
 		Aliases:         []string{"set repository"},
 		Summary:         "Record the repository this check's register row names, where the issue's Repository line does not",
 		Usage:           "repository set <repository>",
-		Group:           GroupRegister,
+		Group:           GroupSetup,
 		Roles:           Roles{RoleEditor},
 	},
 	{
@@ -385,16 +224,106 @@ var registry = []Definition{
 		Aliases:         []string{"set venue"},
 		Summary:         "Record the Type and Venue of this check's register row, where its labels do not say",
 		Usage:           "venue set [<type>] <venue>",
-		Group:           GroupRegister,
+		Group:           GroupSetup,
 		Roles:           Roles{RoleEditor},
 		NamesInFull:     true,
+	},
+	{
+		Name:      Allowlist,
+		AsksAbout: true,
+		Summary:   "Say who an editor has added to those who may ask me on this check",
+		Usage:     "allowlist",
+		Group:     GroupSetup,
+		Roles:     Roles{RoleAnyone},
+	},
+	{
+		Name:      AllowlistAdd,
+		AsksAbout: true,
+		Summary:   "Let somebody ask me on this check who otherwise could not; it gives them no role",
+		Usage:     "allowlist add @user",
+		Group:     GroupSetup,
+		Roles:     Roles{RoleEditor},
+	},
+	{
+		Name:      AllowlistRemove,
+		AsksAbout: true,
+		Summary:   "Take somebody off this check's allowlist",
+		Usage:     "allowlist remove @user",
+		Group:     GroupSetup,
+		Roles:     Roles{RoleEditor},
+	},
+	{
+		Name:    CheckReady,
+		Summary: "Say whether a check can start: a README, a `codecheck.yml` with a manifest, a licence, and a paper",
+		Usage:   "check ready [<repository>|<certificate>]",
+		Group:   GroupRun,
+		Roles:   Roles{RoleAnyone},
+	},
+	{
+		Name:          Start,
+		Aliases:       []string{"check start", "codecheck start"},
+		Summary:       "Begin this check: the labels, what the repository holds, and the checklist",
+		Usage:         "start [<repository>|<certificate>]",
+		Group:         GroupRun,
+		Roles:         Roles{RoleEditor, RoleAssignedCodechecker},
+		AboutTheCheck: true,
+	},
+	{
+		Name:            Status,
+		WarnsUnreserved: true,
+		Summary:         "Say where this check stands: the record, the labels, the certificate on Zenodo, and what is still open",
+		Usage:           "status [<repository>|<certificate>]",
+		Group:           GroupRun,
+		Roles:           Roles{RoleAnyone},
+		AboutTheCheck:   true,
+	},
+	{
+		Name:      Remind,
+		AsksAbout: true,
+		Summary:   "Remind yourself, or somebody on this check, in some days or weeks; a reason can follow on the next lines",
+		Usage:     "remind me|@user in <n> days|weeks",
+		Group:     GroupRun,
+		// Anyone may remind themselves; who may remind somebody else is
+		// decided in the command, because it depends on whom it names.
+		Roles: Roles{RoleAnyone},
+	},
+	{
+		Name:    Check,
+		Summary: "Validate a `codecheck.yml` against the CODECHECK rules, describe the repository under check, or ask whether its links answer",
+		Usage:   "check [config|metadata [references]|bundle|report|certificate|repository|links] <repository, or certificate>",
+		Group:   GroupRun,
+		Roles:   Roles{RoleAnyone},
+	},
+	{
+		Name:            CheckZenodo,
+		WarnsUnreserved: true,
+		Summary:         "Audit the certificate's Zenodo record, or a draft by its share link, against the community's curation policy",
+		Usage:           "check zenodo [<DOI>|<record link>|<share link>]",
+		Group:           GroupRun,
+		Roles:           Roles{RoleAnyone},
+	},
+	{
+		Name:    Rules,
+		Summary: "Say which rules I judge by, and whether they are the register's current ones",
+		Usage:   "rules",
+		Group:   GroupRun,
+		Roles:   Roles{RoleAnyone},
+	},
+	{
+		Name:          Finish,
+		Aliases:       []string{"check finish", "codecheck finish"},
+		Summary:       "Finish this check: run the rules, move the labels, and point at `register`",
+		Usage:         "finish [<repository>|<certificate>]",
+		Group:         GroupFinish,
+		Roles:         Roles{RoleEditor},
+		AboutTheCheck: true,
 	},
 	{
 		Name:            CheckRegister,
 		WarnsUnreserved: true,
 		Summary:         "Build this check's register row and run the rules on it, before anything is written",
 		Usage:           "check register [<repository>] [<type>] [<venue>]",
-		Group:           GroupRegister,
+		Group:           GroupFinish,
 		Roles:           Roles{RoleAnyone},
 		AboutTheCheck:   true,
 		NamesInFull:     true,
@@ -404,7 +333,7 @@ var registry = []Definition{
 		WarnsUnreserved: true,
 		Summary:         "Open the pull request adding this check's row to `register.csv`, once the rules allow it",
 		Usage:           "register [<repository>] [<type>] [<venue>]",
-		Group:           GroupRegister,
+		Group:           GroupFinish,
 		Roles:           Roles{RoleEditor},
 		AboutTheCheck:   true,
 		NamesInFull:     true,
@@ -413,7 +342,7 @@ var registry = []Definition{
 		Name:    Announce,
 		Summary: "Toot about a published certificate: a preview first, then `confirm` to post",
 		Usage:   "announce <certificate> [confirm]",
-		Group:   GroupRegister,
+		Group:   GroupAfter,
 		Roles:   Roles{RoleEditor},
 	},
 	{
@@ -421,8 +350,85 @@ var registry = []Definition{
 		Summary: "Follow a certificate's accounts and curate the Codecheckers/Authors/Venues collections: " +
 			"a preview first, then `confirm` to act",
 		Usage: "follow <certificate> [confirm]",
-		Group: GroupRegister,
+		Group: GroupAfter,
 		Roles: Roles{RoleEditor},
+	},
+	{
+		Name:    RecordAccept,
+		Aliases: []string{"accept record", "accept roles", "accept"},
+		Summary: "Adopt the record of this check - roles, certificate - after somebody edited it",
+		Usage:   "record accept",
+		Group:   GroupEditors,
+		Roles:   Roles{RoleEditor},
+	},
+	{
+		Name:    Nudge,
+		Summary: "Pick up what earlier replies left outstanding, across the register",
+		Usage:   "nudge",
+		Group:   GroupEditors,
+		Roles:   Roles{RoleEditor},
+	},
+	{
+		Name:    TeamsRefresh,
+		Aliases: []string{"refresh teams", "refresh"},
+		Summary: "Read the organisation's teams again, after a membership change, to ensure access " +
+			"to bot commands for example; currently, the list is refreshed every 24 hours",
+		Usage: "teams refresh",
+		Group: GroupEditors,
+		Roles: Roles{RoleEditor},
+	},
+	{
+		Name: Log,
+		Summary: "Put what the bot logged about this check in the private log repository, " +
+			"assigned to you; the reply here is the link alone",
+		Usage: "log",
+		Group: GroupEditors,
+		Roles: Roles{RoleEditor},
+	},
+	{
+		Name: LogSweep,
+		Summary: "Put what the bot logged about no check - the nightly sweep, its start, the teams - " +
+			"in the private log repository, assigned to you",
+		Usage: "log sweep",
+		Group: GroupEditors,
+		Roles: Roles{RoleEditor},
+	},
+	{
+		// Hidden and the editors': it is a test of the error reports, not
+		// something a codechecker needs, and the panic it causes reaches the
+		// admin issue and the private log repository.
+		Name:    Panic,
+		Summary: "Panic on purpose, to test that errors are reported in the private log repository",
+		Usage:   "panic",
+		Group:   GroupEditors,
+		Roles:   Roles{RoleEditor},
+		Hidden:  true,
+	},
+	{
+		Name:    IncludeCheck,
+		Summary: "Say what a registration as a codechecker still needs: the row, the ORCID, a way to reach you, and whether you are listed already",
+		Usage:   "include check",
+		Group:   GroupLists,
+		Roles:   Roles{RoleAnyone},
+		Lists:   true,
+	},
+	{
+		Name:          IncludeOpen,
+		AsksAbout:     true,
+		Summary:       "Open a registration for somebody, asking for their row",
+		Usage:         "include open @handle",
+		Group:         GroupLists,
+		Roles:         Roles{RoleEditor},
+		Lists:         true,
+		AnyListsIssue: true,
+	},
+	{
+		Name:    Include,
+		Summary: "Add a registered codechecker: the pull request adding their row to the list, and the team once they are in the organisation",
+		Usage:   "include",
+		Group:   GroupLists,
+		Roles:   Roles{RoleEditor},
+		Lists:   true,
 	},
 }
 
@@ -778,22 +784,13 @@ func byGroup(definitions []Definition) []section {
 // declared order first, anything new after it, alphabetically, so a group
 // added without a thought here is still listed.
 func groups() []string {
-	known := []string{GroupBasics, GroupPeople, GroupValidation, GroupWorkflow, GroupRegister}
+	known := []string{GroupBasics, GroupSetup, GroupRun, GroupFinish, GroupAfter, GroupEditors, GroupLists}
 	var extra []string
 	for _, definition := range registry {
-		if !contains(known, definition.Group) && !contains(extra, definition.Group) {
+		if !slices.Contains(known, definition.Group) && !slices.Contains(extra, definition.Group) {
 			extra = append(extra, definition.Group)
 		}
 	}
 	sort.Strings(extra)
 	return append(known, extra...)
-}
-
-func contains(list []string, want string) bool {
-	for _, item := range list {
-		if item == want {
-			return true
-		}
-	}
-	return false
 }

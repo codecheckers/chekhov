@@ -114,7 +114,7 @@ writing it a second time.
    `CHEKHOV_ORCID_CLIENT_SECRET`, `CHEKHOV_ORCID_STATE_KEY`. Without them,
    `orcid deposit` previews only.
 6. **The command:** a registry entry in `internal/command/registry.go` (name
-   `orcid`, usage `orcid deposit [certificate]`, group People, role assigned
+   `orcid`, usage `orcid deposit [certificate]`, group After publication, role assigned
    codechecker), a handler in `internal/bot/` next to `announce`, and reply
    bodies in `internal/command/reply.go`.
 7. **The callback route:** `GET /orcid/callback` in `Server.Handler()`
