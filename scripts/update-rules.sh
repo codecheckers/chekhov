@@ -20,7 +20,11 @@ local_checkout="${1:-}"
 versions=("1.0" "2.0")
 
 retrieved="$(date -u +%Y-%m-%dT%H:%M:%S%z)"
-entries=()
+# The commit each file last changed in is not the commit the bundle was taken
+# at: the files do not always change together, and the provenance records ONE
+# commit for the whole bundle (a refresh that left them disagreeing is how a
+# half-finished one is noticed). That commit is the newest of them.
+files=(); counts=(); sums=(); versions_seen=(); newest_commit=""; newest_date=""
 
 for version in "${versions[@]}"; do
   file="rules-${version}.yml"
@@ -38,11 +42,21 @@ for version in "${versions[@]}"; do
     via="download"
   fi
 
+  files+=("$file")
   count="$(grep -c '^  - id:' "${target}/${file}")"
-  md5="$(md5sum "${target}/${file}" | cut -d' ' -f1)"
-  entries+=("$(printf '    {\n      "file": "%s",\n      "spec_version": "%s",\n      "rules": %s,\n      "commit": "%s",\n      "commit_date": "%s",\n      "md5": "%s"\n    }' \
-    "$file" "$version" "$count" "$commit" "$commit_date" "$md5")")
+  counts+=("$count")
+  sums+=("$(md5sum "${target}/${file}" | cut -d' ' -f1)")
+  versions_seen+=("$version")
+  if [ -z "$newest_date" ] || [ "$(date -d "$commit_date" +%s)" -gt "$(date -d "$newest_date" +%s)" ]; then
+    newest_commit="$commit"; newest_date="$commit_date"
+  fi
   echo "${file}: ${count} rules for specification ${version}"
+done
+
+entries=()
+for i in "${!files[@]}"; do
+  entries+=("$(printf '    {\n      "file": "%s",\n      "spec_version": "%s",\n      "rules": %s,\n      "commit": "%s",\n      "commit_date": "%s",\n      "md5": "%s"\n    }' \
+    "${files[$i]}" "${versions_seen[$i]}" "${counts[$i]}" "$newest_commit" "$newest_date" "${sums[$i]}")")
 done
 
 {

@@ -95,6 +95,8 @@ var Checks = map[string]Func{
 	"CC-CFG-029": referenceOtherIsList,
 	"CC-CFG-030": referenceOtherItemForm,
 	"CC-CFG-031": referencePDFIsArchived,
+	"CC-CFG-032": referenceOtherPrefersDOI,
+	"CC-CFG-033": referenceOtherNotReference,
 	"CC-BUN-002": codecheckDirectoryPresent,
 	"CC-BUN-003": reportFilePresent,
 	"CC-BUN-005": licencePresent,
@@ -111,6 +113,7 @@ var Checks = map[string]Func{
 	"CC-MET-007": paperAuthorNameMatch,
 	"CC-MET-008": paperAuthorORCIDMatch,
 	"CC-MET-009": referenceOtherResolves,
+	"CC-MET-010": referenceOtherOpenAlexCopies,
 	"CC-BUN-001": manifestFilesExist,
 	"CC-BUN-004": repositoryReachable,
 	"CC-REP-001": reportDOIVersionSpecific,
@@ -483,6 +486,68 @@ func referenceOtherItemForm(c Context) Result {
 		at(lines...)
 }
 
+// rule: CC-CFG-032 reference-other-prefers-doi
+func referenceOtherPrefersDOI(c Context) Result {
+	if !c.Config.Paper.ReferenceOtherIsList {
+		return skip("no reference-other sequence")
+	}
+	var notDOI []string
+	var lines []int
+	for i, entry := range c.Config.Paper.ReferenceOther {
+		// What is not a URL at all is CC-CFG-030's to report.
+		if entry = strings.TrimSpace(entry); bareURL.MatchString(entry) && workKey(entry) == "" {
+			notDOI = append(notDOI, entry)
+			lines = append(lines, c.Config.Line(referenceOtherPath(i)))
+		}
+	}
+	if len(notDOI) == 0 {
+		return pass("")
+	}
+	return fail("reference-other entries that are not DOIs: " + strings.Join(notDOI, ", ")).at(lines...)
+}
+
+// rule: CC-CFG-033 reference-other-not-reference
+func referenceOtherNotReference(c Context) Result {
+	if !c.Config.Paper.ReferenceOtherIsList {
+		return skip("no reference-other sequence")
+	}
+	// The identity the register drops repeats by: a DOI however it is written,
+	// and anything else as it is.
+	identity := func(reference string) string {
+		if key := workKey(reference); key != "" {
+			return key
+		}
+		return strings.TrimSpace(reference)
+	}
+	// The reference counts as already seen, so that an entry repeating it is
+	// found like one repeating an earlier entry.
+	seen := map[string]bool{}
+	if reference := identity(c.Config.Paper.Reference); reference != "" {
+		seen[reference] = true
+	}
+	var repeats []string
+	var lines []int
+	for i, entry := range c.Config.Paper.ReferenceOther {
+		key := identity(entry)
+		// A blank entry is CC-CFG-030's to report, not a repeat of another.
+		if key == "" {
+			continue
+		}
+		if seen[key] {
+			if entry = strings.TrimSpace(entry); !slices.Contains(repeats, entry) {
+				repeats = append(repeats, entry)
+			}
+			lines = append(lines, c.Config.Line(referenceOtherPath(i)))
+		}
+		seen[key] = true
+	}
+	if len(repeats) == 0 {
+		return pass("")
+	}
+	return fail("reference-other entries that repeat paper.reference or another entry: " +
+		strings.Join(repeats, ", ")).at(lines...)
+}
+
 // --- certificate and summary -----------------------------------------------
 
 // rule: CC-CFG-024 summary-present
@@ -717,6 +782,7 @@ const orcidPlaceholder = "0000-0000-0000-0000"
 
 var (
 	bareURL       = regexp.MustCompile(`^https?://\S+$`)
+	doiReference  = regexp.MustCompile(`(?i)^(?:https?://(?:dx\.)?doi\.org/|doi:)(10\..+)$`)
 	doiPattern    = regexp.MustCompile(`doi\.org/|^doi:|^10\.[0-9]{4,}/`)
 	certificateID = regexp.MustCompile(`^[0-9]{4}-[0-9]{3}$`)
 	orcidPattern  = regexp.MustCompile(`^[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]$`)
@@ -743,6 +809,19 @@ func firstInvalidLine(raw []byte) int {
 		}
 	}
 	return 0
+}
+
+// workKey is the DOI of a reference written as the register reads one - a
+// doi.org URL or `doi:` - in lower case, and empty for anything else. The R
+// package's normalize_work_key, which CC-CFG-032 and CC-CFG-033 mirror: a bare
+// `10.x/y` is no URL for them to judge. CC-MET-010 reads a DOI wherever it is
+// written, with DOIIn, as the rules that ask a metadata source do.
+func workKey(reference string) string {
+	match := doiReference.FindStringSubmatch(strings.TrimSpace(reference))
+	if match == nil {
+		return ""
+	}
+	return strings.ToLower(match[1])
 }
 
 // referenceOtherPath is where one entry of reference-other is, see Config.Line.

@@ -92,6 +92,53 @@ func referenceOtherResolves(c Context) Result {
 		fmt.Sprintf("%d entry(s) resolve", resolution.resolved))
 }
 
+// rule: CC-MET-010 reference-other-openalex-copies
+func referenceOtherOpenAlexCopies(c Context) Result {
+	if c.Services.crossref() {
+		return skip("only OpenAlex lists the copies of a work")
+	}
+	if c.Config.Paper.HasReferenceOther && !c.Config.Paper.ReferenceOtherIsList {
+		return skip("reference-other is not a sequence, see CC-CFG-029")
+	}
+	work, result := workFor(c, "CC-MET-010")
+	if result != nil {
+		return *result
+	}
+	missing := missingReferenceOther(work.DOIs, c.Config.Paper.Reference, c.Config.Paper.ReferenceOther)
+	if len(missing) == 0 {
+		return pass("")
+	}
+	return fail("OpenAlex lists further DOIs of the work; if they are copies of it, add to reference-other: " +
+		strings.Join(missing, ", "))
+}
+
+// missingReferenceOther is the DOIs a source lists for a work that neither the
+// paper's reference nor reference-other names, as https://doi.org/ URLs in
+// lower case. Only candidates: OpenAlex merges can be wrong, so a person
+// decides.
+//
+// DOIs compare as DOIs, and one that differs from a reference only by a
+// trailing version (`v2`) is the same copy - but is suggested as the source
+// has it, because the version is part of some DOIs.
+func missingReferenceOther(listed []string, reference string, other []string) []string {
+	// As workFor reads the paper's reference, so a URL that carries a DOI
+	// counts; and as OpenAlex and `reference-other` write one, bare.
+	bare := func(reference string) string { return strings.ToLower(DOIIn(reference)) }
+	key := func(reference string) string { return versionSuffix.ReplaceAllString(bare(reference), "") }
+	named := map[string]bool{key(reference): true}
+	for _, entry := range other {
+		named[key(entry)] = true
+	}
+	var missing []string
+	for _, doi := range listed {
+		if k := key(doi); k != "" && !named[k] {
+			named[k] = true
+			missing = append(missing, "https://doi.org/"+bare(doi))
+		}
+	}
+	return missing
+}
+
 // rule: CC-BUN-004 repository-reachable
 func repositoryReachable(c Context) Result {
 	if len(c.Config.Repository) == 0 {
@@ -368,6 +415,11 @@ type Work struct {
 	// Subjects is what the paper is about, broadest first.
 	Subjects []string
 	Authors  []WorkAuthor
+	// DOIs is every DOI the source lists for the work, its own and those of
+	// each copy: OpenAlex merges the records of a preprint on two servers, or
+	// of a preprint and its version of record. Only OpenAlex says; empty for
+	// Crossref.
+	DOIs []string
 }
 
 // A WorkAuthor is one author as a metadata source names them.
@@ -607,10 +659,11 @@ func (s *Services) crossrefWorkOf(doi string) (crossrefWork, error) {
 // --- helpers ---------------------------------------------------------------
 
 var (
-	doiInText   = regexp.MustCompile(`10\.[0-9]{4,}/[^\s"'<>]+`)
-	orcidInText = regexp.MustCompile(`[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9Xx]`)
-	spaces      = regexp.MustCompile(`\s+`)
-	notLetters  = regexp.MustCompile(`[^\p{L}\p{N} ]+`)
+	versionSuffix = regexp.MustCompile(`\.?v[0-9]+$`)
+	doiInText     = regexp.MustCompile(`10\.[0-9]{4,}/[^\s"'<>]+`)
+	orcidInText   = regexp.MustCompile(`[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9Xx]`)
+	spaces        = regexp.MustCompile(`\s+`)
+	notLetters    = regexp.MustCompile(`[^\p{L}\p{N} ]+`)
 )
 
 // DOIIn pulls the DOI out of a reference, which may be a bare DOI, a

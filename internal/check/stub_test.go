@@ -542,6 +542,54 @@ var stubCases = []stubCase{
 		detail: "Crossref says",
 	},
 
+	// CC-MET-010 reads the DOIs OpenAlex lists for the work, which are the
+	// record's own and those of its locations.
+	{
+		name: "OpenAlex lists a copy the file does not name",
+		rule: "CC-MET-010",
+		routes: func(s *stub) {
+			s.serveEverythingWell()
+			s.JSON("/openalex/works", strings.Replace(openAlexJSON, `"display_name": "A paper whose code runs",`,
+				`"doi": "https://doi.org/10.5555/PREPRINT.1", "display_name": "A paper whose code runs",
+	  "locations": [{"doi": "https://doi.org/10.5555/preprint.1v2"}, {"doi": "https://doi.org/10.9999/copy"}, {"doi": null}],`, 1))
+		},
+		want:   OutcomeInfo,
+		detail: "https://doi.org/10.9999/copy",
+	},
+	{
+		name: "every DOI OpenAlex lists is named by the file",
+		rule: "CC-MET-010",
+		routes: func(s *stub) {
+			s.serveEverythingWell()
+			s.JSON("/openalex/works", strings.Replace(openAlexJSON, `"display_name": "A paper whose code runs",`,
+				`"doi": "https://doi.org/10.5555/preprint.1", "display_name": "A paper whose code runs",`, 1))
+		},
+		want: OutcomeOK,
+	},
+	{
+		// The work's own DOI is not a copy: with no DOI to ask about there is
+		// nothing to compare, and nothing is suggested.
+		name: "a reference with no DOI is not compared with what OpenAlex lists",
+		rule: "CC-MET-010",
+		configuration: strings.Replace(stubConfig,
+			`reference: "{{server}}/doi/10.5555/preprint.1"`, `reference: "{{server}}/landing/paper"`, 1),
+		routes: func(s *stub) {
+			s.serveEverythingWell()
+		},
+		want:   OutcomeSkipped,
+		detail: "not a DOI",
+	},
+	{
+		name:     "a deployment that asks Crossref has no copies to compare",
+		rule:     "CC-MET-010",
+		metadata: "crossref",
+		routes: func(s *stub) {
+			s.serveEverythingWell()
+		},
+		want:   OutcomeSkipped,
+		detail: "OpenAlex",
+	},
+
 	// --- ORCID ---
 	{
 		name: "an ORCID that does not resolve",

@@ -221,6 +221,7 @@ var RequiresService = map[string]string{
 	"CC-MET-007": "the paper's metadata source",
 	"CC-MET-008": "the paper's metadata source",
 	"CC-MET-009": "the reference-other entries",
+	"CC-MET-010": "OpenAlex",
 	"CC-BUN-004": "the checked repository",
 	"CC-REP-001": "the Zenodo API",
 	"CC-REP-002": "the Zenodo API",

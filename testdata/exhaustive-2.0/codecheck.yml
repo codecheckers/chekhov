@@ -34,7 +34,7 @@ paper:
   reference: https://web.archive.org/web/20200401120000/https://doi.org/10.5555/lake-cycle.pdf
   reference-other:
     - https://doi.org/10.5555/version-of-record
-    - https://arxiv.org/abs/2001.10641
+    - https://doi.org/10.48550/arXiv.2001.10641
 
 codechecker:
   - name: Stephen J. Eglen

@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.63.0] - 2026-12-15
+
+### Added
+
+- The rules `CC-CFG-032` (a `reference-other` entry is a DOI), `CC-CFG-033` (no
+  entry repeats `paper.reference` or another) and `CC-MET-010` (the DOIs OpenAlex
+  lists for the work are named in the file), from the register's current rule
+  files.
+
+### Changed
+
+- `scripts/update-rules.sh` records one register commit for the whole bundle,
+  the newest of the rule files', so a refresh in which only one file changed
+  passes the provenance test.
+
 ## [0.62.3] - 2026-12-15
 
 ### Fixed

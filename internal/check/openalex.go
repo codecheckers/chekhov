@@ -3,6 +3,7 @@ package check
 import (
 	"fmt"
 	"net/url"
+	"slices"
 	"strings"
 )
 
@@ -28,6 +29,11 @@ type openAlexWork struct {
 	DOI         string `json:"doi"`
 	DisplayName string `json:"display_name"`
 	Title       string `json:"title"`
+	// Locations are the copies of the work OpenAlex has merged, each with the
+	// DOI it was deposited under, when it has one.
+	Locations []struct {
+		DOI string `json:"doi"`
+	} `json:"locations"`
 	// PrimaryLocation carries the journal or repository it appeared in.
 	PrimaryLocation struct {
 		Source struct {
@@ -121,6 +127,7 @@ func (w openAlexWork) work() Work {
 		Journal:  w.PrimaryLocation.Source.DisplayName,
 		Abstract: w.abstract(),
 		Subjects: w.subjects(),
+		DOIs:     w.dois(),
 	}
 	for _, authorship := range w.Authorships {
 		described.Authors = append(described.Authors, WorkAuthor{
@@ -130,6 +137,21 @@ func (w openAlexWork) work() Work {
 		})
 	}
 	return described
+}
+
+// dois is every DOI OpenAlex lists for the work: its own, then each copy's.
+func (w openAlexWork) dois() []string {
+	var dois []string
+	add := func(doi string) {
+		if doi = strings.TrimSpace(doi); doi != "" && !slices.Contains(dois, doi) {
+			dois = append(dois, doi)
+		}
+	}
+	add(w.DOI)
+	for _, location := range w.Locations {
+		add(location.DOI)
+	}
+	return dois
 }
 
 // subjects is everything OpenAlex says the paper is about, broadest first:

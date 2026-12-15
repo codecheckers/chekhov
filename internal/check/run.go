@@ -420,8 +420,11 @@ var referenceRules = map[string]bool{
 	"CC-CFG-029": true, // reference-other-is-list
 	"CC-CFG-030": true, // reference-other-item-form
 	"CC-CFG-031": true, // reference-pdf-is-archived
+	"CC-CFG-032": true, // reference-other-prefers-doi
+	"CC-CFG-033": true, // reference-other-not-reference
 	"CC-MET-004": true, // paper-reference-resolves
 	"CC-MET-009": true, // reference-other-resolves
+	"CC-MET-010": true, // reference-other-openalex-copies
 }
 
 // retiredParts are names a part used to be asked for by, and the name it has
