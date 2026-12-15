@@ -52,7 +52,7 @@ func (s *Server) checkReady(ctx context.Context, event mention, parsed command.C
 	shown := command.Readiness{Target: ready.Target, From: target.From, Problem: ready.Problem}
 	for _, item := range ready.Items {
 		shown.Requirements = append(shown.Requirements, command.Requirement{
-			What: item.What, Passed: item.Status == check.StatusPass, Detail: item.Detail, Fix: item.Fix})
+			What: item.What, Passed: item.Status == check.StatusPass, Detail: item.Detail, Fix: item.Fix, Guide: item.Guide})
 	}
 	return said(command.ReadyReply(shown))
 }

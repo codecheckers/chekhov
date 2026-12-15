@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.60.3] - 2026-12-15
+
+### Changed
+
+- `check ready` links the author instructions on the line about a missing
+  `codecheck.yml` (register#204).
+
 ## [0.60.2] - 2026-12-14
 
 ### Changed

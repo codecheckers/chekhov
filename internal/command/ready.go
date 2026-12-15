@@ -18,6 +18,9 @@ type Requirement struct {
 	Detail string
 	// Fix is what to do about a requirement that is missing.
 	Fix string
+	// Guide links the author guide on this requirement's own line, for a
+	// missing file that the footer's link is too far from.
+	Guide bool
 }
 
 // A Readiness is `check ready`'s answer, as the reply shows it.
@@ -54,6 +57,9 @@ func ReadyReply(r Readiness) string {
 		}
 		if requirement.Fix != "" {
 			line += ". **To do**: " + requirement.Fix
+			if requirement.Guide {
+				line += fmt.Sprintf(" ([author instructions](%s))", authorGuide)
+			}
 		}
 		lines.WriteString(line + "\n")
 	}

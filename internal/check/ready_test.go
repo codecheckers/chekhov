@@ -132,6 +132,29 @@ func TestCheckReady(t *testing.T) {
 	}
 }
 
+// Only a missing codecheck.yml points to the author guide: a file that is
+// there and wrong is the rules' to explain (register#204).
+func TestReadyPointsToTheGuideForAMissingCodecheckYml(t *testing.T) {
+	base := map[string]string{"README.md": "Run make.", "LICENSE": "MIT"}
+	for name, config := range map[string]string{
+		"missing":     "",
+		"no manifest": "---\npaper:\n  reference: https://doi.org/10.1234/rain\n",
+	} {
+		files := map[string]string{}
+		for key, value := range base {
+			files[key] = value
+		}
+		if config != "" {
+			files["codecheck.yml"] = config
+		}
+		s := newStub(t)
+		ready := Ready(readyBundle(t, s, files), true, s.services, "")
+		if got := ready.Items[1].Guide; got != (name == "missing") {
+			t.Errorf("%s: Guide is %v", name, got)
+		}
+	}
+}
+
 // A bundle that cannot be read at all is said so, rather than reported as a
 // bundle without a codecheck.yml.
 func TestCheckReadyOnARepositoryThatIsNotThere(t *testing.T) {

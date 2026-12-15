@@ -31,6 +31,9 @@ type ReadyItem struct {
 	Detail string
 	// Fix is what to do about a failure, empty when there is nothing to do.
 	Fix string
+	// Guide says the author guide is where to read about the Fix: set for a
+	// file that is missing altogether (register#204).
+	Guide bool
 }
 
 // Readiness is the answer to `check ready`.
@@ -122,7 +125,7 @@ func configuration(c Context, configured bool) ReadyItem {
 	const what = "a codecheck.yml with a manifest"
 	const fix = "add a codecheck.yml whose manifest lists the files the workflow writes"
 	if !configured {
-		return ReadyItem{What: what, Status: StatusFail, Detail: "no codecheck.yml at the root of the bundle", Fix: fix}
+		return ReadyItem{What: what, Status: StatusFail, Detail: "no codecheck.yml at the root of the bundle", Fix: fix, Guide: true}
 	}
 	if parsed := Checks["CC-CFG-001"](c); parsed.Status != StatusPass {
 		return item(what, parsed, "correct the codecheck.yml so that it is valid YAML")
