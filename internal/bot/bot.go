@@ -1318,7 +1318,7 @@ func (s *Server) check(ctx context.Context, event mention, parsed command.Comman
 		return s.links(ctx, event, configuration, services)
 	}
 
-	report, _, err := s.reportOn(target, part, services)
+	report, _, err := s.reportOn(ctx, event, target, part, services)
 	if err != nil {
 		return said(fmt.Sprintf("%s\n", err))
 	}
@@ -1353,8 +1353,9 @@ func checkArguments(parsed command.Command) (part, target string) {
 // cannot end up with two ideas of what `check config` means. What differs is
 // how much of the report each of them shows. The configuration comes back
 // with it, for `finish` to hold the register's page against.
-func (s *Server) reportOn(target, part string, services *check.Services) (check.Report, check.Config, error) {
-	context, err := s.read(target, services)
+func (s *Server) reportOn(ctx context.Context, event mention, target, part string,
+	services *check.Services) (check.Report, check.Config, error) {
+	context, err := s.readFor(ctx, event, target, services)
 	if err != nil {
 		return check.Report{}, check.Config{}, fmt.Errorf("I could not read `%s`: %w", target, err)
 	}

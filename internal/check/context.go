@@ -153,6 +153,13 @@ type Context struct {
 	// repository rather than read from disk, see source.go.
 	RepositorySpec RepositorySpec
 
+	// Reserved is the certificate identifier reserved for the check this
+	// configuration belongs to, when the caller knows one: in the record the bot
+	// keeps on the check's register issue, or in the title of an issue labelled
+	// `id assigned`. Empty when it is read outside a check, and then CC-CFG-034
+	// skips.
+	Reserved string
+
 	// Row is the register row this configuration is to be registered with,
 	// when it is not in register.csv yet: the register rules judge it in
 	// place of looking the certificate up, so a row can be judged before the

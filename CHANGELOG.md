@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.64.0] - 2026-12-15
+
+### Added
+
+- The rule `CC-CFG-034`: `check config`, `status` and the other commands that run
+  the configuration rules on a check's own repository fail a `codecheck.yml`
+  whose certificate identifier is not the one the check reserved. A repository
+  named by the command that is not the check's own, and a file read outside a
+  check, are not compared (register#231).
+
 ## [0.63.0] - 2026-12-15
 
 ### Added

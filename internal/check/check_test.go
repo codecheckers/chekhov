@@ -666,6 +666,22 @@ func runFixture(t *testing.T, fixture, specVersion string, strict bool) Report {
 	return report
 }
 
+// runExhaustive runs the exhaustive fixture as a check whose register issue
+// has reserved its identifier, which is what CC-CFG-034 compares it with.
+func runExhaustive(t *testing.T) Report {
+	t.Helper()
+	context, err := FromFile(filepath.Join("..", "..", "testdata", "exhaustive-2.0", "codecheck.yml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	context.Reserved = context.Config.Certificate
+	report, err := Run(context, "2.0", false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return report
+}
+
 func resultFor(t *testing.T, report Report, id string) RuleResult {
 	t.Helper()
 	for _, result := range report.Results {
@@ -686,7 +702,7 @@ func resultFor(t *testing.T, report Report, id string) RuleResult {
 // skips left are the checks that would have to call an API. Those are covered
 // by the integration suite, see integration_test.go.
 func TestExhaustiveFixtureSkipsOnlyServiceRules(t *testing.T) {
-	report := runFixture(t, "exhaustive-2.0", "2.0", false)
+	report := runExhaustive(t)
 
 	ran := map[string]bool{}
 	for _, result := range report.Results {
@@ -745,7 +761,7 @@ func TestExhaustiveFixtureSkipsOnlyServiceRules(t *testing.T) {
 // simply name the DOI; see TestArchivedPDFReference for what each of those
 // rules says on its own.
 func TestExhaustiveFixtureIsClean(t *testing.T) {
-	report := runFixture(t, "exhaustive-2.0", "2.0", false)
+	report := runExhaustive(t)
 
 	if !report.OK() {
 		t.Errorf("the exhaustive fixture should be valid: %s", report.FailureMessage())

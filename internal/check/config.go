@@ -97,6 +97,7 @@ var Checks = map[string]Func{
 	"CC-CFG-031": referencePDFIsArchived,
 	"CC-CFG-032": referenceOtherPrefersDOI,
 	"CC-CFG-033": referenceOtherNotReference,
+	"CC-CFG-034": certificateMatchesReserved,
 	"CC-BUN-002": codecheckDirectoryPresent,
 	"CC-BUN-003": reportFilePresent,
 	"CC-BUN-005": licencePresent,
@@ -576,6 +577,23 @@ func certificateIDFormat(c Context) Result {
 		return pass("")
 	}
 	return fail(fmt.Sprintf("'%s' is not of the form YYYY-NNN", certificate)).
+		at(c.Config.Line("certificate"))
+}
+
+// rule: CC-CFG-034 certificate-matches-reserved
+func certificateMatchesReserved(c Context) Result {
+	certificate := strings.TrimSpace(c.Config.Certificate)
+	if certificate == "" {
+		return skip("no certificate identifier to compare")
+	}
+	reserved := strings.TrimSpace(c.Reserved)
+	if reserved == "" {
+		return skip("no identifier reserved for this configuration is known")
+	}
+	if certificate == reserved {
+		return pass("")
+	}
+	return fail(fmt.Sprintf("the file says certificate %s, and this check reserved %s", certificate, reserved)).
 		at(c.Config.Line("certificate"))
 }
 

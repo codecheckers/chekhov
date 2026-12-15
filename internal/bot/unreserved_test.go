@@ -1,6 +1,7 @@
 package bot
 
 import (
+	"os"
 	"strings"
 	"testing"
 
@@ -91,4 +92,55 @@ func TestAPendingCodecheckerCountsAsUnderWay(t *testing.T) {
 
 	expectNote(t, acted(t, server, "@chekhovbot assign @a-made-up-newcomer as codechecker"), unreservedBare)
 	expectNote(t, acted(t, server, "@chekhovbot repository set codecheckers/demo"), unreservedBare)
+}
+
+// CC-CFG-034 is in the configuration part, so `status` and `check config` say
+// when the file carries another identifier than the one the check reserved.
+func TestAConfigurationWithAnotherIdentifierThanReservedIsAFinding(t *testing.T) {
+	server, _ := registering(t, demoIssueBody, false, "journal", "FAKE Journal")
+	reserve(t, server, "1970-005")
+
+	for _, run := range []struct {
+		name command.Name
+		args []string
+	}{
+		// Named, which is this check's own repository: its Repository line.
+		{command.Status, []string{"codecheckers/demo"}},
+		{command.Check, []string{"config", "codecheckers/demo"}},
+	} {
+		reply := answer(t, server, run.name, run.args, "")
+		for _, want := range []string{"CC-CFG-034", "1970-001", "1970-005"} {
+			if !strings.Contains(reply, want) {
+				t.Errorf("%s does not say %q:\n%s", run.name, want, reply)
+			}
+		}
+	}
+}
+
+func TestAConfigurationWithTheReservedIdentifierIsNotAFinding(t *testing.T) {
+	server, _ := registering(t, demoIssueBody, false, "journal", "FAKE Journal")
+	reserve(t, server, "1970-001")
+
+	for _, args := range [][]string{{"codecheckers/demo"}, {"github::codecheckers/demo"}} {
+		if reply := answer(t, server, command.Status, args, ""); strings.Contains(reply, "CC-CFG-034") {
+			t.Errorf("status %v names the rule although the identifiers agree:\n%s", args, reply)
+		}
+	}
+}
+
+// A repository that is not this check's says nothing about what this check
+// reserved, however its configuration is numbered.
+func TestAnotherRepositoryIsNotJudgedByWhatThisCheckReserved(t *testing.T) {
+	server, path := registering(t, demoIssueBody, false, "journal", "FAKE Journal")
+	configuration, err := os.ReadFile("../../testdata/valid-2.0/codecheck.yml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	path.stub.Bytes("/raw/codecheckers/elsewhere/HEAD/codecheck.yml", configuration)
+	reserve(t, server, "1970-005")
+
+	reply := answer(t, server, command.Check, []string{"config", "codecheckers/elsewhere"}, "")
+	if strings.Contains(reply, "CC-CFG-034") && strings.Contains(reply, "1970-005") {
+		t.Errorf("a repository of somebody else's was judged against this check's identifier:\n%s", reply)
+	}
 }

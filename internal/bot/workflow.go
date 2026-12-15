@@ -75,7 +75,7 @@ func (s *Server) checkStart(ctx context.Context, event mention, parsed command.C
 		stages = append(stages,
 			stage{Name: "the repository", Run: s.describing(target, services)},
 			stage{Name: "the configuration",
-				Run: s.summarising(s.loading(target, services), target, "config")})
+				Run: s.summarising(s.loading(ctx, event, target, services), target, "config")})
 	}
 	stages = append(stages, fixed(command.Checklist()))
 
@@ -103,7 +103,7 @@ func (s *Server) status(ctx context.Context, event mention, parsed command.Comma
 	if target == "" {
 		stages = append(stages, fixed(command.NoTarget("status", "the configuration", false)))
 	} else {
-		loaded := s.loading(target, services)
+		loaded := s.loading(ctx, event, target, services)
 		// What stands in the way of the register, as the stages find it: the
 		// rules of both parts, and the record.
 		var passed, recorded bool
@@ -196,7 +196,7 @@ func (s *Server) checkFinish(ctx context.Context, event mention, parsed command.
 	stages := []stage{
 		fixed(command.ReadingReply(target)),
 		{Name: "the rules", Run: func(context.Context) string {
-			report, configuration, reportErr = s.reportOn(target, "", services)
+			report, configuration, reportErr = s.reportOn(ctx, event, target, "", services)
 			pending, decided = placeholdersLeft(report)
 			ran = reportErr == nil && report.Refused == nil
 			return command.CheckSummary(summarised("", target, report, reportErr))
@@ -418,9 +418,10 @@ func (s *Server) judging(loaded func() (check.Context, error), target, part stri
 // loading reads a configuration once, however many parts ask for it. The error
 // is remembered too, so a repository having a bad moment costs one attempt
 // rather than one per stage.
-func (s *Server) loading(target string, services *check.Services) func() (check.Context, error) {
+func (s *Server) loading(ctx context.Context, event mention, target string,
+	services *check.Services) func() (check.Context, error) {
 	return sync.OnceValues(func() (check.Context, error) {
-		context, err := s.read(target, services)
+		context, err := s.readFor(ctx, event, target, services)
 		if err != nil {
 			return context, fmt.Errorf("I could not read `%s`: %w", target, err)
 		}

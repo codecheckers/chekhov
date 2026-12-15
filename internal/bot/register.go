@@ -75,7 +75,7 @@ func (s *Server) registerRow(ctx context.Context, event mention, parsed command.
 		Type: row.Type.Value, Venue: row.Venue.Value, Issue: row.Issue.Value,
 	}
 	target := proposed.Repository
-	loaded := s.loading(target, services)
+	loaded := s.loading(ctx, event, target, services)
 	// mismatch is the refusal when the configuration carries another
 	// identifier than the one reserved, empty when it carries that one or
 	// could not be read - which the configuration stage reports already.
