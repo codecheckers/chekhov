@@ -8,11 +8,11 @@ import (
 	"github.com/codecheckers/chekhov/internal/people"
 )
 
-// landingPage is what `check finish` says about the register's page for the
+// landingPage is what `finish` says about the register's page for the
 // certificate the configuration names.
 //
 // Only a registered certificate has a page to hold to account: the row is
-// added by the register pull request, which comes after `check finish`, and
+// added by the register pull request, which comes after `finish`, and
 // the page by rendering the register after that. So a certificate that is not
 // in `register.csv` yet is told where its page will be, and one that is gets
 // a missing or disagreeing page as a failure. The page is read through its

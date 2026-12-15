@@ -652,7 +652,7 @@ func (s *Server) answer(ctx context.Context, event mention, parsed command.Comma
 	//
 	// The same goes for a command that begins others, when the reply offers
 	// one gated on them - under the bare name, or as the hint for a typo -
-	// so that `check strt` is answered with `check start` for the assigned
+	// so that `check strt` is answered with `start` for the assigned
 	// codechecker, whose command it is. A `check` of a repository offers
 	// nothing and still reads no record.
 	meant, mistyped := misspelt(parsed)
@@ -727,11 +727,11 @@ func (s *Server) run(ctx context.Context, event mention, parsed command.Command,
 		return s.checkReady(ctx, event, parsed, services)
 	case command.CheckZenodo:
 		return s.checkZenodo(ctx, event, parsed, services)
-	case command.CheckStart:
+	case command.Start:
 		return s.checkStart(ctx, event, parsed, services)
 	case command.Status:
 		return s.status(ctx, event, parsed, services)
-	case command.CheckFinish:
+	case command.Finish:
 		return s.checkFinish(ctx, event, parsed, services)
 	case command.Rules:
 		return said(s.rules(services))
@@ -1345,10 +1345,10 @@ func checkArguments(parsed command.Command) (part, target string) {
 // reportOn runs part of the catalogue against a target.
 //
 // The one path from "a target somebody wrote" to "a report", so that `check`
-// and the commands that wrap it - `check start`, `status`, `check finish` -
+// and the commands that wrap it - `start`, `status`, `finish` -
 // cannot end up with two ideas of what `check config` means. What differs is
 // how much of the report each of them shows. The configuration comes back
-// with it, for `check finish` to hold the register's page against.
+// with it, for `finish` to hold the register's page against.
 func (s *Server) reportOn(target, part string, services *check.Services) (check.Report, check.Config, error) {
 	context, err := s.read(target, services)
 	if err != nil {

@@ -92,7 +92,7 @@ func TestCheckFinishWarnsAboutACopyNotArchived(t *testing.T) {
 
 	reply := server.answer(context.Background(),
 		mention{Repository: server.Settings.TargetRepository(), Issue: 1, Author: "nuest"},
-		command.Command{Name: command.CheckFinish, Args: []string{"github::codecheckers/demo"}})
+		command.Command{Name: command.Finish, Args: []string{"github::codecheckers/demo"}})
 
 	for _, want := range []string{linkedDemo + " is not archived",
 		"archiving-repositories", "I will remind `@nuest`",
@@ -110,7 +110,7 @@ func TestCheckFinishWarnsAboutACopyNotArchived(t *testing.T) {
 func TestCheckFinishSaysNothingAboutAnArchivedCopy(t *testing.T) {
 	server := finishing(t, "valid-2.0", true)
 
-	reply := answer(t, server, command.CheckFinish, []string{"github::codecheckers/demo"}, "")
+	reply := answer(t, server, command.Finish, []string{"github::codecheckers/demo"}, "")
 	if strings.Contains(reply, "archive") {
 		t.Errorf("an archived copy was mentioned:\n%s", reply)
 	}
@@ -123,7 +123,7 @@ func TestCheckFinishLeavesTheArchiveOfAPendingCheck(t *testing.T) {
 
 	reply := server.answer(context.Background(),
 		mention{Repository: server.Settings.TargetRepository(), Issue: 1, Author: "nuest"},
-		command.Command{Name: command.CheckFinish, Args: []string{"github::codecheckers/demo"}})
+		command.Command{Name: command.Finish, Args: []string{"github::codecheckers/demo"}})
 	if strings.Contains(reply.body, "archive") || reply.follow != nil {
 		t.Errorf("a pending check was told about the archive (%+v):\n%s", reply.follow, reply.body)
 	}

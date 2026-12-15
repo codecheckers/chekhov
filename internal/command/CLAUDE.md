@@ -12,10 +12,10 @@ than a `switch`.
 
 - A command someone may not run is **absent** from the listing, not shown and
   refused.
-- A definition's **name may be a phrase** - `check start`, `check finish` -
+- A definition's **name may be a phrase** - `check ready`, `certificate set` -
   and the parser matches two words before one. A subcommand is its own entry
-  with its own role, which is the whole point: `check` needs no role and
-  `check finish` is for editors, and the registry is where that is decided. A
+  with its own role, which is the whole point: `certificate` needs no role and
+  `certificate set` is for editors, and the registry is where that is decided. A
   second word naming no entry is an argument, as it always was.
   `Definition.Roles` holds more than one where one role is not the whole
   answer, and `Who` words the refusal so it and the listing cannot disagree.

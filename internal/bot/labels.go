@@ -50,7 +50,7 @@ func (s *Server) labelState(issue github.Issue) command.CheckState {
 // See commentsOnce.
 //
 // The issue is memoised, and the memo is kept honest: the bot does now change
-// labels - `assign` and `check start` take `needs codechecker` off, `remove`
+// labels - `assign` and `start` take `needs codechecker` off, `remove`
 // puts it back - so moveLabels tells the memo what it moved. Without that the
 // note is built on the labels as they were before the write, and the same
 // comment reports a label removed and then warns that the check still

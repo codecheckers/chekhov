@@ -117,7 +117,7 @@ type Report struct {
 // the results, outside the counts, in the words `check repository` uses.
 //
 // The caller asks for it, rather than RunPart measuring every time, because
-// `status` and `check start` run the same part and never show a size, and on
+// `status` and `start` run the same part and never show a size, and on
 // OSF or Zenodo a size is a walk of the whole bundle.
 func (r *Report) Measure(c Context) {
 	if r.Part != "bundle" || r.Refused != nil || c.Bundle == nil {

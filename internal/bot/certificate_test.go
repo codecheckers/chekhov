@@ -490,7 +490,7 @@ func TestEveryParentAnswersForItsSubcommands(t *testing.T) {
 	for written, want := range map[string]string{
 		"certificate nxt":         "Did you mean `@chekhovbot certificate next`?",
 		"codecheckers sugest":     "Did you mean `@chekhovbot codecheckers suggest`?",
-		"check fnish":             "Did you mean `@chekhovbot check finish`?",
+		"check fnish":             "Did you mean `@chekhovbot finish`?",
 		"check":                   "Also under `check`: `@chekhovbot check ready`",
 		"set certifcate 2026-001": "Did you mean `@chekhovbot certificate set`?",
 	} {
@@ -520,7 +520,7 @@ func TestASubcommandHintIsOnlyForWhoMayRunIt(t *testing.T) {
 	reply = server.answer(context.Background(), mention{
 		Repository: server.Settings.TargetRepository(), Issue: 1, Author: "a-made-up-stranger",
 	}, parsed).body
-	if !strings.Contains(reply, "I do not know `@chekhovbot check strt`.") || strings.Contains(reply, "check start") {
+	if !strings.Contains(reply, "I do not know `@chekhovbot check strt`.") || strings.Contains(reply, "start") {
 		t.Errorf("a typo of a command they may not run was not answered as a typo:\n%s", reply)
 	}
 }

@@ -99,12 +99,12 @@ type Settings struct {
 			// `certificate set` puts on the check it reserves one for.
 			IDAssigned string `yaml:"id_assigned"`
 			// WorkInProgress says a codechecker is assigned and working on
-			// the check: what `check start` puts on and `check finish` takes
+			// the check: what `start` puts on and `finish` takes
 			// off again.
 			WorkInProgress string `yaml:"work_in_progress"`
 			// MetadataPending says the check is done but something it needs
 			// is not settled yet - a DOI still a placeholder, most often -
-			// so `check finish` leaves this on instead of clearing.
+			// so `finish` leaves this on instead of clearing.
 			MetadataPending string `yaml:"metadata_pending"`
 			// Managed is what the bot may do to labels itself, as
 			// teams.managed is what it may do to teams: the labels it may add
@@ -599,8 +599,8 @@ func validate(name string, s *Settings) error {
 	}
 	// The workflow labels - needs_codechecker, work_in_progress,
 	// metadata_pending - are deliberately *not* held to the same rule. A
-	// label the bot may not move costs nothing there: `check start` and
-	// `check finish` say in the reply which label they left alone and why,
+	// label the bot may not move costs nothing there: `start` and
+	// `finish` say in the reply which label they left alone and why,
 	// and a register may reasonably keep the key to its own queue. Here it
 	// costs correctness: an identifier reserved without the label is
 	// invisible to the next reservation, which is the duplicate the label
@@ -693,7 +693,7 @@ func (s *Settings) IDAssignedLabel() string {
 }
 
 // WorkInProgressLabel says a codechecker is working on the check, empty when
-// the settings name none - and then `check start` and `check finish` have no
+// the settings name none - and then `start` and `finish` have no
 // label to move and say so.
 func (s *Settings) WorkInProgressLabel() string {
 	return strings.TrimSpace(s.Chekhov.Labels.WorkInProgress)

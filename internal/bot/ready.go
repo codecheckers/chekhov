@@ -10,7 +10,7 @@ import (
 	"github.com/codecheckers/chekhov/internal/command"
 )
 
-// `check ready` (codecheckers/chekhov#28): can this check start? The looking
+// `check ready` (codecheckers/chekhov#28): can this start? The looking
 // is check.Ready's; what is here is finding what to look at, from a check that
 // may not have a record yet - the command is for the author too, before an
 // editor has done anything.

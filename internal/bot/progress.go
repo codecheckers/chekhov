@@ -10,7 +10,7 @@ import (
 // A reply that is written more than once.
 //
 // The commands about the state of a check (codecheckers/chekhov#22) wrap the
-// checks that already exist, and those take real time: `check finish` runs the
+// checks that already exist, and those take real time: `finish` runs the
 // whole catalogue, which asks OpenAlex, ORCID and Zenodo. GitHub has had its
 // 202 long before then - the command already runs in a goroutine - but the
 // person who typed it is looking at an issue with nothing on it.

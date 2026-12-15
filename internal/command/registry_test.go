@@ -364,9 +364,9 @@ func TestTheRequestPromisesNoTeamForARoleThatNeedsNone(t *testing.T) {
 // assigned codechecker's own command, and an editor's too
 // (codecheckers/chekhov#22).
 func TestACommandMayNameSeveralRoles(t *testing.T) {
-	definition, found := Lookup(string(CheckStart))
+	definition, found := Lookup(string(Start))
 	if !found {
-		t.Fatal("check start is not in the registry")
+		t.Fatal("start is not in the registry")
 	}
 
 	for _, who := range []struct {
@@ -389,7 +389,7 @@ func TestACommandMayNameSeveralRoles(t *testing.T) {
 	// read of the record - and a definition that said otherwise would refuse
 	// the codechecker whose command it is.
 	if !definition.NeedsCheckRoles() {
-		t.Error("check start does not ask for the per-check roles, so its codechecker would be refused")
+		t.Error("start does not ask for the per-check roles, so its codechecker would be refused")
 	}
 	if standing, _ := Lookup(string(Version)); standing.NeedsCheckRoles() {
 		t.Error("version asks for the per-check roles, which costs a listing of the comments")
@@ -404,18 +404,18 @@ func TestTheWorkflowGroupIsListedByRole(t *testing.T) {
 	if !strings.Contains(passerBy, "status") {
 		t.Errorf("a passer-by is not offered `status`:\n%s", passerBy)
 	}
-	for _, hidden := range []string{"check start", "check finish"} {
-		if strings.Contains(passerBy, hidden) {
+	for _, hidden := range []string{"start", "finish"} {
+		if strings.Contains(passerBy, "`"+Bot+" "+hidden+" ") {
 			t.Errorf("a passer-by is offered `%s`:\n%s", hidden, passerBy)
 		}
 	}
 
 	codechecker := Listing(Roles{RoleAssignedCodechecker})
-	if !strings.Contains(codechecker, "check start") {
-		t.Errorf("the assigned codechecker is not offered `check start`:\n%s", codechecker)
+	if !strings.Contains(codechecker, "`"+Bot+" start ") {
+		t.Errorf("the assigned codechecker is not offered `start`:\n%s", codechecker)
 	}
-	if strings.Contains(codechecker, "check finish") {
-		t.Errorf("the assigned codechecker is offered `check finish`, which is an editor's:\n%s",
+	if strings.Contains(codechecker, "`"+Bot+" finish ") {
+		t.Errorf("the assigned codechecker is offered `finish`, which is an editor's:\n%s",
 			codechecker)
 	}
 }
@@ -429,8 +429,8 @@ func TestASubcommandTypoIsSuggested(t *testing.T) {
 		meant Name
 		found bool
 	}{
-		{"fnish", CheckFinish, true},
-		{"strt", CheckStart, true},
+		{"fnish", Finish, true},
+		{"strt", Start, true},
 		// Spelled perfectly and attached to the wrong parent: `check status`
 		// is the mistake `check start` and `check finish` invite, and the
 		// answer is the plain command. A correctly spelled *subcommand* never
@@ -602,7 +602,7 @@ func TestChildrenAreTheCommandsAWordBegins(t *testing.T) {
 		"certificate":  {CertificateNext, CertificateSet},
 		"codecheckers": {CodecheckersSuggest},
 		"set":          {CertificateSet, RepositorySet, VenueSet},
-		"check":        {CheckReady, CheckZenodo, CheckStart, CheckFinish, CheckRegister},
+		"check":        {CheckReady, CheckZenodo, Start, Finish, CheckRegister},
 		"announce":     nil,
 	} {
 		if got := Children(word, Roles{RoleEditor}); !slices.Equal(got, want) {

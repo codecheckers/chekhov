@@ -6,7 +6,7 @@ import (
 )
 
 // What the bot says about archiving the copy of a checked repository
-// (codecheckers/chekhov#27): the warning in `check finish`, the reminder the
+// (codecheckers/chekhov#27): the warning in `finish`, the reminder the
 // nightly sweep posts once the certificate is registered, and the line that
 // ends it.
 
@@ -52,7 +52,7 @@ func (a Archive) linked() string {
 	return fmt.Sprintf("[%s](%s)", Code(a.Repository), a.Settings)
 }
 
-// ArchiveWarning is what `check finish` says about the copy: archive it once
+// ArchiveWarning is what `finish` says about the copy: archive it once
 // the certificate is in the register, and who will be reminded until it is.
 func ArchiveWarning(a Archive) string {
 	if a.Unknown {

@@ -17,7 +17,7 @@ import (
 	"github.com/codecheckers/chekhov/internal/people"
 )
 
-// Where a check stands: `check start`, `status` and `check finish`
+// Where a check stands: `start`, `status` and `finish`
 // (codecheckers/chekhov#22).
 //
 // An editor keeps the state of a check in the register's labels by hand, and
@@ -70,7 +70,7 @@ func (s *Server) checkStart(ctx context.Context, event mention, parsed command.C
 
 	stages := []stage{{Name: "the labels", Run: first}}
 	if target == "" {
-		stages = append(stages, fixed(command.NoTarget("check start", "the repository under check", true)))
+		stages = append(stages, fixed(command.NoTarget("start", "the repository under check", true)))
 	} else {
 		stages = append(stages,
 			stage{Name: "the repository", Run: s.describing(target, services)},
@@ -171,7 +171,7 @@ func (s *Server) checkFinish(ctx context.Context, event mention, parsed command.
 	}
 	issue, known, target := about.issue, about.labelsRead, about.target
 	if target == "" {
-		return said(command.NoTarget("check finish", "the configuration", false))
+		return said(command.NoTarget("finish", "the configuration", false))
 	}
 
 	// The whole catalogue, because this is the moment it matters. It is what
@@ -286,8 +286,8 @@ type whatTheBotKnows struct {
 // about reads it, or says why it could not.
 //
 // A record somebody edited grants nothing, and these commands act on what it
-// says: the assigned codechecker in it is what lets `check start` take the
-// check out of the queue, and the certificate in it is what `check finish`
+// says: the assigned codechecker in it is what lets `start` take the
+// check out of the queue, and the certificate in it is what `finish`
 // resolves into a repository to run the rules against and then move labels on.
 // A repository collaborator can edit a comment of the bot's, leaving the bot
 // as its author, which is why the record is signed - so a reading that does
@@ -662,7 +662,7 @@ func (s *Server) labelsOf(ctx context.Context, event mention) (github.Issue, boo
 // closed check is left as it is, and what the command does and what the note
 // says cannot disagree.
 //
-// Only on a check whose labels were read, unlike `check start`, where moving
+// Only on a check whose labels were read, unlike `start`, where moving
 // them is the command's whole job: a remove sent blind is answered as done
 // whether or not the label was there, and the reply would claim a change it
 // never saw. A reply path that cannot write them - the command line, a

@@ -149,11 +149,15 @@ func TestASubcommandIsMatchedBeforeItsCommand(t *testing.T) {
 		name    Name
 		args    []string
 	}{
-		{"@chekhovbot check start", CheckStart, nil},
-		{"@chekhovbot check start github::codecheckers/demo", CheckStart,
+		{"@chekhovbot check start", Start, nil},
+		{"@chekhovbot start", Start, nil},
+		{"@chekhovbot codecheck start", Start, nil},
+		{"@chekhovbot finish 2026-001", Finish, []string{"2026-001"}},
+		{"@chekhovbot codecheck finish", Finish, nil},
+		{"@chekhovbot start github::codecheckers/demo", Start,
 			[]string{"github::codecheckers/demo"}},
-		{"@chekhovbot check finish 2026-001", CheckFinish, []string{"2026-001"}},
-		{"@chekhovbot Check Start", CheckStart, nil},
+		{"@chekhovbot check finish 2026-001", Finish, []string{"2026-001"}},
+		{"@chekhovbot Check Start", Start, nil},
 		// The second word names no entry, so it is an argument, as it always
 		// was: none of what `check` accepted has stopped being accepted.
 		{"@chekhovbot check config codecheckers/demo", Check,

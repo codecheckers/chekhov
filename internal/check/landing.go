@@ -10,7 +10,7 @@ import (
 // A Published certificate is what the register's landing page for it says:
 // index.json, next to the page, which the register renders from the
 // codecheck.yml it was given. `announce` composes a toot from it, and
-// `check finish` holds it against the configuration in hand.
+// `finish` holds it against the configuration in hand.
 type Published struct {
 	ID             string
 	PaperTitle     string
@@ -143,7 +143,7 @@ func (s *Services) PageExists(page string) (bool, error) {
 }
 
 // RowOfCertificate is the register's row for a certificate, and whether there
-// is one: whether it has been registered. For `check finish` and for a target
+// is one: whether it has been registered. For `finish` and for a target
 // written as an identifier; the register rules look rows up themselves,
 // because they also judge a row that is not in the file yet.
 func (s *Services) RowOfCertificate(certificate string) (RegisterRow, bool, error) {

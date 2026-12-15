@@ -24,12 +24,12 @@ const (
 // documentation - which is the whole point of having a registry rather than a
 // switch.
 //
-// A Definition's Name may be a **phrase** - `check start` - and then it is a
+// A Definition's Name may be a **phrase** - `check ready` - and then it is a
 // subcommand: the parser matches the two words before it tries the first one
 // alone. A subcommand is its own entry, with its own role, summary and line in
-// the listing, which is the point: `check` is for anyone and `check finish` is
-// for editors, and a command someone may not run is absent from the listing
-// rather than shown and refused.
+// the listing, which is the point: `certificate` is for anyone and `certificate
+// set` is for editors, and a command someone may not run is absent from the
+// listing rather than shown and refused.
 //
 // A phrase is the subject first and then what to do with it - `certificate
 // set`, `codecheckers suggest` - so that the commands about one thing sit
@@ -46,7 +46,7 @@ type Definition struct {
 	Usage string
 	Group string
 	// Roles are who may run the command: any one of them is enough. Usually
-	// one; `check start` is the codechecker's own command and an editor's
+	// one; `start` is the codechecker's own command and an editor's
 	// alike. Asked only of somebody the bot takes commands from at all, which
 	// is decided before any command is (internal/bot/gate.go).
 	Roles Roles
@@ -314,9 +314,10 @@ var registry = []Definition{
 		Roles: Roles{RoleAnyone},
 	},
 	{
-		Name:          CheckStart,
+		Name:          Start,
+		Aliases:       []string{"check start", "codecheck start"},
 		Summary:       "Begin this check: the labels, what the repository holds, and the checklist",
-		Usage:         "check start [<repository>|<certificate>]",
+		Usage:         "start [<repository>|<certificate>]",
 		Group:         GroupWorkflow,
 		Roles:         Roles{RoleEditor, RoleAssignedCodechecker},
 		AboutTheCheck: true,
@@ -331,9 +332,10 @@ var registry = []Definition{
 		AboutTheCheck:   true,
 	},
 	{
-		Name:          CheckFinish,
+		Name:          Finish,
+		Aliases:       []string{"check finish", "codecheck finish"},
 		Summary:       "Finish this check: run the rules, move the labels, and point at `register`",
-		Usage:         "check finish [<repository>|<certificate>]",
+		Usage:         "finish [<repository>|<certificate>]",
 		Group:         GroupWorkflow,
 		Roles:         Roles{RoleEditor},
 		AboutTheCheck: true,
@@ -425,7 +427,7 @@ var registry = []Definition{
 }
 
 // groupAliases are other words for a command and everything under it:
-// `codecheck start` is `check start`, as people write it on a CODECHECK issue
+// `codecheck ready` is `check ready`, as people write it on a CODECHECK issue
 // (codecheckers/register#242). Here rather than in each entry's Aliases, so
 // that the next `check` subcommand has it too.
 var groupAliases = map[Name]string{Check: "codecheck"}
@@ -557,7 +559,7 @@ func Suggest(word string) (Name, bool) {
 }
 
 // SuggestSub finds the subcommand a misspelling was probably meant to be:
-// `check fnish` for `check finish`.
+// `check fnish` for `finish`, which `check finish` is an alias of.
 //
 // The parser learned about phrases; without this the hint did not, and a
 // mistyped subcommand falls through to its parent command, which answers with

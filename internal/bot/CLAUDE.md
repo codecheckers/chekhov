@@ -18,8 +18,8 @@ usage - which the platform reads as a crash loop.
 - **Answer, then work.** The delivery gets a 202 and the command runs in a
   goroutine: GitHub times out at ten seconds, and a `check` that asks Crossref
   and Zenodo takes longer.
-- **A record that does not verify decides nothing.** `check start` and
-  `check finish` act on what the record says - who may start the check, which
+- **A record that does not verify decides nothing.** `start` and
+  `finish` act on what the record says - who may start the check, which
   repository to run the rules against - so `command.about` refuses a reading
   whose signature does not hold, as every other reader of the record does.
   `status` is the exception on purpose: it reports rather than acts, and

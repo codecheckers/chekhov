@@ -56,7 +56,7 @@ func finishingWithAStub(t *testing.T, registered bool, page string, status int) 
 
 func finish(t *testing.T, server *Server) string {
 	t.Helper()
-	return answer(t, server, command.CheckFinish, []string{"github::codecheckers/demo"}, "")
+	return answer(t, server, command.Finish, []string{"github::codecheckers/demo"}, "")
 }
 
 func TestCheckFinishLinksTheRegistersPage(t *testing.T) {

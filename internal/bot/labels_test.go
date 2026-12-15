@@ -288,7 +288,7 @@ func TestAssigningACodecheckerTakesTheCheckOutOfTheQueue(t *testing.T) {
 	path.moved = nil
 	assignHandlingEditor(t, server, "a-handling-editor")
 	reserve(t, server, "1970-001")
-	answer(t, server, command.CheckStart, nil, "")
+	answer(t, server, command.Start, nil, "")
 	if !slices.Equal(path.moved, []string{"+work in progress"}) {
 		t.Errorf("check start moved %v, want only `work in progress` on", path.moved)
 	}

@@ -20,7 +20,7 @@ in order.
 @chekhovbot codecheckers suggest
 @chekhovbot check codecheck.yml
 @chekhovbot check ready
-@chekhovbot check start
+@chekhovbot start
 @chekhovbot status
 @chekhovbot remind me in 2 weeks
 ```
@@ -106,7 +106,9 @@ holds, `@chekhovbot certificate next` which one comes next, and
 subject first and then what to do with it, so the commands about one thing sit
 together; the forms written the other way round before 0.22 -
 `set certificate`, `suggest codecheckers` and the rest - still work.
-`codecheck` works wherever `check` does, as in `@chekhovbot codecheck start`.
+`codecheck` works wherever `check` does, as in `@chekhovbot codecheck ready`.
+`start` and `finish` were `check start` and `check finish` before 0.61; both
+forms, and `codecheck start` and `codecheck finish`, still work.
 `@chekhovbot check ready` says whether a check can start - a README, a
 `codecheck.yml` with a manifest, a licence and a paper - for the author as much
 as the editor. `@chekhovbot check zenodo` audits the certificate's Zenodo
@@ -119,16 +121,16 @@ when there are at most three links in the comment, and Zenodo shows neither a
 record nor a draft to any of them, is the comment left. For a draft this does test
 the link: Zenodo hides a draft from a token that does not open it. That does not show that a link is genuine - Zenodo answers
 for a published record whatever token comes with it - so in every other case,
-and when Zenodo does not answer, the comment is deleted. `@chekhovbot check start`, `@chekhovbot status` and
-`@chekhovbot check finish` say where a check stands and move the register's labels with it, running the
+and when Zenodo does not answer, the comment is deleted. `@chekhovbot start`, `@chekhovbot status` and
+`@chekhovbot finish` say where a check stands and move the register's labels with it, running the
 checks that already exist rather than repeating them: because those take time,
-the reply is posted at once and rewritten in place as each answers. `check start`
+the reply is posted at once and rewritten in place as each answers. `start`
 waits for an assigned codechecker, a handling editor and a certificate
 identifier, which `@chekhovbot certificate set` reserves. The commands that
 set up or look over a check warn when none is reserved and one should be: a
 `codecheck.yml` that already names an identifier, a register row being built,
 or a codechecker assigned or being invited. Once the
-certificate is in `register.csv`, `check finish` also reads its page in the
+certificate is in `register.csv`, `finish` also reads its page in the
 register and links it when it says what `codecheck.yml` says.
 
 On the codechecker lists,

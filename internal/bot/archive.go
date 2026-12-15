@@ -15,7 +15,7 @@ import (
 
 // Reminding the handling editor to archive the copy of a checked repository.
 //
-// `check finish` reads whether the copy in the CODECHECK organisation is
+// `finish` reads whether the copy in the CODECHECK organisation is
 // archived and, when it is not, leaves a record; this is the other end, which
 // the nightly sweep runs. The bot never archives anything itself - that needs
 // administration rights on every repository in the organisation, far more
@@ -36,7 +36,7 @@ const (
 	mostArchiveReminders = 6
 )
 
-// archiveFollowUp is what `check finish` says about the copy of the
+// archiveFollowUp is what `finish` says about the copy of the
 // repository under check, and the record to leave when it is not archived.
 //
 // Empty and nil for a repository that is not a copy in the CODECHECK
@@ -94,7 +94,7 @@ func (s *Server) followArchive(ctx context.Context, event mention, record follow
 	}
 	if !registered {
 		// The register pull request is not merged yet: the editor has been
-		// told in `check finish`, and the reminders start when it is.
+		// told in `finish`, and the reminders start when it is.
 		return answered{}, true, nil
 	}
 

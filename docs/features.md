@@ -35,7 +35,7 @@ its role. Anybody else is told once per issue.
 | `@chekhovbot <unknown>` | Reply that the command is unknown, suggest `commands` | MVP | #3 |
 | `@chekhovbot version` | Report bot version, commit and **which register it targets** | MVP | #4 |
 | `@chekhovbot thanks` | Friendly acknowledgement: a quote from the namesake | MVP | #5 |
-| `@chekhovbot goodbye` | Closing pleasantry when a check ends; points at `check finish` | low | #6 |
+| `@chekhovbot goodbye` | Closing pleasantry when a check ends; points at `finish` | low | #6 |
 
 **The bot's log** (implemented: the errors in 0.53.0, `log` in 0.56.0): editors read it in the private repository
 `codecheckers/chekhov-log`, never on the register; errors are reported there
@@ -115,12 +115,12 @@ for the whole group, before writing #7.
 
 | Command | Effect | Prio |
 |---|---|---|
-| `@chekhovbot check start` | Move the issue into the checking state, apply labels, describe the repository, post the checklist (#22); refused without an assigned codechecker, a handling editor or a certificate identifier (register#244) | done |
+| `@chekhovbot start` | Move the issue into the checking state, apply labels, describe the repository, post the checklist (#22); refused without an assigned codechecker, a handling editor or a certificate identifier (register#244) | done |
 | `@chekhovbot checklist` | Post/refresh the codechecker's checklist comment | high |
 | `@chekhovbot status` | Summarise this check: roles, certificate, labels, the configuration, the certificate record on Zenodo, what is still open (#22) | done |
-| `@chekhovbot check finish` | Run the rules, move the labels, prompt for the register PR (#22) | done |
-| (in `check finish`) | Check the register's page of a registered certificate against `codecheck.yml` - certificate, paper title and reference, report, codecheckers - and link it in bold | implemented |
-| (in `check finish` and the nightly sweep) | Warn while the copy in `codecheckers/` is not archived, and remind the handling editor every two weeks once the certificate is registered (#27; GitLab #65) | implemented |
+| `@chekhovbot finish` | Run the rules, move the labels, prompt for the register PR (#22) | done |
+| (in `finish`) | Check the register's page of a registered certificate against `codecheck.yml` - certificate, paper title and reference, report, codecheckers - and link it in bold | implemented |
+| (in `finish` and the nightly sweep) | Warn while the copy in `codecheckers/` is not archived, and remind the handling editor every two weeks once the certificate is registered (#27; GitLab #65) | implemented |
 | `@chekhovbot label <command>` | Apply/remove configured label sets (buffy `label_command`) | medium |
 | `@chekhovbot close` | Close the issue with a templated message | low |
 

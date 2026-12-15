@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.61.0] - 2026-12-15
+
+### Changed
+
+- `check start` and `check finish` are now `start` and `finish`, and are listed
+  as such: they move a check along rather than judging anything, which is what
+  `check` does. `check start`, `check finish`, `codecheck start` and
+  `codecheck finish` still work, and `check fnish` suggests `finish`.
+
 ## [0.60.3] - 2026-12-15
 
 ### Changed

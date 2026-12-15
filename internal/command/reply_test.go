@@ -10,7 +10,7 @@ import (
 // what does that.
 func TestGoodbyeReplyPointsAtCheckFinish(t *testing.T) {
 	reply := GoodbyeReply()
-	for _, want := range []string{"Goodbye", "changes nothing", "`" + Bot + " " + string(CheckFinish) + "`", "for editors"} {
+	for _, want := range []string{"Goodbye", "changes nothing", "`" + Bot + " " + string(Finish) + "`", "for editors"} {
 		if !strings.Contains(reply, want) {
 			t.Errorf("the reply does not say %q: %s", want, reply)
 		}

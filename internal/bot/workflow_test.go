@@ -202,7 +202,7 @@ func TestCheckStartRefusesWhatItNeeds(t *testing.T) {
 			}
 
 			// A named repository is no way round it.
-			reply := answer(t, server, command.CheckStart, []string{"github::codecheckers/demo"}, "")
+			reply := answer(t, server, command.Start, []string{"github::codecheckers/demo"}, "")
 			if !strings.Contains(reply, "I have not started it") {
 				t.Errorf("the refusal does not say the check was not started:\n%s", reply)
 			}
@@ -226,7 +226,7 @@ func TestCheckStartMovesTheLabels(t *testing.T) {
 	server, path := checking(t, "", "needs codechecker", "journal")
 	startable(t, server)
 
-	reply := answer(t, server, command.CheckStart, nil, "")
+	reply := answer(t, server, command.Start, nil, "")
 	want := []string{"-needs codechecker", "+work in progress"}
 	if !equal(path.moved, want) {
 		t.Errorf("label writes = %q, want %q", path.moved, want)
@@ -250,7 +250,7 @@ func TestCheckStartAsksForNothingAlreadyTrue(t *testing.T) {
 	server, path := checking(t, "", "work in progress")
 	startable(t, server)
 
-	reply := answer(t, server, command.CheckStart, nil, "")
+	reply := answer(t, server, command.Start, nil, "")
 	if len(path.moved) != 0 {
 		t.Errorf("a label already right was written anyway: %q", path.moved)
 	}
@@ -264,7 +264,7 @@ func TestCheckStartAsksForNothingAlreadyTrue(t *testing.T) {
 func TestCheckFinishRefusesWithNothingToRead(t *testing.T) {
 	server, path := checking(t, "", "work in progress")
 
-	reply := answer(t, server, command.CheckFinish, nil, "")
+	reply := answer(t, server, command.Finish, nil, "")
 	if !strings.Contains(reply, "I have changed nothing") {
 		t.Errorf("the refusal does not say nothing changed:\n%s", reply)
 	}
@@ -278,7 +278,7 @@ func TestCheckFinishRefusesWithNothingToRead(t *testing.T) {
 func TestCheckFinishHoldsAPlaceholderCheckPending(t *testing.T) {
 	server, path := checking(t, "placeholders", "work in progress")
 
-	reply := answer(t, server, command.CheckFinish, []string{"github::codecheckers/demo"}, "")
+	reply := answer(t, server, command.Finish, []string{"github::codecheckers/demo"}, "")
 	want := []string{"-work in progress", "+metadata pending"}
 	if !equal(path.moved, want) {
 		t.Errorf("label writes = %q, want %q", path.moved, want)
@@ -296,7 +296,7 @@ func TestCheckFinishHoldsAPlaceholderCheckPending(t *testing.T) {
 func TestCheckFinishClearsACleanCheck(t *testing.T) {
 	server, path := checking(t, "valid-2.0", "work in progress", "metadata pending", "id assigned", "journal")
 
-	reply := answer(t, server, command.CheckFinish, []string{"github::codecheckers/demo"}, "")
+	reply := answer(t, server, command.Finish, []string{"github::codecheckers/demo"}, "")
 	want := []string{"-work in progress", "-metadata pending"}
 	if !equal(path.moved, want) {
 		t.Errorf("label writes = %q, want %q", path.moved, want)
@@ -321,7 +321,7 @@ func TestARefusedLabelIsExplainedNotPassedOn(t *testing.T) {
 		"needs codechecker", github.ErrLabelNotAllowed)
 	startable(t, server)
 
-	reply := answer(t, server, command.CheckStart, nil, "")
+	reply := answer(t, server, command.Start, nil, "")
 	if !strings.Contains(reply, "The settings do not list it under `labels.managed`.") {
 		t.Errorf("the reply does not say why the label stayed:\n%s", reply)
 	}
@@ -336,7 +336,7 @@ func TestAPathThatCannotLabelSaysSo(t *testing.T) {
 	server, _ := testServer(t)
 	startable(t, server)
 
-	reply := answer(t, server, command.CheckStart, nil, "")
+	reply := answer(t, server, command.Start, nil, "")
 	if !strings.Contains(reply, "ask me on the checks issue") {
 		t.Errorf("the reply does not say the labels were not changed:\n%s", reply)
 	}
@@ -350,7 +350,7 @@ func TestAFailedLabelWriteIsReportedNotUndone(t *testing.T) {
 	path.refuse = fmt.Errorf("502 Bad Gateway\n<html>the proxy's own page</html>")
 	startable(t, server)
 
-	reply := answer(t, server, command.CheckStart, nil, "")
+	reply := answer(t, server, command.Start, nil, "")
 	if !strings.Contains(reply, "could not remove `needs codechecker`") {
 		t.Errorf("the reply does not report the failure:\n%s", reply)
 	}
@@ -415,7 +415,7 @@ func TestTheLabelNoteSeesTheLabelsTheCommandJustChanged(t *testing.T) {
 	server, path := checking(t, "", "needs codechecker")
 	startable(t, server)
 
-	reply := answer(t, server, command.CheckStart, nil, "")
+	reply := answer(t, server, command.Start, nil, "")
 	if !strings.Contains(reply, "removed `needs codechecker`") {
 		t.Fatalf("the label was not removed at all:\n%s", reply)
 	}
@@ -436,8 +436,8 @@ func TestTheAssignedCodecheckerIsOfferedTheirSubcommands(t *testing.T) {
 	event := mention{Repository: server.Settings.TargetRepository(), Issue: 1, Author: "a-codechecker"}
 
 	for written, want := range map[string]string{
-		"check strt": "Did you mean `@chekhovbot check start`?",
-		"check":      "`@chekhovbot check start`",
+		"check strt": "Did you mean `@chekhovbot start`?",
+		"check":      "`@chekhovbot start`",
 	} {
 		parsed, _ := command.Parse("@chekhovbot " + written)
 		if reply := server.answer(context.Background(), event, parsed).body; !strings.Contains(reply, want) {

@@ -5,13 +5,13 @@ import (
 	"strings"
 )
 
-// What `check finish` says about the register's page for the certificate.
+// What `finish` says about the register's page for the certificate.
 //
 // The page is the last thing a check produces and the first a reader finds,
 // so once the certificate is in `register.csv` a page that is missing, or
 // says something else than the configuration, is a failure. Before then it
 // is not: the page comes from rendering the register after the pull request
-// that adds the row is merged, which is the step `check finish` points at.
+// that adds the row is merged, which is the step `finish` points at.
 
 // A Difference is one thing the page says otherwise than `codecheck.yml`:
 // what it is about, and what each says. check.Difference converts to it.
@@ -47,11 +47,11 @@ func LandingPageMissing(certificate, page string) string {
 }
 
 // LandingPageLater is a certificate not in the register yet: its page comes
-// after the pull request, and is checked when `check finish` runs again.
+// after the pull request, and is checked when `finish` runs again.
 func LandingPageLater(certificate, page string) string {
 	return fmt.Sprintf("ℹ Certificate %s is not in `register.csv` yet, so it has no page. Once the "+
 		"register pull request is merged and the register rendered, it will be at %s; "+
-		"run `%s check finish` again then, and I will check that it says what `codecheck.yml` says.\n",
+		"run `%s finish` again then, and I will check that it says what `codecheck.yml` says.\n",
 		certificate, Code(page), Bot)
 }
 

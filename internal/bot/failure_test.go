@@ -79,7 +79,7 @@ func TestALabelThatCouldNotBeMovedSaysWhy(t *testing.T) {
 		path.refuse = tc.err
 		startable(t, server)
 
-		reply := answer(t, server, command.CheckStart, nil, "")
+		reply := answer(t, server, command.Start, nil, "")
 		if !strings.Contains(reply, "✖ I could not remove `needs codechecker`") ||
 			!strings.Contains(reply, "✖ I could not add `work in progress`") {
 			t.Errorf("%s: the reply does not report the label:\n%s", tc.name, reply)

@@ -7,7 +7,7 @@ import (
 )
 
 // The replies for the three commands about where a check stands: `check
-// start`, `status` and `check finish` (codecheckers/chekhov#22).
+// start`, `status` and `finish` (codecheckers/chekhov#22).
 //
 // All three are **wrappers**. The bot could already describe a repository,
 // validate a `codecheck.yml` and read the record of a check; what it could not
@@ -15,7 +15,7 @@ import (
 // these runs the checks that already exist and assembles their answers, and
 // nothing here re-implements a rule or a report.
 //
-// Because they run those checks they take real time - `check finish` runs the
+// Because they run those checks they take real time - `finish` runs the
 // whole catalogue, which asks OpenAlex, ORCID and Zenodo - so the reply is
 // written more than once: posted as soon as the first stage has answered, and
 // rewritten in place as the rest come in. One comment, not two, as a reply to
@@ -157,7 +157,7 @@ func StartedBy(what, who string, when time.Time) string {
 	return strings.TrimSpace(entry(what, who, when)) + "\n"
 }
 
-// StartNeeds is what a check lacks before `check start` may move anything.
+// StartNeeds is what a check lacks before `start` may move anything.
 //
 // Each is refused for its own reason (codecheckers/register#244):
 //
@@ -183,7 +183,7 @@ type StartNeeds struct {
 // Any says something is missing.
 func (n StartNeeds) Any() bool { return n.Codechecker || n.HandlingEditor || n.Certificate }
 
-// NotStartable refuses `check start`, before anything has moved, and names the
+// NotStartable refuses `start`, before anything has moved, and names the
 // command that supplies each thing missing.
 func NotStartable(n StartNeeds) string {
 	var needs []string
@@ -216,8 +216,8 @@ func NotStartable(n StartNeeds) string {
 // moved.
 //
 // `changed` is whether the command has already done something by the time it
-// says this: `check start` has moved the labels and only the reading is
-// missing, `check finish` has done nothing at all because the reading is what
+// says this: `start` has moved the labels and only the reading is
+// missing, `finish` has done nothing at all because the reading is what
 // decides its labels. Saying "I have changed nothing" on the first would be
 // untrue, and it is the sentence somebody acts on.
 func NoTarget(command, what string, changed bool) string {
@@ -278,7 +278,7 @@ func CheckSummary(s Summarised) string {
 	return out.String()
 }
 
-// ReadingReply is the first thing `check finish` says: which repository it is
+// ReadingReply is the first thing `finish` says: which repository it is
 // about to run the rules against.
 //
 // It reads nothing, which is the point - it is on the issue before the slow
@@ -444,7 +444,7 @@ func (o Outstanding) Line() string {
 		what, about, o.Since.UTC().Format("2006-01-02"))
 }
 
-// FinishedBody is what `check finish` says once the labels have moved: what
+// FinishedBody is what `finish` says once the labels have moved: what
 // the rules decided, and what happens next.
 //
 // The next step is the register entry, and it is named because the thread is

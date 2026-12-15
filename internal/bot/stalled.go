@@ -88,7 +88,7 @@ func (s *Server) quietNudge(ctx context.Context, event mention, issue github.Iss
 	// Working on it is what the label says: a check that has finished, or
 	// waits on metadata, has nothing to be asked about. So is one that has its
 	// codechecker and has not started - out of the queue since `assign`, and
-	// not started while `check start` waits for a handling editor and a
+	// not started while `start` waits for a handling editor and a
 	// certificate - or no nudge would reach it at all.
 	if after == 0 || s.Checks == nil ||
 		!(command.HasLabel(issue.Labels, s.Settings.WorkInProgressLabel()) || s.notStarted(issue, read)) {
@@ -135,7 +135,7 @@ func (s *Server) quietNudge(ctx context.Context, event mention, issue github.Iss
 // notStarted is a check out of the queue, not waiting on metadata, that the
 // bot has never started - quietNudge has ruled out `work in progress` already.
 // A check finished without any of the labels says so in a start or finish
-// reply - the labels may have been moved by hand before `check finish`. Whether it has a codechecker is the record's to say,
+// reply - the labels may have been moved by hand before `finish`. Whether it has a codechecker is the record's to say,
 // which quietNudge reads next.
 func (s *Server) notStarted(issue github.Issue, read issueThread) bool {
 	if command.HasLabel(issue.Labels, s.Settings.NeedsCodecheckerLabel()) ||

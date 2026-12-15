@@ -23,7 +23,7 @@ const (
 	Hello Name = "hello"
 	// Thanks acknowledges being thanked.
 	Thanks Name = "thanks"
-	// Goodbye signs off when a check ends. It is manners only: `check finish`
+	// Goodbye signs off when a check ends. It is manners only: `finish`
 	// is what moves the check on.
 	Goodbye Name = "goodbye"
 	// Log writes what the bot logged about this check to the private log
@@ -69,10 +69,11 @@ const (
 	Remind Name = "remind"
 	// Check validates the codecheck.yml of the repository under check.
 	Check Name = "check"
-	// CheckStart begins a check: the labels move, the repository is described
-	// and the codechecker gets their checklist. A phrase, because it is a
-	// subcommand of Check with a role of its own; see the registry.
-	CheckStart Name = "check start"
+	// Start begins a check: the labels move, the repository is described and
+	// the codechecker gets their checklist. `check start` and `codecheck
+	// start` are aliases: it was a subcommand of Check until it was renamed,
+	// because it moves a check along rather than judging anything.
+	Start Name = "start"
 	// CheckReady says whether what an author provides before a check starts
 	// is there: a README, a codecheck.yml with a manifest, a licence and a
 	// paper. A phrase, because it is a subcommand of Check.
@@ -81,9 +82,9 @@ const (
 	// the curation policy of the CODECHECK community. A phrase, because it is
 	// a subcommand of Check.
 	CheckZenodo Name = "check zenodo"
-	// CheckFinish ends one: the rules are run, the labels move, and the
-	// register pull request is the next step.
-	CheckFinish Name = "check finish"
+	// Finish ends one: the rules are run, the labels move, and the register
+	// pull request is the next step. `check finish` is an alias, as for Start.
+	Finish Name = "finish"
 	// Status says where a check stands. Its own command rather than
 	// `check status`, because it reports rather than judges.
 	Status Name = "status"
@@ -184,7 +185,7 @@ func Parse(comment string) (Command, bool) {
 	// file name is the phrasing people will write, and is an argument.
 	//
 	// Two words before one, so that a subcommand wins over the command it
-	// belongs to: `check start` is its own entry with its own role, and
+	// belongs to: `check ready` is its own entry with its own role, and
 	// `check config github::owner/repo` is still the `check` command with two
 	// arguments, because "config" names no entry. A second word that names no
 	// entry is therefore an argument as it always was - nothing the `check`
