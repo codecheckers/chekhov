@@ -52,9 +52,10 @@ func (p proposedRow) judged() *check.RegisterRow {
 	return &row
 }
 
-// findings is what `finish` says of the register entry.
+// findings is what `finish` says of the register entry, and whether there is
+// something to put right in it.
 func (p proposedRow) findings(target string, report check.Report,
-	configuration check.Config, ran, pending bool, services *check.Services) string {
+	configuration check.Config, ran, pending bool, services *check.Services) (body string, attention bool) {
 	findings, note := registerFailures(report), ""
 	if !p.registered && p.err == nil {
 		findings = append(findings, p.row.Lacking()...)
@@ -65,21 +66,21 @@ func (p proposedRow) findings(target string, report check.Report,
 			// The rules judge no row for another certificate than the file's.
 			note += command.CertificateMismatch(configured, reserved)
 			if len(findings) == 0 {
-				return note
+				return note, true
 			}
 		}
 	}
 	switch unchecked := registerSkips(report); {
 	case len(findings) > 0:
-		return command.RegisterFindings(findings) + note
+		return command.RegisterFindings(findings) + note, true
 	case !ran || pending:
 		// Nothing found is not a pass when the rules did not run, and while
 		// metadata is pending a passing line would sit above "not finished".
-		return note
+		return note, false
 	case len(unchecked) > 0:
-		return command.RegisterUnchecked(unchecked) + note
+		return command.RegisterUnchecked(unchecked) + note, false
 	}
-	return command.RegisterFindings(nil) + note
+	return command.RegisterFindings(nil) + note, false
 }
 
 // placement is what there is to say of the proposed row's repository: advice

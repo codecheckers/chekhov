@@ -49,13 +49,13 @@ func finishes(t *testing.T, server *Server, says []string, not ...string) {
 
 func TestFinishPassesARowThatWouldPass(t *testing.T) {
 	server, _ := proposable(t)
-	finishes(t, server, []string{"(`CC-REG`) pass"}, "needs attention first", "could not")
+	finishes(t, server, []string{"(`CC-REG`) pass", "Nothing is left pending"}, "needs attention first", "could not")
 }
 
 func TestFinishJudgesTheRowBeforeItExists(t *testing.T) {
 	server, path := proposable(t)
 	serveIssue(path, server, "Baetzel et al", "community")
-	finishes(t, server, []string{"needs attention first", "CC-REG-007", "CC-REG-008"}, "(`CC-REG`) pass")
+	finishes(t, server, []string{"needs attention first", "CC-REG-007", "CC-REG-008"}, "(`CC-REG`) pass", "Nothing is left pending")
 }
 
 // The certificate is in the register for another check: this one's is taken.
@@ -92,7 +92,7 @@ func TestFinishNamesWhatTheRowLacks(t *testing.T) {
 func TestFinishSaysTheCertificatesDiffer(t *testing.T) {
 	server, _ := proposable(t)
 	reserve(t, server, "1970-002")
-	finishes(t, server, []string{"1970-001", "this check reserved `1970-002`"}, "(`CC-REG`) pass")
+	finishes(t, server, []string{"1970-001", "this check reserved `1970-002`"}, "(`CC-REG`) pass", "Nothing is left pending")
 }
 
 // A rule that could not be asked has not passed.

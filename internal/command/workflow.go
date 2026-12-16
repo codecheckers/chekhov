@@ -465,7 +465,10 @@ func (o Outstanding) Line() string {
 //
 // It is named in words because there is no `register` command yet (#21);
 // TestRepliesNameOnlyCommandsThatExist keeps it that way.
-func FinishedBody(pending bool, ruleNote string) string {
+//
+// attention says that the reply has just listed what the register entry needs
+// first, so that it does not go on to say that nothing is left.
+func FinishedBody(pending, attention bool, ruleNote string) string {
 	var out strings.Builder
 	if pending {
 		out.WriteString("⚠ The configuration still has placeholder values, so this check is " +
@@ -476,8 +479,13 @@ func FinishedBody(pending bool, ruleNote string) string {
 		out.WriteString("\nRun me again once the DOIs are real.\n")
 		return out.String()
 	}
-	out.WriteString("✔ Nothing is left pending. The next step is the register entry: " +
-		"a pull request adding the certificate to `register.csv`. " +
+	if attention {
+		out.WriteString("✔ The configuration has no placeholder values left. Put right what the register entry needs, " +
+			"as listed above; then comes ")
+	} else {
+		out.WriteString("✔ Nothing is left pending. The next step is ")
+	}
+	out.WriteString("the register entry: a pull request adding the certificate to `register.csv`. " +
 		"`" + Bot + " check register` shows the row it would add and runs the rules on it, " +
 		"and `" + Bot + " register` opens the pull request.\n")
 	return out.String()

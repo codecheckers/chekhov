@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.66.1] - 2026-12-16
+
+### Fixed
+
+- `finish` no longer says that nothing is left pending right after listing what
+  the register entry needs first (#76).
+
 ## [0.66.0] - 2026-12-16
 
 ### Added

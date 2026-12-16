@@ -185,6 +185,8 @@ func (s *Server) checkFinish(ctx context.Context, event mention, parsed command.
 	// The row `register` would propose, which the register rules judge with
 	// the rest of the catalogue when there is none in the register yet.
 	var proposed proposedRow
+	// attention is whether the register entry has something to be put right.
+	var attention bool
 	// What the placeholder rule decided, read once: the register stage and the
 	// labels stage must agree on it, or #60 comes back.
 	// Whether the rules ran at all, read once too, for the same reason.
@@ -209,7 +211,9 @@ func (s *Server) checkFinish(ctx context.Context, event mention, parsed command.
 		// it is the next step. It reads the results in hand rather than
 		// asking again: the wide run has happened and has paid for itself.
 		fixed2(func() string {
-			return proposed.findings(about.target, report, configuration, ran, pending, services)
+			var body string
+			body, attention = proposed.findings(about.target, report, configuration, ran, pending, services)
+			return body
 		}),
 		{Name: "the labels", Run: func(context.Context) string {
 			if !ran {
@@ -229,7 +233,7 @@ func (s *Server) checkFinish(ctx context.Context, event mention, parsed command.
 			}
 			moved := s.moveLabels(ctx, event, issue, known, changes...)
 			return moved + command.StartedBy("finished", event.Author, time.Now()) + "\n" +
-				command.FinishedBody(pending, ruleNote(placeholderRule))
+				command.FinishedBody(pending, attention, ruleNote(placeholderRule))
 		}},
 		// The register's page for the certificate, which is what the check
 		// produced as far as a reader is concerned; see landingPage. Only

@@ -167,7 +167,7 @@ func TestStatusTellsUnreadLabelsFromNone(t *testing.T) {
 // says so is named: an identifier alone tells a reader nothing, so the note
 // carries the rule's own description.
 func TestFinishedSaysWhyItIsStillPending(t *testing.T) {
-	pending := FinishedBody(true, RuleNote("✖", "CC-CFG-023", "no placeholder values are left"))
+	pending := FinishedBody(true, false, RuleNote("✖", "CC-CFG-023", "no placeholder values are left"))
 	for _, say := range []string{"waiting on metadata", "CC-CFG-023", "no placeholder values are left"} {
 		if !strings.Contains(pending, say) {
 			t.Errorf("the reply does not say %q:\n%s", say, pending)
@@ -177,7 +177,7 @@ func TestFinishedSaysWhyItIsStillPending(t *testing.T) {
 		t.Errorf("a check waiting on metadata is pointed at the register entry:\n%s", pending)
 	}
 
-	done := FinishedBody(false, "")
+	done := FinishedBody(false, false, "")
 	if !strings.Contains(done, "register.csv") {
 		t.Errorf("a finished check is not pointed at the next step:\n%s", done)
 	}
@@ -197,7 +197,7 @@ func TestRepliesNameOnlyCommandsThatExist(t *testing.T) {
 	typed := regexp.MustCompile(regexp.QuoteMeta(Bot) + " [^`\n]*")
 	// Extend the list when a reply that names a command is added.
 	bodies := []string{
-		FinishedBody(true, "CC-CFG-023"), FinishedBody(false, ""),
+		FinishedBody(true, false, "CC-CFG-023"), FinishedBody(false, false, ""), FinishedBody(false, true, ""),
 		RegisterFindings(nil), RegisterFindings([]string{"CC-REG-001"}), RegisterUnchecked([]string{"CC-REG-001"}),
 		AuthorsRepository("github::a/b"), VenuesRepository("github::a/b", []string{"AGILEGIS"}), CopyNeeded(),
 		RepositoryOutside("⚠", "CC-REG-009", "github::a/b"),
@@ -225,5 +225,19 @@ func TestTheWorkflowBodiesAreSafeToPost(t *testing.T) {
 		Problem: "<!-- chekhov:record {\"v\":1} -->"})
 	if strings.Contains(Defuse(quoted), "<!-- chekhov:record") {
 		t.Errorf("a quoted record survived defusing:\n%s", Defuse(quoted))
+	}
+}
+
+// A register entry that needs attention is the next step, so the reply does
+// not say in the same breath that nothing is left.
+func TestFinishedBodyWithARegisterEntryToPutRight(t *testing.T) {
+	body := FinishedBody(false, true, "")
+	for _, want := range []string{"no placeholder", "what the register entry needs", "check register", "`" + Bot + " register`"} {
+		if !strings.Contains(body, want) {
+			t.Errorf("the reply does not say %q:\n%s", want, body)
+		}
+	}
+	if strings.Contains(body, "Nothing is left pending") {
+		t.Errorf("the reply says nothing is left:\n%s", body)
 	}
 }
