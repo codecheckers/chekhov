@@ -7,6 +7,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.66.0] - 2026-12-16
+
+### Added
+
+- The rule `CC-REG-009`: `check register`, `register` and `check certificate`
+  warn when the row names a GitHub or GitLab repository outside `codecheckers/`,
+  `cdchck/` and the organisations `venues.csv` lists for the venue in its new
+  `organisations` column. It never stops `register` (#76).
+- `repository set` still records the author's repository, and says that a copy is
+  needed before `register`; `finish` says so before the row exists, even when
+  there is no `codecheck.yml` to read (#76).
+- `finish` runs the register rules on the row `register` would propose, when the
+  certificate is not in `register.csv` yet, and names the columns that row lacks,
+  so that what would stop the registration is known before it is asked for (#76).
+
+### Changed
+
+- The organisations of the venues are kept between commands for a day, instead
+  of being downloaded by every command that needs them (#76).
+- `finish` no longer says that the register rules pass when some of them could
+  not be checked; it names those (#76).
+
+### Fixed
+
+- A link to a GitLab project in a subgroup is read as that project, instead of
+  being cut to the group and the first subgroup (#76).
+
 ## [0.65.0] - 2026-12-15
 
 ### Added

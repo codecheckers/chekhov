@@ -114,6 +114,9 @@ func Serve(address string) (failure error) {
 	// ask Crossref, ORCID and Zenodo. The command line makes that a choice per
 	// run instead.
 	server.Services = check.Online()
+	// What venues.csv says of the venues' organisations outlives a command,
+	// unlike every other response; see check.Organisations (#76).
+	server.Services.Organisations = &check.Organisations{}
 
 	// Announcing needs its own token, and a deployment without one simply
 	// does not post: the preview still works.
@@ -140,6 +143,7 @@ func Serve(address string) (failure error) {
 			"and an edit of them will go unnoticed. See docs/record-key.md")
 	}
 	reloadTeams(server, settings)
+	loadOrganisations(server)
 	go server.checkRole(context.Background())
 
 	// The nightly sweep lives in this process: the reply path is here and so
@@ -198,6 +202,21 @@ func reloadTeams(server *Server, settings *config.Settings) {
 			}
 			slog.Info("team loaded", "team", state.Team, "members", state.Members)
 		}
+	}()
+}
+
+// loadOrganisations fills the list of the venues' organisations before the
+// first command needs it, in the background as reloadTeams does.
+func loadOrganisations(server *Server) {
+	go func() {
+		defer server.recoverBackground("The load of the venues' organisations at startup panicked.")
+
+		venues, err := server.Services.LoadOrganisations()
+		if err != nil {
+			slog.Warn("the organisations of the venues could not be read at startup", "error", err)
+			return
+		}
+		slog.Info("organisations loaded", "venues", venues)
 	}()
 }
 

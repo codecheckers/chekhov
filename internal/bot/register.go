@@ -70,10 +70,7 @@ func (s *Server) registerRow(ctx context.Context, event mention, parsed command.
 		return said(command.RowIncomplete(row))
 	}
 
-	proposed := check.RegisterRow{
-		Certificate: row.Certificate.Value, Repository: row.Repository.Value,
-		Type: row.Type.Value, Venue: row.Venue.Value, Issue: row.Issue.Value,
-	}
+	proposed := registerRowOf(row)
 	target := proposed.Repository
 	loaded := s.loading(ctx, event, target, services)
 	// mismatch is the refusal when the configuration carries another
@@ -149,6 +146,14 @@ func (s *Server) proposeRow(ctx context.Context, event mention, row command.Row,
 		return command.PullRequestFailed(failure(err))
 	}
 	return command.PullRequestOpened(pull.Number, pull.Updated, pull.Unchanged, event.Author, time.Now())
+}
+
+// registerRowOf is a row as register.csv has it.
+func registerRowOf(row command.Row) check.RegisterRow {
+	return check.RegisterRow{
+		Certificate: row.Certificate.Value, Repository: row.Repository.Value,
+		Type: row.Type.Value, Venue: row.Venue.Value, Issue: row.Issue.Value,
+	}
 }
 
 // rowFor builds the row as far as it can, and says where each column came
@@ -340,7 +345,8 @@ func (s *Server) rowOf(ctx context.Context, event mention, parsed command.Comman
 }
 
 // setRepository records the repository the row names.
-func (s *Server) setRepository(ctx context.Context, event mention, parsed command.Command) string {
+func (s *Server) setRepository(ctx context.Context, event mention, parsed command.Command,
+	services *check.Services) string {
 	if reply, ok := s.noCheck(event, "a register row"); !ok {
 		return reply
 	}
@@ -352,11 +358,15 @@ func (s *Server) setRepository(ctx context.Context, event mention, parsed comman
 		return usageOf(command.RepositorySet) + ", a repository the way `register.csv` " +
 			"names one (`github::owner/repo`), a link to it, or `owner/repo`.\n"
 	}
-	return s.setRow(ctx, event, func(record *people.Record) bool {
+	reply, record, recorded := s.setRow(ctx, event, func(record *people.Record) bool {
 		changed := record.Repository != spec
 		record.Repository = spec
 		return changed
 	})
+	if recorded {
+		reply += recordedWhere(spec, record.Venue, services)
+	}
+	return reply
 }
 
 // setVenue records the row's Type and Venue, or the Venue alone.
@@ -372,7 +382,7 @@ func (s *Server) setVenue(ctx context.Context, event mention, parsed command.Com
 	venue, listed, err := services.Venue(given.venue)
 	// The type goes with the venue: a venue set alone leaves the type to the
 	// labels, rather than to whatever an earlier `venue set` said of another.
-	reply := s.setRow(ctx, event, func(record *people.Record) bool {
+	reply, _, _ := s.setRow(ctx, event, func(record *people.Record) bool {
 		changed := record.Venue != venue || record.Type != given.venueType
 		record.Venue, record.Type = venue, given.venueType
 		return changed
@@ -388,10 +398,11 @@ func (s *Server) setVenue(ctx context.Context, event mention, parsed command.Com
 	return reply
 }
 
-// setRow changes the row in the record and says what it now holds. change
-// says whether it changed anything, so that setting what is already set
-// writes nothing.
-func (s *Server) setRow(ctx context.Context, event mention, change func(*people.Record) bool) string {
+// setRow changes the row in the record and says what it now holds, with the
+// record and whether it holds it. change says whether it changed anything, so
+// that setting what is already set writes nothing.
+func (s *Server) setRow(ctx context.Context, event mention, change func(*people.Record) bool,
+) (reply string, record people.Record, recorded bool) {
 	record, err := s.checks(event).Update(ctx, event.Repository, event.Issue,
 		func(record people.Record) (people.Record, error) {
 			if !change(&record) {
@@ -401,11 +412,11 @@ func (s *Server) setRow(ctx context.Context, event mention, change func(*people.
 		})
 	switch {
 	case errors.Is(err, people.ErrUnchanged):
-		return "The record already says so.\n" + command.RowLine(record.Holders())
+		return "The record already says so.\n" + command.RowLine(record.Holders()), record, true
 	case errors.Is(err, people.ErrTampered):
-		return tamperedReply(err)
+		return tamperedReply(err), record, false
 	case err != nil:
-		return command.NotDone("record it", whyNot(err)) + "\n"
+		return command.NotDone("record it", whyNot(err)) + "\n", record, false
 	}
-	return command.RowSet(record.Holders(), event.Author)
+	return command.RowSet(record.Holders(), event.Author), record, true
 }

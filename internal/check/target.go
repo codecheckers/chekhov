@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"regexp"
+	"slices"
 	"strings"
 )
 
@@ -146,19 +147,43 @@ func targetOfURL(host, path string) string {
 		}
 		return ""
 	case "gitlab.com":
-		return specOfPath("gitlab", pieces)
+		return gitLabProject(pieces)
 	default:
-		return specOfPath("github", pieces)
+		return specOfPath(pieces)
 	}
 }
 
-// specOfPath is the owner and the repository of a git platform's URL. What is
-// deeper in it - a file, a tree, a release - is the same repository.
-func specOfPath(platform string, pieces []string) string {
+// gitLabPages are the pages of a project that GitLab links to, or used to,
+// without a `-` before them. Most are words it lets no project be called; a
+// project in a subgroup that is called one of the others, such as `issues`, is
+// to be named as `gitlab::group/sub/issues`.
+var gitLabPages = []string{"activity", "badges", "blame", "blob", "branches", "builds", "commit", "commits",
+	"compare", "create", "edit", "environments", "files", "find_file", "graphs", "issues", "jobs", "labels",
+	"merge_requests", "milestones", "network", "new", "pipelines", "project_members", "raw", "refs",
+	"releases", "settings", "snippets", "tags", "tree", "update", "wikis"}
+
+// gitLabProject is the project of a GitLab URL, with the subgroups it is in.
+// What is deeper follows a `-`, or in older links the name of the page.
+func gitLabProject(pieces []string) string {
+	for i, piece := range pieces {
+		if piece == "-" || i >= 2 && slices.Contains(gitLabPages, piece) {
+			pieces = pieces[:i]
+			break
+		}
+	}
 	if len(pieces) < 2 {
 		return ""
 	}
-	return platform + "::" + pieces[0] + "/" + strings.TrimSuffix(pieces[1], ".git")
+	return "gitlab::" + strings.TrimSuffix(strings.Join(pieces, "/"), ".git")
+}
+
+// specOfPath is the owner and the repository of a GitHub URL. What is
+// deeper in it - a file, a tree, a release - is the same repository.
+func specOfPath(pieces []string) string {
+	if len(pieces) < 2 {
+		return ""
+	}
+	return "github::" + pieces[0] + "/" + strings.TrimSuffix(pieces[1], ".git")
 }
 
 // repositoryOfCertificate looks a certificate identifier up in the register

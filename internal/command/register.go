@@ -64,6 +64,18 @@ func fieldTable(first int, fields []RowField) string {
 	return table.String()
 }
 
+// Lacking are the columns without a value, each with why and how to give one,
+// as RegisterFindings lists them: `register` opens no pull request without.
+func (r Row) Lacking() []string {
+	var lacking []string
+	for i, field := range r.fields() {
+		if field.Value == "" {
+			lacking = append(lacking, fmt.Sprintf("✖ %s: %s", rowColumns[i], field.Missing))
+		}
+	}
+	return lacking
+}
+
 // rowColumns are the columns of register.csv a row fills, in Row's order.
 var rowColumns = []string{"Certificate", "Repository", "Type", "Venue", "Issue"}
 

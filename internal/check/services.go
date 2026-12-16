@@ -80,6 +80,11 @@ type Access struct {
 	LinkSkipHosts       []string
 	MaxCertificateBytes int64
 
+	// Organisations keeps what venues.csv says of the venues' organisations
+	// between runs; nil reads it in every run. It is here, beside what is
+	// configured, because it is the one thing Fresh is to carry across.
+	Organisations *Organisations
+
 	// Now is the clock, time.Now unless a test says otherwise, so that a rule
 	// about the current year does not make the suite depend on the date.
 	Now func() time.Time
@@ -240,6 +245,7 @@ var RequiresService = map[string]string{
 	"CC-REG-006": "the GitHub API",
 	"CC-REG-007": "the GitHub API",
 	"CC-REG-008": "the GitHub API",
+	"CC-REG-009": "venues.csv",
 }
 
 type cachedResponse struct {
@@ -505,6 +511,12 @@ func (s *Services) registerCSV() (*registerData, error) {
 		data := &registerData{}
 		tables := s.CSVs(s.RegisterFile("register.csv"), s.RegisterFile("venues.csv"))
 		register, venues := tables[0], tables[1]
+		// venues.csv is optional: the testing register may not carry one, and
+		// a missing file must make the venue rule skip rather than fail.
+		if venues.Err == nil {
+			data.venues = venuesIn(venues.Rows)
+			s.Organisations.store(s.Today(), data.venues.organisationsOnly())
+		}
 		if register.Err != nil {
 			s.loadErr = register.Err
 			return
@@ -525,19 +537,6 @@ func (s *Services) registerCSV() (*registerData, error) {
 				Venue:       cell("Venue"),
 				Issue:       cell("Issue"),
 			})
-		}
-
-		// venues.csv is optional: the testing register may not carry one, and
-		// a missing file must make the venue rule skip rather than fail.
-		if venues.Err == nil {
-			for _, row := range venues.Rows {
-				for _, key := range []string{"Venue", "name", "Name"} {
-					if name := row[key]; name != "" {
-						data.venues = append(data.venues, venue{Name: name, Label: row["label"]})
-						break
-					}
-				}
-			}
 		}
 
 		s.register = data

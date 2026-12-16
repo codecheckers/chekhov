@@ -10,12 +10,41 @@ import (
 type venue struct {
 	Name  string
 	Label string
+	// Organisations may hold the venue's checked repositories (#76).
+	Organisations organisations
 }
 
 // venues are the rows of venues.csv. What an issue's labels say about them is
 // CC-REG-008's business, and #21 reads them the other way round to fill in a
 // row from the labels: both go through here, so the two cannot disagree.
 type venues []venue
+
+// venuesIn reads the rows of venues.csv, whichever heading the name is under.
+func venuesIn(rows []map[string]string) venues {
+	var read venues
+	for _, row := range rows {
+		for _, key := range []string{"Venue", "name", "Name"} {
+			if name := row[key]; name != "" {
+				read = append(read, venue{Name: name, Label: row["label"],
+					Organisations: readOrganisations(row["organisations"])})
+				break
+			}
+		}
+	}
+	return read
+}
+
+// organisationsOnly are the venues that list organisations, with nothing else
+// of them: what is kept between commands, see Organisations.
+func (vs venues) organisationsOnly() venues {
+	kept := venues{}
+	for _, v := range vs {
+		if len(v.Organisations.allowed)+len(v.Organisations.invalid) > 0 {
+			kept = append(kept, venue{Name: v.Name, Organisations: v.Organisations})
+		}
+	}
+	return kept
+}
 
 // find looks a venue up by name, ignoring case.
 func (vs venues) find(name string) (venue, bool) {

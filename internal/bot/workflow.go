@@ -182,6 +182,9 @@ func (s *Server) checkFinish(ctx context.Context, event mention, parsed command.
 	var report check.Report
 	var configuration check.Config
 	var reportErr error
+	// The row `register` would propose, which the register rules judge with
+	// the rest of the catalogue when there is none in the register yet.
+	var proposed proposedRow
 	// What the placeholder rule decided, read once: the register stage and the
 	// labels stage must agree on it, or #60 comes back.
 	// Whether the rules ran at all, read once too, for the same reason.
@@ -196,7 +199,8 @@ func (s *Server) checkFinish(ctx context.Context, event mention, parsed command.
 	stages := []stage{
 		fixed(command.ReadingReply(target)),
 		{Name: "the rules", Run: func(context.Context) string {
-			report, configuration, reportErr = s.reportOn(ctx, event, target, "", services)
+			proposed = s.proposing(event, about, services)
+			report, configuration, reportErr = s.reportOn(ctx, event, target, "", proposed.judged(), services)
 			pending, decided = placeholdersLeft(report)
 			ran = reportErr == nil && report.Refused == nil
 			return command.CheckSummary(summarised("", target, report, reportErr))
@@ -205,19 +209,7 @@ func (s *Server) checkFinish(ctx context.Context, event mention, parsed command.
 		// it is the next step. It reads the results in hand rather than
 		// asking again: the wide run has happened and has paid for itself.
 		fixed2(func() string {
-			if !ran {
-				// The rules did not run, so they did not pass: saying the
-				// entry is ready would be the one sentence somebody acts on.
-				return ""
-			}
-			findings := registerFailures(report)
-			if pending && len(findings) == 0 {
-				// Waiting on metadata: a passing line would sit above "not
-				// finished", and a failure is still news the codechecker
-				// would otherwise meet for the first time after the DOIs.
-				return ""
-			}
-			return command.RegisterFindings(findings)
+			return proposed.findings(about.target, report, configuration, ran, pending, services)
 		}),
 		{Name: "the labels", Run: func(context.Context) string {
 			if !ran {

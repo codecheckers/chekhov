@@ -167,6 +167,19 @@ func TestTargetIn(t *testing.T) {
 		{"https://github.com/codecheckers/demo/tree/HEAD/sub", "github::codecheckers/demo"},
 		{"https://gitlab.com/someorg/project", "gitlab::someorg/project"},
 		{"https://gitlab.com/cdchck/demo.git", "gitlab::cdchck/demo"},
+		// A GitLab project may be in subgroups; what is deeper follows /-/.
+		{"https://gitlab.com/group/sub/deeper/project", "gitlab::group/sub/deeper/project"},
+		{"https://gitlab.com/group/sub/project.git", "gitlab::group/sub/project"},
+		{"https://gitlab.com/group/sub/project/-/tree/main/docs", "gitlab::group/sub/project"},
+		{"https://gitlab.com/group/-/milestones", ""},
+		// As GitLab wrote its links before /-/.
+		{"https://gitlab.com/someorg/project/tree/main/docs", "gitlab::someorg/project"},
+		{"https://gitlab.com/cdchck/demo/issues/3", "gitlab::cdchck/demo"},
+		{"https://gitlab.com/cdchck/demo/merge_requests/1", "gitlab::cdchck/demo"},
+		{"https://gitlab.com/cdchck/demo/commits/master", "gitlab::cdchck/demo"},
+		{"https://gitlab.com/group/sub/project/wikis/home", "gitlab::group/sub/project"},
+		// The archive reminder's own link.
+		{"https://gitlab.com/cdchck/sub/demo/edit#js-project-advanced-settings", "gitlab::cdchck/sub/demo"},
 		{"https://zenodo.org/records/3674056", "zenodo::3674056"},
 		{"https://zenodo.org/record/3674056/files/data.zip", "zenodo::3674056"},
 		{"https://osf.io/abcde/", "osf::abcde"},

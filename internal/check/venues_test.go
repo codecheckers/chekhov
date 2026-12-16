@@ -12,10 +12,10 @@ import (
 // and this is what keeps them from drifting apart.
 func TestTheLabelsWantedNameTheVenue(t *testing.T) {
 	register := venues{
-		{"GigaScience", "journal"}, {"J Geogr Syst", "journal"}, {"JOSIS", "journal"},
-		{"AGILEGIS", "conference"}, {"codecheck", "community"}, {"codecheck NL", "check-nl"},
-		{"in press", "journal"}, {"AUMC", "institution"},
-		{"Lifecycle Journal", "lifecycle journal"}, {"TU Delft DCC", "institution"},
+		{Name: "GigaScience", Label: "journal"}, {Name: "J Geogr Syst", Label: "journal"}, {Name: "JOSIS", Label: "journal"},
+		{Name: "AGILEGIS", Label: "conference"}, {Name: "codecheck", Label: "community"}, {Name: "codecheck NL", Label: "check-nl"},
+		{Name: "in press", Label: "journal"}, {Name: "AUMC", Label: "institution"},
+		{Name: "Lifecycle Journal", Label: "lifecycle journal"}, {Name: "TU Delft DCC", Label: "institution"},
 	}
 	// No preprint venue: the register dropped it in codecheckers/register@daa9b363
 	// and lists checks of preprints under community, codecheck.

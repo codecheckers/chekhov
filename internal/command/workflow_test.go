@@ -198,7 +198,9 @@ func TestRepliesNameOnlyCommandsThatExist(t *testing.T) {
 	// Extend the list when a reply that names a command is added.
 	bodies := []string{
 		FinishedBody(true, "CC-CFG-023"), FinishedBody(false, ""),
-		RegisterFindings(nil), RegisterFindings([]string{"CC-REG-001"}),
+		RegisterFindings(nil), RegisterFindings([]string{"CC-REG-001"}), RegisterUnchecked([]string{"CC-REG-001"}),
+		AuthorsRepository("github::a/b"), VenuesRepository("github::a/b", []string{"AGILEGIS"}), CopyNeeded(),
+		RepositoryOutside("⚠", "CC-REG-009", "github::a/b"),
 		Checklist(), ReadingReply("github::codecheckers/demo"), NotStartable(StartNeeds{Codechecker: true, HandlingEditor: true, Certificate: true}),
 		RowIncomplete(Row{}), CertificateMismatch("1970-001", "1970-002"),
 		RowSet(Holders{Venue: "codecheck"}, "nuest"),

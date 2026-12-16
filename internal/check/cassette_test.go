@@ -36,7 +36,7 @@ var cassetteRules = map[string][]string{
 		"CC-REP-001", "CC-REP-002", "CC-REP-004", "CC-REP-005", "CC-REP-006",
 		"CC-REP-007", "CC-REP-008", "CC-REP-009", "CC-REP-010",
 		"CC-REG-001", "CC-REG-002", "CC-REG-003", "CC-REG-004", "CC-REG-005",
-		"CC-REG-006", "CC-REG-007", "CC-REG-008",
+		"CC-REG-006", "CC-REG-007", "CC-REG-008", "CC-REG-009",
 	},
 	"paper-metadata": {
 		"CC-MET-005", "CC-MET-006", "CC-MET-007", "CC-MET-008",
@@ -209,6 +209,7 @@ func TestCassetteRegisterEntryOutcomes(t *testing.T) {
 		"CC-REG-006": OutcomeOK,
 		"CC-REG-007": OutcomeOK,
 		"CC-REG-008": OutcomeOK,
+		"CC-REG-009": OutcomeOK,
 		"CC-REP-007": OutcomeOK,
 		"CC-REP-010": OutcomeOK,
 		// The deposit holds the certificate as CODECHECK_certificate_2026-001.pdf

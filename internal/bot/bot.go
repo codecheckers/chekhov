@@ -776,7 +776,7 @@ func (s *Server) run(ctx context.Context, event mention, parsed command.Command,
 	case command.Venue:
 		return said(s.venue(ctx, event, parsed, services))
 	case command.RepositorySet:
-		return said(s.setRepository(ctx, event, parsed))
+		return said(s.setRepository(ctx, event, parsed, services))
 	case command.VenueSet:
 		return said(s.setVenue(ctx, event, parsed, services))
 	case command.CheckRegister, command.Register:
@@ -1327,7 +1327,7 @@ func (s *Server) check(ctx context.Context, event mention, parsed command.Comman
 		return s.links(ctx, event, configuration, services)
 	}
 
-	report, _, err := s.reportOn(ctx, event, target, part, services)
+	report, _, err := s.reportOn(ctx, event, target, part, nil, services)
 	if err != nil {
 		return said(fmt.Sprintf("%s\n", err))
 	}
@@ -1361,13 +1361,15 @@ func checkArguments(parsed command.Command) (part, target string) {
 // and the commands that wrap it - `start`, `status`, `finish` -
 // cannot end up with two ideas of what `check config` means. What differs is
 // how much of the report each of them shows. The configuration comes back
-// with it, for `finish` to hold the register's page against.
-func (s *Server) reportOn(ctx context.Context, event mention, target, part string,
+// with it, for `finish` to hold the register's page against. row is the one to
+// be judged in place of the register's, nil to look the certificate up.
+func (s *Server) reportOn(ctx context.Context, event mention, target, part string, row *check.RegisterRow,
 	services *check.Services) (check.Report, check.Config, error) {
 	context, err := s.readFor(ctx, event, target, services)
 	if err != nil {
 		return check.Report{}, check.Config{}, fmt.Errorf("I could not read `%s`: %w", target, err)
 	}
+	context.Row = row
 	report, err := check.RunPart(context, "", false, part)
 	report.Measure(context)
 	return report, context.Config, err

@@ -76,6 +76,15 @@ func proposing(edit func(*RegisterRow)) func(*stub) {
 	}
 }
 
+// placed proposes the row with its repository and venue given, judged with the
+// venues.csv given.
+func placed(repository, venue, venuesCSV string) func(*stub) {
+	return func(s *stub) {
+		proposing(func(row *RegisterRow) { row.Repository, row.Venue = repository, venue })(s)
+		s.register("Certificate,Repository,Type,Venue,Issue\n", venuesCSV)
+	}
+}
+
 func (s *stub) register(registerCSV, venuesCSV string) {
 	s.Text("/raw/codecheckers/testing/HEAD/register.csv", registerCSV)
 	if venuesCSV == "" {
@@ -1036,6 +1045,83 @@ var stubCases = []stubCase{
 		routes: proposing(func(row *RegisterRow) { row.Repository = "https://github.com/codecheckers/demo" }),
 		want:   OutcomeError,
 		detail: "https://github.com/codecheckers/demo",
+	},
+	{
+		name:   "a copy in the CODECHECK organisation is where it should be",
+		rule:   "CC-REG-009",
+		routes: placed("github::codecheckers/demo", "GigaScience", organisationsCSV),
+		want:   OutcomeOK,
+		detail: "github::codecheckers/demo",
+	},
+	{
+		name:   "an author's repository is not where the row should point",
+		rule:   "CC-REG-009",
+		routes: placed("github::a-made-up-author/paper", "GigaScience", organisationsCSV),
+		want:   OutcomeWarning,
+		detail: "github::a-made-up-author/paper is not in github::codecheckers or gitlab::cdchck",
+	},
+	{
+		name:   "a venue's second organisation holds its checks",
+		rule:   "CC-REG-009",
+		routes: placed("github::agile-b/reviews|reports/08", "AGILEGIS", organisationsCSV),
+		want:   OutcomeOK,
+		detail: "an organisation of AGILEGIS",
+	},
+	{
+		name:   "a venue's GitLab subgroup holds its checks",
+		rule:   "CC-REG-009",
+		routes: placed("gitlab::agile/reviews/paper", "AGILEGIS", organisationsCSV),
+		want:   OutcomeOK,
+		detail: "an organisation of AGILEGIS",
+	},
+	{
+		name:   "one venue's organisation is not another's",
+		rule:   "CC-REG-009",
+		routes: placed("github::agile-a/paper", "GigaScience", organisationsCSV),
+		want:   OutcomeWarning,
+		detail: "is not in github::codecheckers",
+	},
+	{
+		name:   "the warning names the venue's organisations",
+		rule:   "CC-REG-009",
+		routes: placed("github::a-made-up-author/paper", "AGILEGIS", organisationsCSV),
+		want:   OutcomeWarning,
+		detail: "github::agile-a, github::agile-b, gitlab::agile/reviews",
+	},
+	{
+		name:   "an entry without a platform is named",
+		rule:   "CC-REG-009",
+		routes: placed("github::a-made-up-author/paper", "X", "name,label,organisations\nX,journal,github::x;nowhere\n"),
+		want:   OutcomeWarning,
+		detail: "cannot read 'nowhere'",
+	},
+	{
+		name:   "a deposit has no organisation to be in",
+		rule:   "CC-REG-009",
+		routes: placed("osf::abcde", "GigaScience", organisationsCSV),
+		want:   OutcomeOK,
+		detail: "no organisation",
+	},
+	{
+		name:   "without venues.csv an author's repository cannot be judged",
+		rule:   "CC-REG-009",
+		routes: placed("github::a-made-up-author/paper", "GigaScience", ""),
+		want:   OutcomeSkipped,
+		detail: "venues.csv",
+	},
+	{
+		name:   "a venues.csv without the column allows the CODECHECK organisations only",
+		rule:   "CC-REG-009",
+		routes: placed("github::agile-a/paper", "JOSIS", venuesRow),
+		want:   OutcomeWarning,
+		detail: "is not in",
+	},
+	{
+		name:   "a repository nobody can read is CC-REG-003's finding",
+		rule:   "CC-REG-009",
+		routes: placed("a-made-up-author", "GigaScience", organisationsCSV),
+		want:   OutcomeSkipped,
+		detail: "CC-REG-003",
 	},
 	{
 		name:   "a proposed row has a type that is not one",

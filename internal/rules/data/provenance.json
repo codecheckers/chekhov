@@ -1,24 +1,24 @@
 {
   "comment": "Written by scripts/update-rules.sh. The rules themselves are maintained in the register, see https://github.com/codecheckers/register/blob/master/RULES.md",
   "source": "https://raw.githubusercontent.com/codecheckers/register/master/",
-  "retrieved": "2026-12-15T21:30:27+0000",
+  "retrieved": "2026-12-16T09:44:08+0000",
   "via": "local register checkout",
   "files": [
     {
       "file": "rules-1.0.yml",
       "spec_version": "1.0",
-      "rules": 60,
-      "commit": "134f4ab9001d77991b49454cc0ffec257cb402c9",
-      "commit_date": "2026-12-15T22:30:24+01:00",
-      "md5": "dcf4dc70de9880866aff21247e145bd1"
+      "rules": 61,
+      "commit": "ef2ca45471e8eed722473898721a4c91444688c4",
+      "commit_date": "2026-12-16T10:36:44+01:00",
+      "md5": "73488aa72a3e6b4cf83baa69e848c871"
     },
     {
       "file": "rules-2.0.yml",
       "spec_version": "2.0",
-      "rules": 67,
-      "commit": "134f4ab9001d77991b49454cc0ffec257cb402c9",
-      "commit_date": "2026-12-15T22:30:24+01:00",
-      "md5": "aa8d99879ca2952a36f024626165c47b"
+      "rules": 68,
+      "commit": "ef2ca45471e8eed722473898721a4c91444688c4",
+      "commit_date": "2026-12-16T10:36:44+01:00",
+      "md5": "9f9184c48c3b3f20f7fec62b1b7034f0"
     }
   ]
 }

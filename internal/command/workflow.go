@@ -307,6 +307,17 @@ func RegisterFindings(findings []string) string {
 	return out.String()
 }
 
+// RegisterUnchecked is RegisterFindings when no rule failed and some could not
+// be asked, which is not a pass.
+func RegisterUnchecked(rules []string) string {
+	var out strings.Builder
+	out.WriteString("… No register rule (`CC-REG`) failed, but these could not be checked:\n")
+	for _, rule := range rules {
+		fmt.Fprintf(&out, "- %s\n", rule)
+	}
+	return out.String()
+}
+
 // Checklist is the codechecker's own list of what to do, posted when a check
 // starts.
 //

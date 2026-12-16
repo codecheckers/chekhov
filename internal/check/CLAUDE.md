@@ -105,6 +105,9 @@ OpenAlex base URL was left off the list, which left every command in a
 deployment talking to nowhere. Add configuration to `Access`, never beside it;
 the run state - the cache, the register read once - stays on `Services` and is
 deliberately not carried over.
+`Access.Organisations` is the one exception, on purpose: what `venues.csv` says
+of the venues' organisations is kept for a day across commands (#76), and
+nothing else of that file is.
 
 ### One function per rule
 

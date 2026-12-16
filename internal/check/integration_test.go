@@ -100,7 +100,7 @@ func TestIntegrationRegisterEntry(t *testing.T) {
 		"CC-REP-007", "CC-REP-008", "CC-REP-009", "CC-REP-010",
 		// the register row and the issue it names
 		"CC-REG-001", "CC-REG-002", "CC-REG-003", "CC-REG-004", "CC-REG-005",
-		"CC-REG-006", "CC-REG-007", "CC-REG-008",
+		"CC-REG-006", "CC-REG-007", "CC-REG-008", "CC-REG-009",
 	)
 
 	// A published certificate should be in order. A failure here is a finding
@@ -242,5 +242,17 @@ func TestIntegrationCountingABundleInOneRequest(t *testing.T) {
 					spec, tally.Bytes, tally.Unsized, walked.Bytes, walked.Unsized)
 			}
 		})
+	}
+}
+
+// The register's venues.csv lists the organisation AGILE keeps its checks in,
+// for AGILE and for nobody else (#76).
+func TestIntegrationVenueOrganisations(t *testing.T) {
+	services := integrationServices(t)
+	services.Register = "codecheckers/register"
+	for venue, allowed := range map[string]bool{"AGILEGIS": true, "GigaScience": false} {
+		if got := place(t, services, "github::reproducible-agile/reviews-2026|reports/033", venue); got.Allowed != allowed {
+			t.Errorf("for %s: %+v, want allowed %v", venue, got, allowed)
+		}
 	}
 }

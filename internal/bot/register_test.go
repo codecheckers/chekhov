@@ -28,11 +28,8 @@ func registering(t *testing.T, body string, listed bool, labels ...string) (*Ser
 	path.issues[0].Body = body
 
 	stub := testserver.New(t)
-	configuration, err := os.ReadFile("../../testdata/valid-2.0/codecheck.yml")
-	if err != nil {
-		t.Fatal(err)
-	}
-	stub.Bytes("/raw/codecheckers/demo/HEAD/codecheck.yml", configuration)
+	path.stub = stub
+	serveDemoAs(t, path, "codecheckers/demo")
 	register := "Certificate,Repository,Type,Venue,Issue\n" +
 		"1970-000,github::codecheckers/older,journal,FAKE Journal,7\n"
 	if listed {
@@ -52,6 +49,16 @@ func registering(t *testing.T, body string, listed bool, labels ...string) (*Ser
 		RawContent: stub.URL + "/raw",
 	}}
 	return server, path
+}
+
+// serveDemoAs serves testdata/valid-2.0 as the configuration of a repository.
+func serveDemoAs(t *testing.T, path *workflow, repository string) {
+	t.Helper()
+	configuration, err := os.ReadFile("../../testdata/valid-2.0/codecheck.yml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	path.stub.Bytes("/raw/"+repository+"/HEAD/codecheck.yml", configuration)
 }
 
 const demoIssueBody = "**Repository**: https://github.com/codecheckers/demo\n\n**Certificate**: 1970-001\n"

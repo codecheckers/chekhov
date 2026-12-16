@@ -163,7 +163,9 @@ set with `repository set` and `venue set`, which `repository` and `venue` read b
 about - and runs the rules on it before
 anything is written; `@chekhovbot register` then opens the pull request adding
 it, for an editor to merge, and `@chekhovbot check certificate <certificate>`
-runs the rules on a row already there. It runs
+runs the rules on a row already there. A repository that is still the author's,
+rather than a copy in `codecheckers/`, `cdchck/` or one of the venue's
+`organisations` in `venues.csv`, is warned about and stops nothing. It runs
 against
 [`codecheckers/testing-dev-register`](https://github.com/codecheckers/testing-dev-register)
 only; the production register is not configured anywhere. See

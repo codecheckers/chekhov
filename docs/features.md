@@ -74,8 +74,8 @@ on their own. See `docs/deployment.md`, "The private log repository".
 | `@chekhovbot venue` | Say the Type and Venue the row would get and where each came from; warn when one is not set or `venues.csv` does not list the venue; refuses a record that does not verify, as `check register`, until `record accept` | done |
 | `@chekhovbot venue set [<type>] <venue>` | Record the row's Type and Venue in the record of the check, where the labels do not say (#21) | done |
 | `@chekhovbot repository` | Say which repository the row names and where that came from; warn when none can be read; refuses a record that does not verify, as `check register`, until `record accept` | done |
-| `@chekhovbot repository set <repository>` | Record the repository the row names, where the issue's Repository line does not (#21) | done |
-| `@chekhovbot check register [<repository>] [<type>] [<venue>]` | Build the row from the issue and the record, and run the rules on it before the PR (#21) | done |
+| `@chekhovbot repository set <repository>` | Record the repository the row names, where the issue's Repository line does not (#21); an author's repository is recorded with a note that the register needs a copy (#76) | done |
+| `@chekhovbot check register [<repository>] [<type>] [<venue>]` | Build the row from the issue and the record, and run the rules on it before the PR (#21); warn when the repository is outside `codecheckers/`, `cdchck/` and the venue's `organisations` in `venues.csv` (#76) | done |
 | `@chekhovbot check certificate <certificate>` | The register rules against a row already in `register.csv` (was `check register <certificate>`) | done |
 | `@chekhovbot certificate next` | Suggest the next free certificate id for the year, from `register.csv` and every issue labelled `id assigned` (#20) | done |
 | `@chekhovbot show entry <id>` | Print an existing register entry | low |
@@ -120,7 +120,7 @@ for the whole group, before writing #7.
 | `@chekhovbot start` | Move the issue into the checking state, apply labels, describe the repository, post the checklist (#22); refused without an assigned codechecker, a handling editor or a certificate identifier (register#244) | done |
 | `@chekhovbot checklist` | Post/refresh the codechecker's checklist comment | high |
 | `@chekhovbot status` | Summarise this check: roles, certificate, labels, the configuration, the certificate record on Zenodo, what is still open (#22) | done |
-| `@chekhovbot finish` | Run the rules, move the labels, prompt for the register PR (#22) | done |
+| `@chekhovbot finish` | Run the rules, with the register rules on the row `register` would propose (#76), move the labels, prompt for the register PR (#22) | done |
 | (in `finish`) | Check the register's page of a registered certificate against `codecheck.yml` - certificate, paper title and reference, report, codecheckers - and link it in bold | implemented |
 | (in `finish` and the nightly sweep) | Warn while the copy in `codecheckers/` is not archived, and remind the handling editor every two weeks once the certificate is registered (#27; GitLab #65) | implemented |
 | `@chekhovbot label <command>` | Apply/remove configured label sets (buffy `label_command`) | medium |

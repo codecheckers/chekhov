@@ -134,6 +134,7 @@ var Checks = map[string]Func{
 	"CC-REG-006": issueExists,
 	"CC-REG-007": issueReferencesCertificate,
 	"CC-REG-008": issueLabelsMatchRow,
+	"CC-REG-009": repositoryInOrganisation,
 }
 
 // NotImplemented are the rules nothing checks yet, each with the reason. It is
