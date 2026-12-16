@@ -14,16 +14,17 @@ func TestTheLabelsWantedNameTheVenue(t *testing.T) {
 	register := venues{
 		{"GigaScience", "journal"}, {"J Geogr Syst", "journal"}, {"JOSIS", "journal"},
 		{"AGILEGIS", "conference"}, {"codecheck", "community"}, {"codecheck NL", "check-nl"},
-		{"preprint", "preprint"}, {"in press", "journal"}, {"AUMC", "institution"},
+		{"in press", "journal"}, {"AUMC", "institution"},
 		{"Lifecycle Journal", "lifecycle journal"}, {"TU Delft DCC", "institution"},
 	}
+	// No preprint venue: the register dropped it in codecheckers/register@daa9b363
+	// and lists checks of preprints under community, codecheck.
 	rows := []struct{ venueType, venue, wants string }{
 		{"journal", "GigaScience", "journal GigaScience"},
 		{"journal", "Lifecycle Journal", "journal lifecycle journal"},
 		{"conference", "AGILEGIS", "conference"},
 		{"community", "codecheck", "community"},
 		{"community", "codecheck NL", "community check-nl"},
-		{"community", "preprint", "community preprint"},
 		{"institution", "TU Delft DCC", "institution TU Delft DCC"},
 	}
 	for _, row := range rows {
