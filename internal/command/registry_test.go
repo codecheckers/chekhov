@@ -420,6 +420,22 @@ func TestTheWorkflowGroupIsListedByRole(t *testing.T) {
 	}
 }
 
+// Which rules the build judges by, and where the lists of codecheckers are, are
+// the editors' questions: nobody else is offered the two commands or answered.
+func TestRulesAndCodecheckersAreForEditors(t *testing.T) {
+	for _, name := range []Name{Rules, ListCodecheckers} {
+		definition, _ := Lookup(string(name))
+		for _, roles := range []Roles{nil, {RoleCodechecker}, {RoleAssignedCodechecker}, {RoleAuthor}} {
+			if definition.Permits(roles) || strings.Contains(Listing(roles), "`"+Bot+" "+string(name)+"`") {
+				t.Errorf("%s is offered to %v", name, roles)
+			}
+		}
+		if !definition.Permits(Roles{RoleEditor}) || !strings.Contains(Listing(Roles{RoleEditor}), "`"+Bot+" "+string(name)+"`") {
+			t.Errorf("%s is not offered to editors", name)
+		}
+	}
+}
+
 // The parser learned about phrases, so the typo hint had to as well: without
 // SuggestSub a mistyped subcommand falls through to its parent, which answers
 // with whatever the typo looked like as an argument.

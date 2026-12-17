@@ -198,7 +198,7 @@ var registry = []Definition{
 		Summary: "Say which rules I judge by, and whether they are the register's current ones",
 		Usage:   "rules",
 		Group:   GroupRun,
-		Roles:   Roles{RoleAnyone},
+		Roles:   Roles{RoleEditor},
 	},
 	{
 		Name:          Finish,
@@ -249,7 +249,7 @@ var registry = []Definition{
 		Summary: "Say where the lists of codecheckers are",
 		Usage:   "codecheckers",
 		Group:   GroupCodecheckers,
-		Roles:   Roles{RoleAnyone},
+		Roles:   Roles{RoleEditor},
 	},
 	{
 		Name:          CodecheckersSuggest,

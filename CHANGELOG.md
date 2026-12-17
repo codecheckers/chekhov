@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.67.0] - 2026-12-17
+
+### Changed
+
+- `rules` and `codecheckers` are for editors only; anybody else is told so, and
+  no longer sees them in the listing.
+
 ## [0.66.2] - 2026-12-17
 
 ### Changed

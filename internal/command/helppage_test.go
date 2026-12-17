@@ -131,6 +131,7 @@ func TestHelpPageSetsTheEditorCommandsApart(t *testing.T) {
 	// The rule above, on commands somebody looked for in the wrong place.
 	for name, inEditors := range map[Name]bool{
 		Finish: true, Register: true, Announce: true, Follow: true, Assign: true,
+		Rules: true, ListCodecheckers: true,
 		ListRoles: false, Certificate: false, Allowlist: false, Start: false, CheckRegister: false,
 	} {
 		definition, _ := Lookup(string(name))

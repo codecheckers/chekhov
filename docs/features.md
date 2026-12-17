@@ -56,7 +56,7 @@ on their own. See `docs/deployment.md`, "The private log repository".
 | `@chekhovbot assign @user as author` | Record an author of the paper, who need not be in the organisation and is not asked to join; they may then task the bot on this check, and cannot be its codechecker or handling editor | done |
 | `@chekhovbot assign @user as editor` | Set the editor handling this check | high |
 | `@chekhovbot allowlist` / `allowlist add\|remove @user` | Show, and let editors change, who else may task the bot on this check; kept in the signed record, no role | implemented |
-| `@chekhovbot codecheckers` | Link the lists of registered codecheckers, rather than copy them | high |
+| `@chekhovbot codecheckers` | Link the lists of registered codecheckers, rather than copy them (editors) | high |
 | `@chekhovbot codecheckers suggest` | Propose candidates by declared expertise vs. the repository, the DOI, or a pasted abstract, each linked to their registration issue (`registration` column of the list) | high |
 | `@chekhovbot assign @user as codechecker` | Ask the owners to invite a non-member, and put a member in the right team | done |
 | `@chekhovbot invite @user` | Open the registration on the codechecker lists from a check, before the person has joined, and ask the owners to invite a non-member the check has mentioned; the sweep puts them in the team once they join (editors, #68) | implemented |
@@ -91,7 +91,7 @@ on their own. See `docs/deployment.md`, "The private log repository".
 | `@chekhovbot check bundle` | Verify the CODECHECK bundle contents (report, manifest, outputs), and say how big it is | high | #10 |
 | `@chekhovbot check metadata references` | Check the form of the paper's references and whether they resolve | medium | #11 |
 | `@chekhovbot check links` | Report dead links in the issue, `codecheck.yml`, the certificate source and the deposit | low | #12 |
-| `@chekhovbot rules` | Say which rules the build judges by, and whether the register has moved on | medium | #43 |
+| `@chekhovbot rules` | Say which rules the build judges by, and whether the register has moved on (editors) | medium | #43 |
 
 **Open design question across this group:** the R package `codecheck` already
 implements most of these rules (`R/validation.R`:
