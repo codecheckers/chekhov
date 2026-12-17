@@ -2,7 +2,9 @@ package check
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"net/url"
 	"regexp"
 	"strings"
 	"unicode"
@@ -273,6 +275,18 @@ func (s *Services) ORCIDProfile(ctx context.Context, orcid string) (ORCIDProfile
 		}
 	}
 	return profile, nil
+}
+
+// GitHubLogin is an account's login as GitHub spells it; IsNotFound for none.
+func (s *Services) GitHubLogin(ctx context.Context, login string) (string, error) {
+	if !s.Enabled() {
+		return "", errors.New("external services not enabled, this needs the GitHub API")
+	}
+	var user struct {
+		Login string `json:"login"`
+	}
+	err := s.githubContext(ctx, strings.TrimSuffix(s.GitHub, "/")+"/users/"+url.PathEscape(login), &user)
+	return user.Login, err
 }
 
 // ORCIDWellFormed reports whether an ORCID is written as one, bare, with a

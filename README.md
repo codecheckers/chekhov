@@ -191,6 +191,9 @@ go run ./cmd/chekhov include check --online codecheckers.csv
 
 # one row
 go run ./cmd/chekhov include check --online 'Name,@handle,0000-…,see ORCID page,…'
+
+# the lists as a pull request would change them: only the rows --base does not have
+go run ./cmd/chekhov lists check --online --base <old checkout> <new checkout>
 ```
 
 ```bash

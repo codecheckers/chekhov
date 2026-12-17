@@ -3,6 +3,7 @@ package registration
 import (
 	"context"
 	"errors"
+	"fmt"
 	"path"
 	"slices"
 	"strings"
@@ -220,8 +221,8 @@ func orcid(ctx context.Context, row Row, world World) ([]Finding, *check.ORCIDPr
 		// A warning, not a failure: an address ORCID has not verified usually
 		// works, and the registrant can do something about it in a minute.
 		findings = append(findings, warning("Your ORCID record shows your email, but ORCID has not "+
-			"verified it. This does not hold up your registration; please verify it on ORCID, so "+
-			"that we can rely on it to reach you."))
+			"verified it. "+holdsNothingUp+"please verify it on ORCID, so that we can rely on it to "+
+			"reach you."))
 	}
 	if err != nil {
 		return findings, nil
@@ -237,9 +238,11 @@ func nameOnRecord(row Row, profile check.ORCIDProfile) []Finding {
 	if sameName(row.Name, profile.Name, profile.PublishedName) {
 		return nil
 	}
-	return []Finding{warning("The name in the row, %s, has no word in common with the name on the "+
-		"ORCID record %s. This does not hold up your registration; please check that the iD is yours.",
-		code(row.Name), code(row.ORCID))}
+	differs := fmt.Sprintf("The name in the row, %s, has no word in common with the name on the ORCID "+
+		"record %s.", code(row.Name), code(row.ORCID))
+	found := warning("%s This does not hold up your registration; please check that the iD is yours.", differs)
+	found.inList = differs + " Please check that the iD is the right one."
+	return []Finding{found}
 }
 
 // sameName reports whether a name shares a word with the names on a record,

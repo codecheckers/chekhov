@@ -28,6 +28,7 @@ Usage:
   chekhov check [options] [<part>|repository|links] <target>
   chekhov comment [--as <handle>] [--online] <path to a comment file, or - for stdin>
   chekhov include check [--online] [--as <handle>] <issue URL, CSV file, CSV line, or ->
+  chekhov lists check [--online] [--base <directory>] <directory>
   chekhov serve [--addr :8080]
   chekhov rules [--spec <version>]
   chekhov rules --check [--markdown]
@@ -84,6 +85,8 @@ func run(args []string, out io.Writer) error {
 		return runComment(args[1:], out)
 	case "include":
 		return runInclude(args[1:], out)
+	case "lists":
+		return runLists(args[1:], out)
 	case "serve":
 		return runServe(args[1:], out)
 	case "rules":

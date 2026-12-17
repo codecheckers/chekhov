@@ -170,6 +170,9 @@ type Finding struct {
 	// the person is on the list already - which, after `include`, is what a
 	// merged pull request looks like.
 	listed bool
+	// inList is what a warning says when it holds up a row of a list file,
+	// empty for one that does not: see strict.
+	inList string
 }
 
 // Blocks reports whether a finding holds the registration up. A failure
@@ -226,8 +229,9 @@ func Parse(body string) (Row, []Finding) {
 }
 
 // Rows are the data rows of CSV text - a list file, or rows pasted together -
-// each written back as one line, without the list's header. For checking
-// rows outside an issue: Body puts each where Parse looks for it.
+// each written back as one line, without the list's header and its
+// registration column. For checking rows outside an issue: Body puts each
+// where Parse looks for it.
 func Rows(text string) ([]string, error) {
 	// A byte-order mark, which a spreadsheet saving the list may put first,
 	// would otherwise hide the header.
@@ -237,11 +241,16 @@ func Rows(text string) ([]string, error) {
 	if err != nil {
 		return nil, err
 	}
+	registrationAt := -1
 	if len(records) > 0 && strings.EqualFold(strings.TrimSpace(records[0][0]), "name") {
+		registrationAt = slices.Index(records[0], RegistrationColumn)
 		records = records[1:]
 	}
 	rows := make([]string, 0, len(records))
 	for _, record := range records {
+		if registrationAt >= 0 && registrationAt < len(record) {
+			record = slices.Delete(record, registrationAt, registrationAt+1)
+		}
 		var line strings.Builder
 		writer := csv.NewWriter(&line)
 		if err := writer.Write(record); err != nil {
@@ -386,20 +395,20 @@ func form(row Row, cells []string) []Finding {
 	if row.Name == "" {
 		findings = append(findings, failed("The `name` column is empty."))
 	}
-	if row.Handle == "@" || strings.ContainsAny(row.Login(), " /") {
-		findings = append(findings, failed("The `handle` column, %s, is not a GitHub handle.", code(cells[1])))
+	if !isHandle(row.Login()) {
+		findings = append(findings, notAHandle(cells[1]))
 	}
 	if !check.ORCIDWellFormed(row.ORCID) {
 		findings = append(findings, failed("The `ORCID` column, %s, is not an ORCID iD: four groups of "+
 			"four digits, the last of which may be an X, with a check digit that holds.", code(cells[2])))
 	}
 	if row.Fields == "" {
-		findings = append(findings, warning("The `fields` column is empty, so nobody looking for a "+
-			"codechecker in your field will find you."))
+		findings = append(findings, holdsInList(warning("The `fields` column is empty, so nobody looking for a "+
+			"codechecker in your field will find you.")))
 	}
 	if row.Languages == "" {
-		findings = append(findings, warning("The `languages` column is empty, so nobody looking for a "+
-			"codechecker for a workflow in your languages will find you."))
+		findings = append(findings, holdsInList(warning("The `languages` column is empty, so nobody looking for a "+
+			"codechecker for a workflow in your languages will find you.")))
 	}
 	untilFormed, checkedFormed := ecrUntil.MatchString(row.ECRUntil), ecrChecked.MatchString(row.ECRChecked)
 	if !untilFormed {
@@ -411,14 +420,29 @@ func form(row Row, cells []string) []Finding {
 			"`<YYYY-MM>;<link>` nor `NA`.", code(row.ECRChecked)))
 	}
 	if cells[8] != "" && row.Fediverse == "" {
-		findings = append(findings, failed("The `fediverse` column, %s, is not an account as "+
-			"`@user@instance`. Please write it that way, or leave it empty.", code(cells[8])))
+		findings = append(findings, notFediverse(cells[8]))
 	}
 	if untilFormed && checkedFormed {
 		findings = append(findings, ecrForm(row)...)
 	}
 	findings = append(findings, fieldsForm(row.Fields)...)
 	return append(findings, contactForm(row.Contact)...)
+}
+
+// holdsNothingUp opens what a registrant is told of a warning, which a row of
+// a list is told in other words: see strict.
+const holdsNothingUp = "This does not hold up your registration; "
+
+// isHandle reports whether a login can be one at all.
+func isHandle(login string) bool { return login != "" && !strings.ContainsAny(login, " /") }
+
+func notAHandle(written string) Finding {
+	return failed("The `handle` column, %s, is not a GitHub handle.", code(written))
+}
+
+func notFediverse(written string) Finding {
+	return failed("The `fediverse` column, %s, is not an account as `@user@instance`. Please write it "+
+		"that way, or leave it empty.", code(written))
 }
 
 // ecrForm checks that the two ECR columns agree, each already well formed.
@@ -432,20 +456,23 @@ func ecrForm(row Row) []Finding {
 		// What the template asks for when the date is not on ORCID: the editor
 		// fills in the link to the issue, so this is for the editor, not a
 		// warning to the registrant who did as asked.
-		return []Finding{finding(Note, "`ecr_checked` is `NA`, so an editor will fill it in with the "+
-			"month of listing you and a link to this issue, which is where your `ecr_until` comes from.")}
+		note := finding(Note, "`ecr_checked` is `NA`, so an editor will fill it in with the "+
+			"month of listing you and a link to this issue, which is where your `ecr_until` comes from.")
+		note.inList = "`ecr_checked` is `NA`: nobody has recorded where `ecr_until` comes from. An editor " +
+			"checks the date and writes `<YYYY-MM>;<link>`, the month of the check and the source."
+		return []Finding{note}
 	case row.ECRUntil == "NA":
-		return []Finding{warning("`ecr_checked` says where your early-career date comes from, and " +
+		return []Finding{holdsInList(warning("`ecr_checked` says where your early-career date comes from, and " +
 			"`ecr_until` is `NA`. If you would rather not say, please write `NA` in both; otherwise " +
-			"put the month, `open` or `expired` in `ecr_until`.")}
+			"put the month, `open` or `expired` in `ecr_until`."))}
 	}
 	// A month more than eight years after the check is a PhD still to come,
 	// which the template writes as `open`. `open` and `expired` are no month.
 	checked, _ := time.Parse("2006-01", row.ECRChecked[:len("2006-01")])
 	if until, err := time.Parse("2006-01", row.ECRUntil); err == nil && until.After(checked.AddDate(8, 0, 0)) {
-		return []Finding{warning("`ecr_until`, %s, is more than eight years after the month in "+
+		return []Finding{holdsInList(warning("`ecr_until`, %s, is more than eight years after the month in "+
 			"`ecr_checked`, which would mean a PhD still to come. If it is, please write `open`; "+
-			"if not, please check the month.", code(row.ECRUntil))}
+			"if not, please check the month.", code(row.ECRUntil)))}
 	}
 	return nil
 }
@@ -539,15 +566,17 @@ func contactForm(contact string) []Finding {
 	if len(addresses) > 1 {
 		// A work and a private address may both be meant; an editor asks.
 		findings = append(findings, warning("The `contact` column has %d email addresses, and the list "+
-			"usually keeps one. This does not hold up your registration; an editor will check that "+
-			"all of them are meant.", len(addresses)))
+			"usually keeps one. "+holdsNothingUp+"an editor will check that all of them are meant.",
+			len(addresses)))
 	}
 	if onlySocial && sites != nil {
 		// Named by the site, not the link: a contact is never quoted.
-		findings = append(findings, warning("The `contact` column is only a profile on %s, which may "+
-			"show no email address to somebody you are not connected with. This does not hold up "+
-			"your registration; please consider adding an address, or a page that carries one.",
-			strings.Join(sites, " and ")))
+		profile := fmt.Sprintf("The `contact` column is only a profile on %s, which may show no email "+
+			"address to somebody you are not connected with.", strings.Join(sites, " and "))
+		found := warning("%s This does not hold up your registration; please consider adding an address, "+
+			"or a page that carries one.", profile)
+		found.inList = profile + " Please add an address, or a page that carries one."
+		findings = append(findings, found)
 	}
 	return findings
 }
@@ -658,6 +687,13 @@ func login(handle string) string { return strings.TrimPrefix(strings.TrimSpace(h
 
 func finding(outcome Outcome, format string, args ...any) Finding {
 	return Finding{Outcome: outcome, Text: fmt.Sprintf(format, args...)}
+}
+
+// holdsInList marks a warning that says the same of a row of a list, and
+// holds it up there.
+func holdsInList(found Finding) Finding {
+	found.inList = found.Text
+	return found
 }
 
 func failed(format string, args ...any) Finding { return finding(Failed, format, args...) }

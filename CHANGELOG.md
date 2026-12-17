@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.72.0] - 2026-12-17
+
+### Added
+
+- `chekhov lists check` checks the new and changed rows of the codechecker
+  lists, and holds up what is insufficient or contradicts itself (#49).
+
+### Fixed
+
+- `chekhov include check` reads the rows of `codecheckers.csv` with its
+  `registration` column (#49).
+
 ## [0.71.0] - 2026-12-17
 
 ### Added

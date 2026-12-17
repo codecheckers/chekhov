@@ -423,11 +423,16 @@ func (s *Services) rawURL(repository, ref, path string) string {
 }
 
 func (s *Services) github(url string, into any) error {
+	return s.githubContext(context.Background(), url, into)
+}
+
+// githubContext is github for a caller with a deadline of its own.
+func (s *Services) githubContext(ctx context.Context, url string, into any) error {
 	header := map[string]string{"Accept": "application/vnd.github+json"}
 	if s.GitHubToken != "" {
 		header["Authorization"] = "Bearer " + s.GitHubToken
 	}
-	return s.getJSON(url, header, into)
+	return s.getJSONContext(ctx, url, header, into)
 }
 
 // resolves reports whether a URL answers, as a check result. A connection
