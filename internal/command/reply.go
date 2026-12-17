@@ -1181,8 +1181,7 @@ func OutsideReply(request OutsideRequest) string {
 		"I will handle the rest: once they accept, %s", request.Handle, request.rest())) {
 		return out.String()
 	}
-	// Where to do it, so that nobody has to look for the page (#68).
-	fmt.Fprintf(&out, "\nThat is *Invite member* at https://github.com/orgs/%s/people.\n", request.Organisation)
+	out.WriteString(request.whereToInvite())
 	// What to do next, said once and honestly: the nightly sweep picks this
 	// up (codecheckers/chekhov#48), so nobody has to come back to the thread,
 	// and the command is offered only as a way of not waiting for it.
@@ -1191,6 +1190,14 @@ func OutsideReply(request OutsideRequest) string {
 		"this once they have joined; `%s` does it sooner, and asks %s "+
 		"again if they still have not.\n", AskAgain(request.Handle, request.Role), request.whom())
 	return out.String()
+}
+
+// whereToInvite links the page that invites this very person, so that nobody
+// has to look for it or search for them (#68). GitHub does not document the
+// URL: it is where *Invite member* on the people page leads after the search.
+func (request OutsideRequest) whereToInvite() string {
+	return fmt.Sprintf("\nInvite them at https://github.com/orgs/%s/invitations/%s/edit.\n",
+		request.Organisation, request.Handle)
 }
 
 // AssignAskedAlready is `assign`'s answer for somebody outside the

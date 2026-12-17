@@ -361,6 +361,7 @@ func IncludeOutsideReply(request OutsideRequest, editor string) string {
 	}
 	fmt.Fprintf(&out, " I look every night, and put them in `%s/%s` once they have accepted.\n",
 		request.Organisation, request.Team)
+	out.WriteString(request.whereToInvite())
 	if editor == "" && request.Configured && len(request.Owners) > 0 {
 		// Said only under a list it describes: a reader must not take the
 		// people named for the organisation's owners when, in a test, they

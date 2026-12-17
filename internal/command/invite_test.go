@@ -78,13 +78,13 @@ func TestTheAskToTheOwnersLinksWhereToInvite(t *testing.T) {
 	for _, role := range []Role{"", RoleAssignedCodechecker} {
 		reply := OutsideReply(OutsideRequest{Handle: "a-made-up-newcomer", Role: role, Organisation: "codecheckers",
 			Team: "codecheckers", Owners: []string{"nuest"}})
-		if !strings.Contains(reply, "*Invite member* at https://github.com/orgs/codecheckers/people") {
-			t.Errorf("no link to the people page for role %q:\n%s", role, reply)
+		if !strings.Contains(reply, "https://github.com/orgs/codecheckers/invitations/a-made-up-newcomer/edit") {
+			t.Errorf("no link to the invitation page for role %q:\n%s", role, reply)
 		}
 	}
 	unread := OutsideReply(OutsideRequest{Handle: "a-made-up-newcomer", Organisation: "codecheckers",
 		Unreadable: "GitHub answered 403"})
-	if strings.Contains(unread, "/people") {
+	if strings.Contains(unread, "/invitations/") {
 		t.Errorf("a link with nobody asked:\n%s", unread)
 	}
 }

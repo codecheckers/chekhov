@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.68.1] - 2026-12-17
+
+### Changed
+
+- Both requests to invite somebody, `include`'s now too, link the page that
+  invites that very person (#68).
+
 ## [0.68.0] - 2026-12-17
 
 ### Added

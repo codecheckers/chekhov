@@ -70,7 +70,14 @@ func TestIncludeOutsideReplyAsksTheEditorAlone(t *testing.T) {
 		strings.Contains(reply, "an-owner") || strings.Contains(reply, "configured") {
 		t.Errorf("the editor's reply:\n%s", reply)
 	}
+	const where = "https://github.com/orgs/codecheckers/invitations/a-made-up-registrant/edit"
+	if !strings.Contains(reply, where) {
+		t.Errorf("the reply does not link where to invite:\n%s", reply)
+	}
 	reply = IncludeOutsideReply(request, "")
+	if !strings.Contains(reply, where) {
+		t.Errorf("the reply does not link where to invite:\n%s", reply)
+	}
 	for _, want := range []string{"An owner has to invite", ": `@nuest`, `@an-owner`.", "configured"} {
 		if !strings.Contains(reply, want) {
 			t.Errorf("the reply does not say %q:\n%s", want, reply)
