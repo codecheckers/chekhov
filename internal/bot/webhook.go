@@ -15,11 +15,14 @@ import (
 	"github.com/codecheckers/chekhov/internal/people"
 )
 
-// event is the part of GitHub's issues and issue_comment payloads the bot
-// reads. Both carry a repository, an issue and an actor; only the comment body
-// differs, and an opened issue is treated as a comment made of its own body.
+// event is the part of GitHub's issues, issue_comment and pull_request payloads
+// the bot reads. The first two carry a repository, an issue and an actor; only
+// the comment body differs, and an opened issue is treated as a comment made of
+// its own body.
 type event struct {
-	Action     string `json:"action"`
+	Action string `json:"action"`
+	// Number is the pull request's, on a pull_request event.
+	Number     int `json:"number"`
 	Repository struct {
 		FullName string `json:"full_name"`
 	} `json:"repository"`
@@ -76,6 +79,9 @@ type mention struct {
 	// who may task the bot here (gate.go).
 	Assignees   []string
 	PullRequest bool
+	// PullChanged says the delivery is a pull request opened or pushed to,
+	// with no comment in it: see listpull.go.
+	PullChanged bool
 
 	// read is the issue this mention is on, read once for the whole command,
 	// with whatever the command has since done to its labels applied.
@@ -100,9 +106,9 @@ func (m mention) check() string { return people.CheckOf(m.Repository, m.Issue) }
 
 // parseEvent reads a delivery, and says whether it is one the bot acts on.
 //
-// Only an issue being opened and a comment being created are: an edited
-// comment would make the bot answer the same instruction twice, and every
-// other event type is somebody else's business.
+// An issue being opened, a comment being created, and a pull request being
+// opened or pushed to are: an edited comment would make the bot answer the
+// same instruction twice, and every other event is somebody else's business.
 func parseEvent(eventType string, payload []byte) (mention, bool, error) {
 	var parsed event
 	if err := json.Unmarshal(payload, &parsed); err != nil {
@@ -118,6 +124,9 @@ func parseEvent(eventType string, payload []byte) (mention, bool, error) {
 		assignees = append(assignees, assignee.Login)
 	}
 	switch {
+	case eventType == "pull_request" && (parsed.Action == "opened" || parsed.Action == "synchronize" ||
+		parsed.Action == "reopened"):
+		return mention{Repository: parsed.Repository.FullName, Issue: parsed.Number, PullChanged: true}, true, nil
 	case eventType == "issues" && parsed.Action == "opened":
 		return mention{
 			Repository:  parsed.Repository.FullName,

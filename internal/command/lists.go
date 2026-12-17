@@ -7,6 +7,17 @@ import (
 	"github.com/codecheckers/chekhov/internal/registration"
 )
 
+// ListsPullComment is the report as the comment on a pull request carries it.
+func ListsPullComment(reports []registration.FileReport) string {
+	return ListsReport(reports) + "\nI look again on every push to this pull request.\n"
+}
+
+// ListsPullUnread replaces the comment when a push could not be looked at.
+func ListsPullUnread(why string) string {
+	return "… I could not check the latest push to this pull request: " + why + ". Push again, or see the " +
+		"check of the repository.\n"
+}
+
 // ListsReport says what the new and changed rows of the codechecker lists
 // need: the job summary of the check in the lists' own repository.
 func ListsReport(reports []registration.FileReport) string {

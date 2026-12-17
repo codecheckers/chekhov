@@ -160,6 +160,10 @@ type Server struct {
 	// done is closed when a background command finishes, for the tests.
 	done chan struct{}
 
+	// pulls holds a lock for each pull request being checked, so that two
+	// pushes to one end in one comment.
+	pulls sync.Map
+
 	// reporting counts the reports of a panic still being posted on the
 	// admin issue, for the tests.
 	reporting sync.WaitGroup
@@ -229,6 +233,11 @@ func (s *Server) dispatch(w http.ResponseWriter, r *http.Request) {
 		// Not an error: GitHub sends a ping on setup, and whatever else the
 		// webhook is subscribed to.
 		w.WriteHeader(http.StatusNoContent)
+		return
+	}
+
+	if event.PullChanged {
+		s.pullChanged(w, event)
 		return
 	}
 

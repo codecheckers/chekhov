@@ -47,6 +47,10 @@ usage - which the platform reads as a crash loop.
 - Three guards, in this order: the repository is the configured target, the
   author is not the bot itself, the event is an opened issue or a created
   comment. Everything else is a 204 with a log line, never an error.
+  A `pull_request` delivery parts before them (`listpull.go`): on the lists,
+  opened or pushed to, the bot's own included, it is answered with one comment
+  about the rows. No command runs, so no gate; the files are data, read through
+  the API, and nothing of the branch is ever run.
 - **Then who may ask** (`gate.go`), once per comment, in `actEach` and
   `Preview`: cheapest first - the event's opener and assignees (not on a pull
   request), the cached teams, one request about the organisation, then the

@@ -1,6 +1,6 @@
 # Plan: check pull requests on the codechecker lists
 
-Status, 2026-12-17: step 1 implemented; steps 2 and 3 follow.
+Status, 2026-12-17: steps 1 and 2 implemented; step 3 follows.
 
 ## Goal
 

@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.73.0] - 2026-12-17
+
+### Added
+
+- A pull request on the codechecker lists is answered with a comment saying
+  what its new and changed rows still need, rewritten on every push (#49).
+
 ## [0.72.0] - 2026-12-17
 
 ### Added
