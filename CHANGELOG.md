@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.74.1] - 2026-12-17
+
+### Changed
+
+- The registration template says to write `expired` in `ecr_until` when no PhD
+  is planned (#49).
+
 ## [0.74.0] - 2026-12-17
 
 ### Added
