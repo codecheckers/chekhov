@@ -707,20 +707,18 @@ func TestAHiddenEditorsCommandIsNeverSuggested(t *testing.T) {
 // in the order they are used: somebody reading down a table is reading the
 // steps. Hidden commands stay out of the count, as they stay out of the page.
 func TestTheGroupsFollowACheckThroughItsLife(t *testing.T) {
-	order := []string{GroupBasics, GroupRun, GroupFinish, GroupAfter,
-		GroupCodecheckers, GroupRoles, GroupCertificates, GroupAllowlist, GroupUpkeep, GroupLists}
+	order := []string{GroupBasics, GroupRun, GroupAfter,
+		GroupCodecheckers, GroupRoles, GroupCertificates, GroupUpkeep, GroupLists}
 	if got := groups(); !slices.Equal(got, order) {
 		t.Fatalf("groups = %q, want %q", got, order)
 	}
 	want := map[string][]Name{
 		GroupBasics:       {Commands, Version},
-		GroupRun:          {CheckReady, Start, Status, Remind, Check, CheckZenodo, Rules},
-		GroupFinish:       {Finish, CheckRegister, Register},
+		GroupRun:          {CheckReady, Start, Status, Remind, Check, CheckZenodo, Rules, Finish, CheckRegister, Register},
 		GroupAfter:        {Announce, Follow},
 		GroupCodecheckers: {ListCodecheckers, CodecheckersSuggest, Invite},
-		GroupRoles:        {Assign, Remove, ListRoles},
+		GroupRoles:        {Assign, Remove, ListRoles, Allowlist, AllowlistAdd, AllowlistRemove},
 		GroupCertificates: {Certificate, CertificateNext, CertificateSet, Repository, RepositorySet, Venue, VenueSet},
-		GroupAllowlist:    {Allowlist, AllowlistAdd, AllowlistRemove},
 		GroupUpkeep:       {RecordAccept, Nudge, TeamsRefresh, Log, LogSweep},
 		GroupLists:        {IncludeCheck, IncludeOpen, Include},
 	}

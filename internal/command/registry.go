@@ -17,13 +17,11 @@ import (
 // sections: `roles` is for anyone, `assign` beside it for editors.
 const (
 	GroupBasics       = "Basics"
-	GroupRun          = "Run the check"
-	GroupFinish       = "Finish and register"
+	GroupRun          = "Run and register a check"
 	GroupAfter        = "After publication"
 	GroupCodecheckers = "Codecheckers"
-	GroupRoles        = "Roles on a check"
+	GroupRoles        = "Roles and access"
 	GroupCertificates = "Certificate and register row"
-	GroupAllowlist    = "Who may ask me"
 	GroupUpkeep       = "Upkeep"
 	GroupLists        = "Codechecker registrations"
 )
@@ -205,7 +203,7 @@ var registry = []Definition{
 		Aliases:       []string{"check finish", "codecheck finish"},
 		Summary:       "Finish this check: run the rules, move the labels, and point at `register`",
 		Usage:         "finish [<repository>|<certificate>]",
-		Group:         GroupFinish,
+		Group:         GroupRun,
 		Roles:         Roles{RoleEditor},
 		AboutTheCheck: true,
 	},
@@ -214,7 +212,7 @@ var registry = []Definition{
 		WarnsUnreserved: true,
 		Summary:         "Build this check's register row and run the rules on it, before anything is written",
 		Usage:           "check register [<repository>] [<type>] [<venue>]",
-		Group:           GroupFinish,
+		Group:           GroupRun,
 		Roles:           Roles{RoleAnyone},
 		AboutTheCheck:   true,
 		NamesInFull:     true,
@@ -224,7 +222,7 @@ var registry = []Definition{
 		WarnsUnreserved: true,
 		Summary:         "Open the pull request adding this check's row to `register.csv`, once the rules allow it",
 		Usage:           "register [<repository>] [<type>] [<venue>]",
-		Group:           GroupFinish,
+		Group:           GroupRun,
 		Roles:           Roles{RoleEditor},
 		AboutTheCheck:   true,
 		NamesInFull:     true,
@@ -294,6 +292,30 @@ var registry = []Definition{
 		AboutTheCheck: true,
 	},
 	{
+		Name:      Allowlist,
+		AsksAbout: true,
+		Summary:   "Say who an editor has added to those who may ask me on this check",
+		Usage:     "allowlist",
+		Group:     GroupRoles,
+		Roles:     Roles{RoleAnyone},
+	},
+	{
+		Name:      AllowlistAdd,
+		AsksAbout: true,
+		Summary:   "Let somebody ask me on this check who otherwise could not; it gives them no role",
+		Usage:     "allowlist add @user",
+		Group:     GroupRoles,
+		Roles:     Roles{RoleEditor},
+	},
+	{
+		Name:      AllowlistRemove,
+		AsksAbout: true,
+		Summary:   "Take somebody off this check's allowlist",
+		Usage:     "allowlist remove @user",
+		Group:     GroupRoles,
+		Roles:     Roles{RoleEditor},
+	},
+	{
 		Name:    Certificate,
 		Summary: "Say which certificate identifier this check holds",
 		Usage:   "certificate",
@@ -348,30 +370,6 @@ var registry = []Definition{
 		Group:           GroupCertificates,
 		Roles:           Roles{RoleEditor},
 		NamesInFull:     true,
-	},
-	{
-		Name:      Allowlist,
-		AsksAbout: true,
-		Summary:   "Say who an editor has added to those who may ask me on this check",
-		Usage:     "allowlist",
-		Group:     GroupAllowlist,
-		Roles:     Roles{RoleAnyone},
-	},
-	{
-		Name:      AllowlistAdd,
-		AsksAbout: true,
-		Summary:   "Let somebody ask me on this check who otherwise could not; it gives them no role",
-		Usage:     "allowlist add @user",
-		Group:     GroupAllowlist,
-		Roles:     Roles{RoleEditor},
-	},
-	{
-		Name:      AllowlistRemove,
-		AsksAbout: true,
-		Summary:   "Take somebody off this check's allowlist",
-		Usage:     "allowlist remove @user",
-		Group:     GroupAllowlist,
-		Roles:     Roles{RoleEditor},
 	},
 	{
 		Name:    RecordAccept,
@@ -827,8 +825,8 @@ func byGroup(definitions []Definition) []section {
 // declared order first, anything new after it, alphabetically, so a group
 // added without a thought here is still listed.
 func groups() []string {
-	known := []string{GroupBasics, GroupRun, GroupFinish, GroupAfter, GroupCodecheckers,
-		GroupRoles, GroupCertificates, GroupAllowlist, GroupUpkeep, GroupLists}
+	known := []string{GroupBasics, GroupRun, GroupAfter, GroupCodecheckers,
+		GroupRoles, GroupCertificates, GroupUpkeep, GroupLists}
 	var extra []string
 	for _, definition := range registry {
 		if !slices.Contains(known, definition.Group) && !slices.Contains(extra, definition.Group) {

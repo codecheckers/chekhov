@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.67.1] - 2026-12-17
+
+### Changed
+
+- The commands are listed in fewer groups: "Run the check" and "Finish and
+  register" are now "Run and register a check", and "Roles on a check" and "Who
+  may ask me" are now "Roles and access".
+
 ## [0.67.0] - 2026-12-17
 
 ### Changed
