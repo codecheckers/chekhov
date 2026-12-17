@@ -50,6 +50,8 @@ type rowStep struct {
 	found, holds bool
 	// theirs says the row is somebody else's to write, now and later.
 	theirs bool
+	// failed says the bot's own branch was to be written and could not be.
+	failed bool
 }
 
 // keepRowInStep finds the pull request open from the bot's own branch for the
@@ -98,7 +100,7 @@ func (s *Server) stepRow(ctx context.Context, event mention, report registration
 		var line string
 		var theirs bool
 		if updated, line, theirs, stop = s.updateRow(ctx, event, report.Row, pull); stop {
-			return rowStep{line: line, theirs: theirs}
+			return rowStep{line: line, theirs: theirs, failed: !theirs && line != ""}
 		}
 		holds = true
 	}

@@ -34,18 +34,32 @@ func (s *Server) confirmedECR(ctx context.Context, event mention, login string) 
 		return registration.ECR{}, false, errors.New(thread.unread[0])
 	}
 	record, found := thread.newestAbout(followup.Record{Kind: followup.KindECR, Subject: strings.ToLower(login)})
-	if !found {
-		// A confirmation that is there and cannot be read is not none.
-		for _, comment := range thread.comments {
-			if !strings.EqualFold(comment.Author, s.Settings.BotUser()) || !strings.Contains(comment.Body, followup.KindECR) {
-				continue
-			}
-			if _, err := followup.Parse(comment.Body, event.check(), s.signer()); err != nil && err != followup.ErrNoRecord {
-				return registration.ECR{}, false, err
-			}
+	// A confirmation written after the last readable one, and unreadable,
+	// is not none: going on would undo it. `ecr confirm` itself goes on, and
+	// its record is then the last one.
+	if !event.confirming {
+		if err := s.unreadableConfirmation(event, thread); err != nil {
+			return registration.ECR{}, false, err
 		}
 	}
 	return registration.ECR{Until: record.ECRUntil, Checked: record.ECRChecked}, found, nil
+}
+
+// unreadableConfirmation is why the last confirmation on the thread cannot be
+// read, nil when it can or there is none.
+func (s *Server) unreadableConfirmation(event mention, thread issueThread) error {
+	var unreadable error
+	for _, comment := range thread.comments {
+		if !strings.EqualFold(comment.Author, s.Settings.BotUser()) || !strings.Contains(comment.Body, followup.KindECR) {
+			continue
+		}
+		switch _, err := followup.Parse(comment.Body, event.check(), s.signer()); err {
+		case followup.ErrNoRecord:
+		default:
+			unreadable = err
+		}
+	}
+	return unreadable
 }
 
 // confirmECR is `ecr confirm [<date>] <source link>`, on a registration or a
@@ -65,6 +79,7 @@ func (s *Server) confirmECR(ctx context.Context, event mention, parsed command.C
 	if command.HoldsShareLink(source) {
 		return said(command.ECRShareLink())
 	}
+	event.confirming = true
 	switch {
 	case event.PullRequest:
 		return s.confirmOnPull(ctx, event, until, source)
@@ -98,6 +113,8 @@ func (s *Server) confirmECR(ctx context.Context, event mention, parsed command.C
 	case step.holds:
 	case step.theirs || report.Listed():
 		out += command.ECRByHand()
+	case step.failed:
+		out += command.ECRNotWritten()
 	case step.found:
 		out += command.ECRLater()
 	}
@@ -180,7 +197,7 @@ func (s *Server) confirmOnPull(ctx context.Context, event mention, until, source
 		return said(command.RegistrationUnread(whyNot(err)))
 	}
 	on := mention{Repository: event.Repository, Issue: number, Author: event.Author,
-		IssueAuthor: issue.Author, IssueBody: issue.Body}
+		IssueAuthor: issue.Author, IssueBody: issue.Body, confirming: true}
 	report, _, unread := s.checkRegistration(ctx, on)
 	if unread != "" {
 		return said(unread)
@@ -207,6 +224,8 @@ func (s *Server) confirmOnPull(ctx context.Context, event mention, until, source
 	case step.holds:
 	case step.theirs || report.Listed():
 		reply += command.ECRByHand()
+	case step.failed:
+		reply += command.ECRNotWritten()
 	default:
 		reply += command.ECRLater()
 	}

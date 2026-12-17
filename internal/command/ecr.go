@@ -44,6 +44,12 @@ func ECRLater() string {
 	return "\nI have recorded it, and I will write it to the pull request at a later look at the registration.\n"
 }
 
+// ECRNotWritten follows ECRConfirmed where writing the bot's branch failed.
+func ECRNotWritten() string {
+	return "\nI have recorded it, but the pull request does not have it: comment `" + Bot + " " +
+		string(IncludeCheck) + "` on the registration before merging.\n"
+}
+
 // ECRRecordedFor opens the record on the registration, when the date was
 // confirmed on the pull request.
 func ECRRecordedFor(editor string, pull int) string {

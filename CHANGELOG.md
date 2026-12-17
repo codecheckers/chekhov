@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.74.3] - 2026-12-17
+
+### Fixed
+
+- A confirmation that cannot be read no longer stops `ecr confirm` from
+  replacing it, and a newer unreadable one is not passed over (#49).
+- `ecr confirm` says when the pull request could not be written, and `include`
+  says when an editor's date differs from the row's (#49).
+
 ## [0.74.2] - 2026-12-17
 
 ### Fixed

@@ -82,6 +82,9 @@ type mention struct {
 	// PullChanged says the delivery is a pull request opened or pushed to,
 	// with no comment in it: see listpull.go.
 	PullChanged bool
+	// confirming says the command is `ecr confirm`, which replaces a
+	// confirmation that cannot be read rather than stopping at it.
+	confirming bool
 
 	// read is the issue this mention is on, read once for the whole command,
 	// with whatever the command has since done to its labels applied.

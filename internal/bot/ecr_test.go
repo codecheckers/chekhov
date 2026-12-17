@@ -260,3 +260,39 @@ func TestAReplySaysWhenTheDateIsTheEditorsAndNotTheRows(t *testing.T) {
 	commented(t, server, lists, "@chekhovbot ecr confirm open "+ecrSource, "nuest")
 	says(t, commented(t, server, lists, "@chekhovbot include check", "nuest"), "an editor confirmed", "`expired`")
 }
+
+// A damaged record is not one to be stuck behind: a new confirmation is taken,
+// and stands.
+func TestANewConfirmationReplacesOneThatCannotBeRead(t *testing.T) {
+	server, lists := ecrServer(t)
+	reply := commented(t, server, lists, "@chekhovbot ecr confirm "+ecrSource, "nuest")
+	lists.thread[len(lists.thread)-1].Body = strings.Replace(reply, ecrSource, ecrSource+"-edited", 1)
+	says(t, commented(t, server, lists, "@chekhovbot ecr confirm open "+ecrSource, "nuest"), "✔ Checked")
+	commented(t, server, lists, "@chekhovbot include", "nuest")
+	if len(lists.proposed) != 1 || lists.proposed[0].Row["ecr_until"] != "open" {
+		t.Errorf("proposed %+v:\n%s", lists.proposed, lists.last())
+	}
+}
+
+// The older of two is not what stands when the newer cannot be read.
+func TestANewerConfirmationThatCannotBeReadIsNotPassedOver(t *testing.T) {
+	server, lists := ecrServer(t)
+	commented(t, server, lists, "@chekhovbot ecr confirm "+ecrSource, "nuest")
+	reply := commented(t, server, lists, "@chekhovbot ecr confirm open "+ecrSource, "nuest")
+	lists.thread[len(lists.thread)-1].Body = strings.Replace(reply, ecrSource, ecrSource+"-edited", 1)
+	commented(t, server, lists, "@chekhovbot include", "nuest")
+	if len(lists.proposed) != 0 {
+		t.Errorf("proposed %+v", lists.proposed)
+	}
+}
+
+// A branch that could not be written is not one to promise a later write of.
+func TestEcrConfirmSaysWhenTheBranchCouldNotBeWritten(t *testing.T) {
+	server, lists := ecrServer(t)
+	lists.pending, lists.refuse = 122, errors.New("made-up outage")
+	reply := commented(t, server, lists, "@chekhovbot ecr confirm "+ecrSource, "nuest")
+	says(t, reply, "before merging", "include check")
+	if strings.Contains(reply, "at a later look") {
+		t.Errorf("promised:\n%s", reply)
+	}
+}

@@ -44,7 +44,7 @@ func (r *Report) Confirm(ecr ECR) {
 	r.Row.ECRUntil, r.Row.ECRChecked = ecr.Until, ecr.Checked
 	r.Findings = slices.DeleteFunc(r.Findings, Finding.AboutECR)
 	if r.WroteECRUntil != "" && r.WroteECRUntil != ecr.Until {
-		r.Findings = append(r.Findings, aboutECR([]Finding{finding(Note, "`ecr_until` is %s, which an editor "+
+		r.Findings = append(r.Findings, aboutECR([]Finding{finding(Warning, "`ecr_until` is %s, which an editor "+
 			"confirmed; the row says %s. An editor changes it with `ecr confirm`.",
 			code(ecr.Until), code(r.WroteECRUntil))})...)
 	}
