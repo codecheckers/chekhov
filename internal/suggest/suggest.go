@@ -185,9 +185,9 @@ type Evidence struct {
 	// Authors are the people who wrote the paper, by ORCID and by name, so
 	// that a codechecker who is one of them can be left out.
 	Authors []check.WorkAuthor
-	// Sources is what was read, in words, for the reply to say where the
-	// evidence came from.
-	Sources []string
+	// Sources is what was read, for the reply to say where the evidence came
+	// from.
+	Sources []command.Source
 	// Unread is what could not be read, and why.
 	Unread []string
 }
@@ -215,8 +215,8 @@ func addTo(known []string, found []string) []string {
 	return known
 }
 
-func (e *Evidence) note(source string) {
-	if !contains(e.Sources, source) {
+func (e *Evidence) note(what, url string) {
+	if source := (command.Source{What: what, URL: url}); !slices.Contains(e.Sources, source) {
 		e.Sources = append(e.Sources, source)
 	}
 }

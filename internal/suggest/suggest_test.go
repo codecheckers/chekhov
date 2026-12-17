@@ -2,11 +2,13 @@ package suggest
 
 import (
 	"net/http"
+	"slices"
 	"strings"
 	"testing"
 
 	"github.com/codecheckers/chekhov/config"
 	"github.com/codecheckers/chekhov/internal/check"
+	"github.com/codecheckers/chekhov/internal/command"
 	"github.com/codecheckers/chekhov/internal/testserver"
 )
 
@@ -122,8 +124,13 @@ func TestGatherFollowsARepository(t *testing.T) {
 	if !equal(evidence.Languages, []string{"Python", "R"}) {
 		t.Errorf("languages %v, want the most-used first", evidence.Languages)
 	}
-	if len(evidence.Sources) == 0 || !strings.Contains(evidence.Sources[0], "codecheckers/demo") {
+	if len(evidence.Sources) == 0 || !strings.Contains(evidence.Sources[0].What, "codecheckers/demo") {
 		t.Errorf("sources %v, want the repository named", evidence.Sources)
+	}
+	for _, want := range []string{"https://github.com/codecheckers/demo", world.services.GitHub + "/repos/codecheckers/demo/languages"} {
+		if !slices.ContainsFunc(evidence.Sources, func(s command.Source) bool { return s.URL == want }) {
+			t.Errorf("sources %v lack %s", evidence.Sources, want)
+		}
 	}
 }
 
@@ -235,7 +242,7 @@ func TestGatherSaysWhereItsTextCameFrom(t *testing.T) {
 
 	evidence := Gather(world.services, VocabularyOf(codecheckers),
 		[]Hint{{Kind: "text", Value: "bioinformatics", From: "this check's issue, #7"}})
-	if len(evidence.Sources) != 1 || evidence.Sources[0] != "this check's issue, #7" {
+	if len(evidence.Sources) != 1 || evidence.Sources[0].What != "this check's issue, #7" {
 		t.Errorf("sources %v, want the issue rather than a comment that said nothing", evidence.Sources)
 	}
 }
@@ -363,5 +370,19 @@ func TestLoadTellsTheInstitutionalListFromItsHeader(t *testing.T) {
 				t.Errorf("%s: %s institutional %v, want %v", column, c.Handle, c.Institutional, want)
 			}
 		}
+	}
+}
+
+// The register was read for a certificate, also when its repository is in an
+// archive, which counts no languages.
+func TestGatherNamesTheRegisterOfACertificate(t *testing.T) {
+	world := newWorld(t)
+	world.services.Register = "codecheckers/testing-dev-register"
+	world.services.RawContent = world.At("/raw")
+	world.Text("/raw/codecheckers/testing-dev-register/HEAD/register.csv",
+		"Certificate,Repository,Type,Venue,Issue\n1970-001,zenodo::1234,community,codecheck,1\n")
+	evidence := Gather(world.services, Vocabulary{}, Hints([]string{"1970-001"}, ""))
+	if len(evidence.Sources) != 1 || !strings.HasSuffix(evidence.Sources[0].URL, "/register.csv") || len(evidence.Unread) != 1 {
+		t.Errorf("sources %v, unread %v", evidence.Sources, evidence.Unread)
 	}
 }

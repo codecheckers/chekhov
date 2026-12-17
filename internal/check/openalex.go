@@ -77,13 +77,19 @@ type openAlexTopic struct {
 	} `json:"domain"`
 }
 
+// openAlexWorkURL is where OpenAlex is asked about a DOI, without the address a
+// deployment identifies itself with.
+func (s *Services) openAlexWorkURL(doi string) string {
+	return s.OpenAlex + "/works?filter=doi:" + url.QueryEscape(doi)
+}
+
 // openAlexWorkOf asks OpenAlex about one DOI.
 //
 // The filter endpoint rather than the single-work one: a DOI is a filter, and
 // the answer is a list, which is also how a DOI that OpenAlex holds twice - it
 // happens - is answered without an error.
 func (s *Services) openAlexWorkOf(doi string) (openAlexWork, error) {
-	endpoint := s.OpenAlex + "/works?filter=doi:" + url.QueryEscape(doi)
+	endpoint := s.openAlexWorkURL(doi)
 	if s.Mailto != "" {
 		// OpenAlex asks callers to say who they are, and answers those who do
 		// from a less crowded pool.

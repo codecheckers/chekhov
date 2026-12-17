@@ -2,7 +2,6 @@ package suggest
 
 import (
 	"cmp"
-	"fmt"
 	"strings"
 
 	"github.com/codecheckers/chekhov/internal/check"
@@ -86,7 +85,7 @@ func Gather(services *check.Services, vocabulary Vocabulary, hints []Hint) Evide
 		case "text":
 			evidence.addLanguages(mentioned(hint.Value, vocabulary.Languages)...)
 			evidence.addFields(mentioned(hint.Value, vocabulary.Fields)...)
-			evidence.note(cmp.Or(hint.From, "the text of the comment"))
+			evidence.note(cmp.Or(hint.From, "the text of the comment"), "")
 			// A repository or a DOI written inside the prose is worth
 			// following: an availability statement is usually nothing but.
 			for _, found := range targetsIn(hint.Value) {
@@ -102,31 +101,36 @@ func Gather(services *check.Services, vocabulary Vocabulary, hints []Hint) Evide
 	return evidence
 }
 
-// AuthorsNamedIn is who wrote the works whose DOIs a text names, and what could
-// not be read: for leaving them out, where the text is not what to match on.
-func AuthorsNamedIn(services *check.Services, text string) (authors []check.WorkAuthor, unread []string) {
-	for _, found := range targetsIn(text) {
+// AddAuthorsNamedIn adds who wrote the works whose DOIs a text names, for
+// leaving them out, where the text is not what to match on.
+func (e *Evidence) AddAuthorsNamedIn(services *check.Services, text Hint) {
+	for _, found := range targetsIn(text.Value) {
 		if found.Kind != "doi" {
 			continue
 		}
-		work, err := services.Work(found.Value)
-		if err != nil {
-			unread = append(unread, fmt.Sprintf("%s: %s", found.Value, err))
-			continue
+		if _, err := e.readWork(services, found.Value); err == nil {
+			e.note(text.From, "")
 		}
-		authors = append(authors, work.Authors...)
 	}
-	return authors, unread
+}
+
+// readWork asks what a DOI names, and records that it was asked and who wrote it.
+func (e *Evidence) readWork(services *check.Services, doi string) (check.Work, error) {
+	work, err := services.Work(doi)
+	if err != nil {
+		e.couldNotRead(doi, err)
+		return work, err
+	}
+	e.note(services.MetadataSource()+", for "+doi, services.WorkURL(doi))
+	e.Authors = append(e.Authors, work.Authors...)
+	return work, nil
 }
 
 func gatherDOI(services *check.Services, evidence *Evidence, vocabulary Vocabulary, doi string) {
-	work, err := services.Work(doi)
+	work, err := evidence.readWork(services, doi)
 	if err != nil {
-		evidence.couldNotRead(doi, err)
 		return
 	}
-	evidence.note(services.MetadataSource() + ", for " + doi)
-	evidence.Authors = append(evidence.Authors, work.Authors...)
 
 	// What the source says the paper is about is taken as it is written, and
 	// not only where the lists happen to use the same words: "melanopsin" is
@@ -145,12 +149,16 @@ func gatherRepository(services *check.Services, evidence *Evidence, vocabulary V
 		evidence.couldNotRead(target, err)
 		return
 	}
+	if check.IsCertificateID(target) {
+		evidence.note("the register, for "+target, PageOf(services.RegisterFile("register.csv")))
+	}
 	languages, err := services.Languages(spec)
 	if err != nil {
 		evidence.couldNotRead(spec.String(), err)
 		return
 	}
-	evidence.note(spec.String())
+	evidence.note(spec.String(), spec.URL())
+	evidence.note("languages of "+spec.String(), services.LanguagesURL(spec))
 	evidence.addLanguages(languages...)
 }
 

@@ -344,7 +344,7 @@ func TestSuggestLinksTheRegistrationTheListRecords(t *testing.T) {
 		"\"R, Python\",NA,NA,,92\n")
 
 	reply := answer(t, server, command.CodecheckersSuggest, []string{"codecheckers/demo"}, "")
-	want := "/issues/92)"
+	want := "/issues/92 "
 	if !strings.Contains(reply, want) {
 		t.Errorf("the registration in the list is not linked (%q):\n%s", want, reply)
 	}
@@ -460,7 +460,7 @@ func TestSuggestCombinesMatchesAndRandomPicks(t *testing.T) {
 	if got := shown(reply); !slices.Equal(got, want) {
 		t.Errorf("shown %v, want %v:\n%s", got, want, reply)
 	}
-	if strings.Count(reply, "| random · ") != 3 {
+	if strings.Count(reply, "` 🎲 |") != 3 {
 		t.Errorf("the reply does not say which are random:\n%s", reply)
 	}
 	assertNobodyIsMentioned(t, reply)
@@ -559,4 +559,33 @@ func TestRandomPicksLeaveOutTheAuthorsTheIssueNames(t *testing.T) {
 			}
 		}
 	}
+}
+
+// Every list, repository and record that decided the answer is named with its
+// address - but not the address this deployment identifies itself with.
+func TestSuggestListsWhatItRead(t *testing.T) {
+	server, replies := testServer(t)
+	stub := crowd(t, server)
+	server.Services.Mailto = "bot@example.invalid"
+	stub.JSON("/github/repos/codecheckers/demo/languages", `{"R": 900}`)
+	stub.JSON("/openalex/works", `{"results": [{"display_name": "A paper"}]}`)
+	server.Settings.Chekhov.Env.Persons = stub.At("/persons/{orcid}/")
+	server.Replies = &issueReader{recorder: replies, issues: []github.Issue{
+		{Number: 1, Title: "This check", Body: "https://doi.org/10.1234/fake"}}}
+
+	reply := answer(t, server, command.CodecheckersSuggest, []string{"codecheckers/demo"}, "")
+	for _, want := range []string{stub.At(listPath), stub.At(institutionPath), "https://github.com/codecheckers/demo",
+		stub.At("/github/repos/codecheckers/demo/languages"), stub.At("/openalex/works?filter=doi:10.1234%2Ffake"), stub.At("/persons/0000-0000-0000-0001/")} {
+		if !strings.Contains(reply, "<"+want+">") {
+			t.Errorf("the reply does not name %s:\n%s", want, reply)
+		}
+	}
+	// Nobody's page is named that is not there.
+	if strings.Contains(reply, stub.At("/persons/0000-0000-0000-0002/")) {
+		t.Errorf("the reply names a page that answered 404:\n%s", reply)
+	}
+	if strings.Contains(reply, "mailto") || strings.Contains(reply, "example.invalid") {
+		t.Errorf("the reply publishes the bot's address:\n%s", reply)
+	}
+	assertNobodyIsMentioned(t, reply)
 }

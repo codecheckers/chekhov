@@ -32,9 +32,9 @@ type Issues interface {
 // otherwise only discover at runtime, as a missing exclusion.
 var _ Issues = (*github.Client)(nil)
 
-// codecheckerListPages is where the lists are, as a person opens them. The
-// one place that maps a configured list URL to its page, so that every reply
-// naming a list names the same thing.
+// codecheckerListPages is where the lists are, as a person opens them. Every
+// reply naming a list goes through suggest.PageOf, so that they name the same
+// thing.
 func (s *Server) codecheckerListPages() []string {
 	configured := s.Settings.CodecheckerLists()
 	pages := make([]string, 0, len(configured))
@@ -110,15 +110,13 @@ func (s *Server) suggestCodecheckers(ctx context.Context, event mention, parsed 
 		// The issue was not read as what to match on, but the paper it names
 		// is the one being checked, and a random pick may be its author.
 		for _, hint := range s.issueAsHints(ctx, event) {
-			authors, unread := suggest.AuthorsNamedIn(services, hint.Value)
-			evidence.Authors = append(evidence.Authors, authors...)
-			evidence.Unread = append(evidence.Unread, unread...)
+			evidence.AddAuthorsNamedIn(services, hint)
 		}
 	}
 
 	excluded, notChecked := s.exclusions(ctx, event)
 	reply := command.Suggestions{
-		Read:            evidence.Sources,
+		Read:            append(evidence.Sources, s.listsRead(unread)...),
 		Unread:          append(evidence.Unread, listsUnread(unread)...),
 		NotChecked:      notChecked,
 		Considered:      len(codecheckers),
@@ -143,7 +141,8 @@ func (s *Server) suggestCodecheckers(ctx context.Context, event mention, parsed 
 		suggest.Draw(codecheckers, evidence.Authors, excluded, ranking.Suggested, random))
 	// Asked only now, about the few people shown: the figures sort them, and
 	// decide nothing about who they are.
-	reply.Unread = append(reply.Unread, s.addActivity(services, people)...)
+	pages, missing := s.addActivity(services, people)
+	reply.Read, reply.Unread = append(reply.Read, pages...), append(reply.Unread, missing...)
 	matches, picks := people[:len(ranking.Suggested)], people[len(ranking.Suggested):]
 	if reply.Sorted {
 		suggest.FewestChecksFirst(matches)
@@ -157,20 +156,24 @@ func (s *Server) suggestCodecheckers(ctx context.Context, event mention, parsed 
 }
 
 // addActivity fills in what the register says each of them has done, all asked
-// at once, and returns what could not be read.
-func (s *Server) addActivity(services *check.Services, people []suggest.Suggestion) []string {
+// at once, and returns the pages that had something to say and those that could
+// not be read.
+func (s *Server) addActivity(services *check.Services,
+	people []suggest.Suggestion) (read []command.Source, unread []string) {
 	pages := make([]string, len(people))
 	for i, person := range people {
 		pages[i] = s.Settings.PersonURL(person.ORCID)
 	}
-	var unread []string
 	for i, page := range services.Activities(pages...) {
 		people[i].Activity = page.Activity
 		if page.Err != nil {
 			unread = append(unread, fmt.Sprintf("the register's page of `@%s`: %s", people[i].Handle, page.Err))
+		} else if page.Activity != nil && page.Activity.Checks+page.Activity.Works > 0 {
+			// Somebody not on the register has no page to send a reader to.
+			read = append(read, command.Source{What: "the register's page of " + people[i].Name, URL: pages[i]})
 		}
 	}
-	return unread
+	return read, unread
 }
 
 // shownAs is the suggestions as the reply shows them.
@@ -275,6 +278,17 @@ func (s *Server) exclusions(ctx context.Context, event mention) (suggest.Exclude
 		}
 	}
 	return excluded, notChecked
+}
+
+// listsRead is every configured list but those that could not be read.
+func (s *Server) listsRead(unread []string) []command.Source {
+	var read []command.Source
+	for _, list := range s.Settings.CodecheckerLists() {
+		if !slices.Contains(unread, list) {
+			read = append(read, command.Source{What: "a list of codecheckers", URL: suggest.PageOf(list)})
+		}
+	}
+	return read
 }
 
 func listsUnread(lists []string) []string {

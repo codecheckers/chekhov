@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.70.0] - 2026-12-17
+
+### Added
+
+- `codecheckers suggest` lists every list, repository and metadata record it
+  read, with its address.
+
+### Changed
+
+- `codecheckers suggest` marks random picks with 🎲 beside the handle, links a
+  registration from an icon, and folds the details below the table.
+
 ## [0.69.0] - 2026-12-17
 
 ### Added

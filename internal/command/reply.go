@@ -975,6 +975,13 @@ type Candidate struct {
 	Activity *check.Activity
 }
 
+// A Source is something that was read for an answer: what it is, in words, and
+// its address, empty for what is in the thread itself.
+type Source struct {
+	What string
+	URL  string
+}
+
 // A LeftOut is somebody deliberately not suggested, and the reason.
 type LeftOut struct {
 	Handle string
@@ -990,8 +997,8 @@ type Suggestions struct {
 	// issues are; without it the column has nothing to link to.
 	ListsRepository string
 	LeftOut         []LeftOut
-	// Read is what the evidence was taken from, in words.
-	Read []string
+	// Read is what the answer was taken from.
+	Read []Source
 	// Unread is what could not be read, and why; the command answers with
 	// what it has rather than failing on one source.
 	Unread []string
@@ -1027,7 +1034,8 @@ type Suggestions struct {
 func SuggestionsReply(s Suggestions) string {
 	var reply strings.Builder
 
-	if len(s.Candidates)+len(s.Random) == 0 {
+	people := len(s.Candidates) + len(s.Random)
+	if people == 0 {
 		reply.WriteString("No codechecker to suggest.\n")
 	} else {
 		both := len(s.Candidates) > 0 && len(s.Random) > 0
@@ -1036,41 +1044,26 @@ func SuggestionsReply(s Suggestions) string {
 		reply.WriteString("| Handle | Codechecker | Declares | Checks | Last check | Works | Registration |\n" +
 			"|---|---|---|---|---|---|---|\n")
 		for _, candidate := range s.Candidates {
-			reply.WriteString(suggestionRow(candidate, candidate.Why, s.ListsRepository))
+			reply.WriteString(suggestionRow(candidate, "", s.ListsRepository))
 		}
 		for _, candidate := range s.Random {
-			reply.WriteString(suggestionRow(candidate, declares(candidate, both), s.ListsRepository))
+			reply.WriteString(suggestionRow(candidate, " "+randomMark, s.ListsRepository))
 		}
 		if s.Undistinguished {
 			reply.WriteString("\nAll matches share the same terms. " +
 				"Please provide work DOI or abstract for better matches.\n")
 		}
-		reply.WriteString("\nChecks as codechecker and works as author are from the register.\n")
-		reply.WriteString("\nHandles are in backticks, so nobody is notified. " +
-			"`" + Bot + " assign @user as codechecker` records your choice.\n")
 	}
 
+	// In the open is what an editor has to act on or allow for; how the answer
+	// came about is folded away.
 	if s.NothingToMatchOn {
 		reply.WriteString("\n" + NothingToMatchOn)
 	}
-	if matched := describeMatch(s); matched != "" {
-		said := "Matched on"
-		if len(s.Candidates) == 0 && len(s.Random) > 0 {
-			// The people above are not matches, and must not read as such.
-			// Whoever does match may be among those left out below.
-			said = "Nobody available matches"
-		}
-		fmt.Fprintf(&reply, "\n%s %s.\n", said, matched)
-	}
-	if len(s.Read) > 0 {
-		fmt.Fprintf(&reply, "\nRead: %s.\n", strings.Join(s.Read, "; "))
-	}
-	if len(s.LeftOut) > 0 {
-		left := make([]string, 0, len(s.LeftOut))
-		for _, out := range s.LeftOut {
-			left = append(left, fmt.Sprintf("`@%s` (%s)", out.Handle, out.Why))
-		}
-		fmt.Fprintf(&reply, "\nLeft out: %s.\n", strings.Join(left, ", "))
+	if matched := describeMatch(s); matched != "" && s.onlyRandom() {
+		// The people above are not matches, and must not read as such.
+		// Whoever does match may be among those left out below.
+		fmt.Fprintf(&reply, "\nNobody available matches %s.\n", matched)
 	}
 	for _, note := range s.NotChecked {
 		fmt.Fprintf(&reply, "\n%s\n", oneLine(note))
@@ -1078,8 +1071,55 @@ func SuggestionsReply(s Suggestions) string {
 	for _, problem := range s.Unread {
 		fmt.Fprintf(&reply, "\nCould not read %s.\n", oneLine(problem))
 	}
+
+	if details := suggestionDetails(s); people == 0 {
+		reply.WriteString(details)
+	} else {
+		fmt.Fprintf(&reply, "\n<details>\n<summary>Details</summary>\n%s\n</details>\n", details)
+	}
 	return reply.String()
 }
+
+// onlyRandom says nobody shown is a match.
+func (s Suggestions) onlyRandom() bool { return len(s.Candidates) == 0 && len(s.Random) > 0 }
+
+// suggestionDetails is how the answer came about: what was matched on, who was
+// left out, and everything that was read.
+func suggestionDetails(s Suggestions) string {
+	var details strings.Builder
+	if len(s.Candidates)+len(s.Random) > 0 {
+		details.WriteString("\nChecks as codechecker and works as author are from the register.\n" +
+			"\nHandles are in backticks, so nobody is notified. " +
+			"`" + Bot + " assign @user as codechecker` records your choice.\n")
+	}
+	if matched := describeMatch(s); matched != "" && !s.onlyRandom() {
+		fmt.Fprintf(&details, "\nMatched on %s.\n", matched)
+	}
+	if len(s.LeftOut) > 0 {
+		left := make([]string, 0, len(s.LeftOut))
+		for _, out := range s.LeftOut {
+			left = append(left, fmt.Sprintf("`@%s` (%s)", out.Handle, out.Why))
+		}
+		fmt.Fprintf(&details, "\nLeft out: %s.\n", strings.Join(left, ", "))
+	}
+	if len(s.Read) > 0 {
+		details.WriteString("\nRead:\n\n")
+		for _, source := range s.Read {
+			fmt.Fprintf(&details, "- %s", oneLine(WithoutMentions(source.What)))
+			if source.URL != "" {
+				fmt.Fprintf(&details, ": <%s>", Defuse(inAngles.Replace(source.URL)))
+			}
+			details.WriteString("\n")
+		}
+	}
+	return details.String()
+}
+
+// inAngles keeps an address whole between angle brackets.
+var inAngles = strings.NewReplacer("<", "%3C", ">", "%3E", " ", "%20")
+
+// randomMark stands beside the handle of a random pick.
+const randomMark = "🎲"
 
 // activityCells are the checks, last check and works of a candidate. Nothing
 // done is a zero, and not known is a question mark: an editor would read a
@@ -1095,9 +1135,10 @@ func activityCells(activity *check.Activity) string {
 	return fmt.Sprintf("%d | %s | %d", activity.Checks, last, activity.Works)
 }
 
-// registrationLink is a candidate's registration issue as a link, or a dash
-// when the list does not record one. The number is the list's own and was
-// checked to be digits when it was read; the repository is the settings'.
+// registrationLink is a candidate's registration issue as an icon to click, with
+// its number when pointed at, or a dash when the list does not record one. The
+// number is the list's own and was checked to be digits when it was read; the
+// repository is the settings'.
 func registrationLink(repository, number string) string {
 	if repository == "" || number == "" {
 		return "-"
@@ -1105,7 +1146,7 @@ func registrationLink(repository, number string) string {
 	// redirect.github.com is GitHub's own way to link without leaving a
 	// "mentioned this" event on the issue: asking who could check a paper must
 	// not write on the registration of everybody it names.
-	return fmt.Sprintf("[%s#%s](https://redirect.github.com/%s/issues/%s)", repository, number, repository, number)
+	return fmt.Sprintf(`[🔗](https://redirect.github.com/%s/issues/%s "registration issue %s")`, repository, number, number)
 }
 
 // WithoutMentions writes an at sign so that it cannot notify anybody.
@@ -1121,7 +1162,7 @@ func WithoutMentions(text string) string { return strings.ReplaceAll(text, "@", 
 // editor choosing between them should be told which they are reading.
 func describeShortlist(shown, matched, random int) string {
 	if shown == 0 {
-		return fmt.Sprintf("%d random codechecker%s", random, plural(random))
+		return fmt.Sprintf("%d random codechecker%s (%s)", random, plural(random), randomMark)
 	}
 	described := fmt.Sprintf("%d matching codechecker%s", shown, plural(shown))
 	if matched > shown {
@@ -1131,9 +1172,9 @@ func describeShortlist(shown, matched, random int) string {
 	case 0:
 		return described
 	case 1:
-		return described + " and 1 random one"
+		return described + " and 1 random one (" + randomMark + ")"
 	default:
-		return fmt.Sprintf("%s and %d random ones", described, random)
+		return fmt.Sprintf("%s and %d random ones (%s)", described, random, randomMark)
 	}
 }
 
@@ -1150,24 +1191,11 @@ func describeOrder(sorted, two bool) string {
 	}
 }
 
-// suggestionRow is one person in the table.
-func suggestionRow(candidate Candidate, why, lists string) string {
-	return fmt.Sprintf("| `@%s` | %s | %s | %s | %s |\n", candidate.Handle,
-		oneLine(WithoutMentions(candidate.Name)), oneLine(why),
+// suggestionRow is one person in the table, with a mark beside the handle.
+func suggestionRow(candidate Candidate, mark, lists string) string {
+	return fmt.Sprintf("| `@%s`%s | %s | %s | %s | %s |\n", candidate.Handle, mark,
+		oneLine(WithoutMentions(candidate.Name)), cmp.Or(oneLine(candidate.Why), "-"),
 		activityCells(candidate.Activity), registrationLink(lists, candidate.Registration))
-}
-
-// declares is what the table says of a random pick. It says that they are one
-// only beside matches: a table of nothing else has said it above.
-func declares(candidate Candidate, besideMatches bool) string {
-	switch {
-	case !besideMatches:
-		return cmp.Or(candidate.Why, "-")
-	case candidate.Why == "":
-		return "random"
-	default:
-		return "random · " + candidate.Why
-	}
 }
 
 // NothingToMatchOn asks for what the matches need.

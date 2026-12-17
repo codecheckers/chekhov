@@ -460,6 +460,14 @@ func (s *Services) Work(doi string) (Work, error) {
 	return work.work(), nil
 }
 
+// WorkURL is where Work asks about a DOI, as a public reply may name it.
+func (s *Services) WorkURL(doi string) string {
+	if s.crossref() {
+		return s.crossrefWorkURL(DOIIn(doi))
+	}
+	return s.openAlexWorkURL(DOIIn(doi))
+}
+
 // MetadataSource is where the bot asks what a paper is, named as a reply or a
 // report should credit it: OpenAlex unless a deployment says otherwise.
 //
@@ -650,11 +658,13 @@ func workFor(c Context, rule string) (Work, *Result) {
 // CrossrefWork alike.
 func (s *Services) crossrefWorkOf(doi string) (crossrefWork, error) {
 	var work crossrefWork
-	if err := s.getJSON(s.Crossref+"/works/"+doi, nil, &work); err != nil {
+	if err := s.getJSON(s.crossrefWorkURL(doi), nil, &work); err != nil {
 		return crossrefWork{}, fmt.Errorf("could not ask Crossref about %s: %w", doi, err)
 	}
 	return work, nil
 }
+
+func (s *Services) crossrefWorkURL(doi string) string { return s.Crossref + "/works/" + doi }
 
 // --- helpers ---------------------------------------------------------------
 

@@ -129,7 +129,7 @@ func TestSuggestionsReplyLinksTheRegistration(t *testing.T) {
 		}})
 	for _, want := range []string{
 		"| Handle | Codechecker | Declares | Checks | Last check | Works | Registration |",
-		"[a-made-up-org/lists#92](https://redirect.github.com/a-made-up-org/lists/issues/92)",
+		`| [🔗](https://redirect.github.com/a-made-up-org/lists/issues/92 "registration issue 92") |`,
 		"| R | ? | ? | ? | - |",
 	} {
 		if !strings.Contains(reply, want) {
@@ -154,8 +154,8 @@ func TestSuggestionsReplyTellsNothingDoneFromNotKnown(t *testing.T) {
 	}
 }
 
-// A random pick is told apart from a match wherever the two are in one table,
-// and a list of nothing else does not say so on every row.
+// A random pick is marked beside the handle, and the line above the table
+// says what the mark means.
 func TestSuggestionsReplySaysWhichAreRandom(t *testing.T) {
 	match := Candidate{Handle: "a-codechecker", Why: "R"}
 	picked := Candidate{Handle: "a-made-up-newcomer", Why: "Perl"}
@@ -163,16 +163,16 @@ func TestSuggestionsReplySaysWhichAreRandom(t *testing.T) {
 
 	both := SuggestionsReply(Suggestions{Considered: 9, Matched: 4, Sorted: true,
 		Candidates: []Candidate{match}, Random: []Candidate{picked, undeclared}})
-	for _, want := range []string{"1 of 4 matching codecheckers and 2 random ones, of 9 listed", "fewest checks first",
-		"| R |", "| random · Perl |", "| random |"} {
+	for _, want := range []string{"1 of 4 matching codecheckers and 2 random ones (🎲), of 9 listed", "fewest checks first",
+		"| `@a-codechecker` |  | R |", "| `@a-made-up-newcomer` 🎲 |  | Perl |", "| `@a-made-up-stranger` 🎲 |  | - |"} {
 		if !strings.Contains(both, want) {
 			t.Errorf("the combined reply lacks %q:\n%s", want, both)
 		}
 	}
 
 	random := SuggestionsReply(Suggestions{Considered: 9, Sorted: true, Random: []Candidate{picked, undeclared}})
-	if !strings.Contains(random, "2 random codecheckers, of 9 listed") || strings.Contains(random, "random ·") ||
-		!strings.Contains(random, "| - | ? |") {
+	if !strings.Contains(random, "2 random codecheckers (🎲), of 9 listed") ||
+		!strings.Contains(random, "| `@a-made-up-newcomer` 🎲 |  | Perl |") {
 		t.Errorf("the random reply reads:\n%s", random)
 	}
 
@@ -185,5 +185,45 @@ func TestSuggestionsReplySaysWhichAreRandom(t *testing.T) {
 	if matches := SuggestionsReply(Suggestions{Considered: 9, Matched: 1, Candidates: []Candidate{match}}); !strings.Contains(matches,
 		"1 matching codechecker, of 9 listed:") {
 		t.Errorf("the matches read:\n%s", matches)
+	}
+}
+
+// Below the table an editor sees what to act on; how the answer came about is
+// folded away, with the address of everything that was read.
+func TestSuggestionsReplyFoldsTheDetails(t *testing.T) {
+	full := Suggestions{Considered: 9, Matched: 2, Undistinguished: true,
+		Candidates: []Candidate{{Handle: "a-codechecker", Why: "R"}},
+		Languages:  []string{"R"},
+		LeftOut:    []LeftOut{{Handle: "a-busy-codechecker", Why: "has an open check"}},
+		Read: []Source{{What: "the text of the comment"},
+			{What: "OpenAlex, for 10.1234/a|@b", URL: "https://api.openalex.org/works?filter=doi:10.1234%2Fa"}},
+		NotChecked: []string{"Authors are not excluded."},
+		Unread:     []string{"10.1234/fake: 404"},
+	}
+	reply := SuggestionsReply(full)
+	before, rest, found := strings.Cut(reply, "\n\n<details>\n<summary>Details</summary>\n\n")
+	details, after, closed := strings.Cut(rest, "\n\n</details>\n")
+	if !found || !closed || strings.TrimSpace(after) != "" {
+		t.Fatalf("the details are not folded at the end:\n%s", reply)
+	}
+	for _, want := range []string{"share the same terms", "Authors are not excluded.", "Could not read 10.1234/fake"} {
+		if !strings.Contains(before, want) {
+			t.Errorf("%q is hidden or missing:\n%s", want, reply)
+		}
+	}
+	for _, want := range []string{"from the register", "in backticks", "Matched on languages `R`.", "Left out: `@a-busy-codechecker`",
+		"- the text of the comment\n", "<https://api.openalex.org/works?filter=doi:10.1234%2Fa>"} {
+		if !strings.Contains(details, want) {
+			t.Errorf("the details lack %q:\n%s", want, reply)
+		}
+	}
+	if strings.Contains(reply, "@b") {
+		t.Errorf("a source mentions somebody:\n%s", reply)
+	}
+
+	// With no table there is nothing for them to be below.
+	full.Candidates = nil
+	if reply := SuggestionsReply(full); strings.Contains(reply, "<details>") || !strings.Contains(reply, "Matched on") {
+		t.Errorf("without people the reply reads:\n%s", reply)
 	}
 }

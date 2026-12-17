@@ -36,13 +36,8 @@ func (s *Services) Languages(spec RepositorySpec) ([]string, error) {
 		return nil, fmt.Errorf("reading the languages of %s needs the external services", spec)
 	}
 
-	var url string
-	switch spec.Type {
-	case "github":
-		url = s.GitHub + "/repos/" + spec.Path + "/languages"
-	case "gitlab":
-		url = s.GitLab + "/api/v4/projects/" + neturl.PathEscape(spec.Path) + "/languages"
-	default:
+	url := s.LanguagesURL(spec)
+	if url == "" {
 		return nil, fmt.Errorf("%s: %w", spec, ErrNoLanguages)
 	}
 
@@ -74,4 +69,16 @@ func (s *Services) Languages(spec RepositorySpec) ([]string, error) {
 		return languages[i] < languages[j]
 	})
 	return languages, nil
+}
+
+// LanguagesURL is where Languages asks, empty for a source that counts none.
+func (s *Services) LanguagesURL(spec RepositorySpec) string {
+	switch spec.Type {
+	case "github":
+		return s.GitHub + "/repos/" + spec.Path + "/languages"
+	case "gitlab":
+		return s.GitLab + "/api/v4/projects/" + neturl.PathEscape(spec.Path) + "/languages"
+	default:
+		return ""
+	}
 }
