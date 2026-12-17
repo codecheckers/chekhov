@@ -173,6 +173,9 @@ type Finding struct {
 	// inList is what a warning says when it holds up a row of a list file,
 	// empty for one that does not: see strict.
 	inList string
+	// ecr marks a finding about the two early-career columns, which an
+	// editor's confirmation replaces.
+	ecr bool
 }
 
 // Blocks reports whether a finding holds the registration up. A failure
@@ -410,21 +413,23 @@ func form(row Row, cells []string) []Finding {
 		findings = append(findings, holdsInList(warning("The `languages` column is empty, so nobody looking for a "+
 			"codechecker for a workflow in your languages will find you.")))
 	}
+	var early []Finding
 	untilFormed, checkedFormed := ecrUntil.MatchString(row.ECRUntil), ecrChecked.MatchString(row.ECRChecked)
 	if !untilFormed {
-		findings = append(findings, failed("The `ecr_until` column, %s, is none of a month as "+
+		early = append(early, failed("The `ecr_until` column, %s, is none of a month as "+
 			"`YYYY-MM`, `open`, `expired` or `NA`.", code(row.ECRUntil)))
 	}
 	if !checkedFormed {
-		findings = append(findings, failed("The `ecr_checked` column, %s, is neither "+
+		early = append(early, failed("The `ecr_checked` column, %s, is neither "+
 			"`<YYYY-MM>;<link>` nor `NA`.", code(row.ECRChecked)))
 	}
 	if cells[8] != "" && row.Fediverse == "" {
 		findings = append(findings, notFediverse(cells[8]))
 	}
 	if untilFormed && checkedFormed {
-		findings = append(findings, ecrForm(row)...)
+		early = append(early, ecrForm(row)...)
 	}
+	findings = append(findings, aboutECR(early)...)
 	findings = append(findings, fieldsForm(row.Fields)...)
 	return append(findings, contactForm(row.Contact)...)
 }

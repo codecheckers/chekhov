@@ -45,6 +45,9 @@ var _ RowDrafts = (*github.Client)(nil)
 type rowStep struct {
 	line   string
 	turned bool
+	// found says there is a pull request of the bot's, and holds that its
+	// branch has the row as the report has it.
+	found, holds bool
 }
 
 // keepRowInStep finds the pull request open from the bot's own branch for the
@@ -68,7 +71,9 @@ func (s *Server) keepRowInStep(ctx context.Context, event mention, report regist
 	if pull.Number == 0 {
 		return rowStep{}
 	}
-	return s.stepRow(ctx, event, report, pull, true)
+	step := s.stepRow(ctx, event, report, pull, true)
+	step.found = true
+	return step
 }
 
 // stepRow keeps one open pull request adding the row in step with the
@@ -85,24 +90,25 @@ func (s *Server) stepRow(ctx context.Context, event mention, report registration
 		}
 		return rowStep{line: command.RowPullRequestBySomebodyWaits(pull.Number, pull.By)}
 	}
-	updated := false
+	updated, holds := false, false
 	if !draft && update {
 		var stop bool
 		var line string
 		if updated, line, stop = s.updateRow(ctx, event, report.Row, pull); stop {
 			return rowStep{line: line}
 		}
+		holds = true
 	}
 	switch {
 	case pull.Draft != draft:
 		line, done := s.turnRowPullRequest(ctx, event, pull.Number, draft)
-		return rowStep{line: line, turned: done}
+		return rowStep{line: line, turned: done, holds: holds}
 	case draft:
 		return rowStep{line: command.RowPullRequestWaits(pull.Number)}
 	case updated:
-		return rowStep{line: command.RowPullRequestUpdated(pull.Number)}
+		return rowStep{line: command.RowPullRequestUpdated(pull.Number), holds: holds}
 	}
-	return rowStep{}
+	return rowStep{holds: holds}
 }
 
 // rowProposal is the row a pull request adds, with what is said about it:

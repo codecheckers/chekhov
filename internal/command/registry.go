@@ -85,6 +85,9 @@ type Definition struct {
 	// no check, so each listing shows only its own, and a command asked in
 	// the wrong place is told where it belongs.
 	Lists bool
+	// In says where a command of the lists belongs, when that is neither any
+	// issue nor a registration: see Where.
+	In string
 	// AnyListsIssue says a command of the lists is answered on any issue
 	// there: it opens a registration rather than answering one. The others
 	// need an issue labelled as a registration.
@@ -477,6 +480,16 @@ var registry = []Definition{
 		Roles:   Roles{RoleEditor},
 		Lists:   true,
 	},
+	{
+		Name:          ECRConfirm,
+		Summary:       "Record that you checked somebody's early-career date, with the link you checked it against",
+		Usage:         "ecr confirm [<YYYY-MM|open|expired>] <source link>",
+		Group:         GroupLists,
+		Roles:         Roles{RoleEditor},
+		Lists:         true,
+		AnyListsIssue: true,
+		In:            "a registration issue or a pull request",
+	},
 }
 
 // groupAliases are other words for a command and everything under it:
@@ -554,6 +567,9 @@ func (d Definition) Who() string {
 // Where says which issues of the lists a command of the lists is answered in,
 // as the help page and the replies naming such a command say it.
 func (d Definition) Where() string {
+	if d.In != "" {
+		return d.In
+	}
 	if d.AnyListsIssue {
 		return "any issue"
 	}

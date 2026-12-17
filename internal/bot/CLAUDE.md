@@ -51,6 +51,10 @@ usage - which the platform reads as a crash loop.
   opened or pushed to, the bot's own included, it is answered with one comment
   about the rows. No command runs, so no gate; the files are data, read through
   the API, and nothing of the branch is ever run.
+- **`ecr_checked` is an editor's** (`ecr.go`): `include` never writes it on its
+  own. `ecr confirm` leaves a signed record on the registration, which
+  `checkRegistration` puts over the registrant's cells - so that a branch
+  written from the registration again does not undo it.
 - **Then who may ask** (`gate.go`), once per comment, in `actEach` and
   `Preview`: cheapest first - the event's opener and assignees (not on a pull
   request), the cached teams, one request about the organisation, then the

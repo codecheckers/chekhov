@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.74.0] - 2026-12-17
+
+### Added
+
+- `ecr confirm` records that an editor checked an early-career date, with the
+  link it was checked against, and `include` writes it to the row (#49).
+
 ## [0.73.0] - 2026-12-17
 
 ### Added

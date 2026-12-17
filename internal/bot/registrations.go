@@ -53,7 +53,17 @@ func (s *Server) checkRegistration(ctx context.Context, event mention) (report r
 	if err != nil {
 		return registration.Report{}, inComment, command.RegistrationUnread(whyNot(err))
 	}
-	return registration.Check(ctx, text, s.registrationWorld(who)), inComment, ""
+	report = registration.Check(ctx, text, s.registrationWorld(who))
+	// An editor's `ecr confirm` stands for what the registrant wrote, here
+	// where `include`, `include check` and the sweep all look.
+	ecr, confirmed, err := s.confirmedECR(ctx, event, report.Row.Login())
+	if err != nil {
+		return registration.Report{}, inComment, command.RegistrationUnread(whyNot(err))
+	}
+	if confirmed {
+		report.Confirm(ecr)
+	}
+	return report, inComment, ""
 }
 
 // registrantOf is who a registration is for and the text its row is in: the

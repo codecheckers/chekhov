@@ -77,6 +77,20 @@ type RowReport struct {
 	Findings []Finding
 }
 
+// ChangedRows are the rows of one list file that base does not have, by
+// column name.
+func ChangedRows(file, head, base string) ([]map[string]string, error) {
+	_, rows, err := readList(file, head)
+	if err != nil {
+		return nil, err
+	}
+	var changed []map[string]string
+	for _, row := range newRows(file, rows, map[string]string{file: base}) {
+		changed = append(changed, row.values)
+	}
+	return changed, nil
+}
+
 // CheckedRows is how many rows the reports looked at.
 func CheckedRows(reports []FileReport) int {
 	rows := 0
@@ -348,7 +362,7 @@ func checkRow(ctx context.Context, row listRow, all []listRow, world ListWorld) 
 				findings = append(findings, failed("The %s column has an empty item: a comma too many.", code(column)))
 			}
 		}
-		findings = append(findings, checkedInTheFuture(v["ecr_checked"], world)...)
+		findings = append(findings, aboutECR(checkedInTheFuture(v["ecr_checked"], world))...)
 		if number := v[RegistrationColumn]; number != "" {
 			if n, err := strconv.Atoi(number); err != nil || n <= 0 {
 				findings = append(findings, failed("The `registration` column, %s, is not the number of an issue.", code(number)))
@@ -465,7 +479,7 @@ func contradictions(row listRow, all []listRow) []Finding {
 func strict(findings []Finding) []Finding {
 	for i, found := range findings {
 		if found.inList != "" {
-			findings[i] = Finding{Outcome: Failed, Text: found.inList}
+			findings[i] = Finding{Outcome: Failed, Text: found.inList, ecr: found.ecr}
 			continue
 		}
 		findings[i].Text = strings.Replace(found.Text, holdsNothingUp, "This does not block the change; ", 1)

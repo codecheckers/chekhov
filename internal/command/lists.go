@@ -2,6 +2,7 @@ package command
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/codecheckers/chekhov/internal/registration"
@@ -22,6 +23,7 @@ func ListsPullUnread(why string) string {
 // need: the job summary of the check in the lists' own repository.
 func ListsReport(reports []registration.FileReport) string {
 	rows := registration.CheckedRows(reports)
+	early := false
 	var out strings.Builder
 	switch passes := registration.Passes(reports); {
 	case passes && rows == 0:
@@ -48,7 +50,14 @@ func ListsReport(reports []registration.FileReport) string {
 			}
 			out.WriteString("\n\n")
 			writeFindings(&out, row.Findings)
+			early = early || slices.ContainsFunc(row.Findings, func(f registration.Finding) bool {
+				return f.AboutECR() && f.Blocks()
+			})
 		}
+	}
+	if early {
+		fmt.Fprintf(&out, "\nAn editor who has checked an early-career date can record it with a comment "+
+			"on the pull request: %s\n", ECRConfirmUsage)
 	}
 	return out.String()
 }

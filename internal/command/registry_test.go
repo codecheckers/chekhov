@@ -723,7 +723,7 @@ func TestTheGroupsFollowACheckThroughItsLife(t *testing.T) {
 		GroupRoles:        {Assign, Remove, ListRoles, Allowlist, AllowlistAdd, AllowlistRemove},
 		GroupCertificates: {Certificate, CertificateNext, CertificateSet, Repository, RepositorySet, Venue, VenueSet},
 		GroupUpkeep:       {RecordAccept, Nudge, TeamsRefresh, Log, LogSweep},
-		GroupLists:        {IncludeCheck, IncludeOpen, Include},
+		GroupLists:        {IncludeCheck, IncludeOpen, Include, ECRConfirm},
 	}
 	shown := 0
 	for _, group := range order {

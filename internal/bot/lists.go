@@ -82,6 +82,8 @@ func (s *Server) answerOnLists(ctx context.Context, event mention, parsed comman
 	// every opened registration needs no team read.
 	case !definition.Permits(nil) && !definition.Permits(s.standingRoles(ctx, event)):
 		return said(definition.Refusal())
+	case parsed.Name == command.ECRConfirm:
+		return s.confirmECR(ctx, event, parsed)
 	case parsed.Name == command.IncludeOpen:
 		return s.invite(ctx, event, parsed, true)
 	case parsed.Name == command.Include && len(parsed.Args) > 0:

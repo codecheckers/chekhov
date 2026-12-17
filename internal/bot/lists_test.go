@@ -214,7 +214,9 @@ func TestTheReplyOnTheListsNamesTheirCommands(t *testing.T) {
 	want := "On `" + testLists + "` the following commands are supported:\n\n" +
 		"- `@chekhovbot include check`, in a registration issue, for anyone I take commands from\n" +
 		"- `@chekhovbot include open @handle`, in any issue, for editors\n" +
-		"- `@chekhovbot include`, in a registration issue, for editors\n\n" +
+		"- `@chekhovbot include`, in a registration issue, for editors\n" +
+		"- `@chekhovbot ecr confirm [<YYYY-MM|open|expired>] <source link>`, in a registration issue or a pull " +
+		"request, for editors\n\n" +
 		"All other commands are for the checks on `codecheckers/testing-dev-register`.\n"
 	if reply != want {
 		t.Errorf("got:\n%s\nwant:\n%s", reply, want)

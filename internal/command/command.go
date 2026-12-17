@@ -134,6 +134,8 @@ const (
 	// Include adds a registered codechecker: the pull request adding their
 	// row to the list, and the team once they are in the organisation (#49).
 	Include Name = "include"
+	// ECRConfirm records that an editor checked an early-career date.
+	ECRConfirm Name = "ecr confirm"
 	// IncludeOpen opens a registration for somebody, asking for their row
 	// (#49): what the sweep does when somebody an `assign` asked the owners
 	// for accepts, for an editor to ask by hand on the lists. For somebody

@@ -98,6 +98,12 @@ type Report struct {
 	// InTeam says the registrant is in the codecheckers team already, so
 	// being listed is all that is left.
 	InTeam bool
+	// NotTheirs says the row names somebody else than opened the issue: it
+	// is nobody's registration.
+	NotTheirs bool
+	// WroteECRUntil is `ecr_until` as the registrant wrote it, whatever an
+	// editor has confirmed since.
+	WroteECRUntil string
 }
 
 // Complete reports whether a row was found and nothing holds it up.
@@ -129,7 +135,7 @@ func (r Report) Blocking() []Finding {
 // Check reads a registration issue and checks the row against the world.
 func Check(ctx context.Context, body string, world World) Report {
 	row, findings := Parse(body)
-	report := Report{Row: row, Findings: findings}
+	report := Report{Row: row, Findings: findings, WroteECRUntil: row.ECRUntil}
 	if row == (Row{}) {
 		return report
 	}
@@ -140,6 +146,7 @@ func Check(ctx context.Context, body string, world World) Report {
 		// Nothing more is looked up: whether somebody else is in the team or
 		// on a list is not this issue's business, and a reply that said so
 		// would answer for anybody whose handle a stranger typed.
+		report.NotTheirs = true
 		report.Findings = append(report.Findings, failed("The row names %s, and this issue was "+
 			"opened by %s. A registration is for the person who opens it: please put your own "+
 			"handle in the row.", code(row.Handle), code("@"+author)))

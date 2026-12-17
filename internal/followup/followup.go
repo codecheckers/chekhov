@@ -80,6 +80,11 @@ const (
 	// once, Told, when no `include` has left its record two days on. See
 	// codecheckers/chekhov#49.
 	KindReady = "registration-ready"
+	// KindECR is an editor's `ecr confirm` on a registration: the subject is
+	// the registrant, By the editor, ECRUntil and ECRChecked what the row is
+	// to say. Written settled: nothing resumes it, and every later look at
+	// the registration reads it instead of what the registrant wrote.
+	KindECR = "ecr-confirmed"
 )
 
 // outlivesTheCheck are the kinds still due after the check's issue is closed:
@@ -148,6 +153,9 @@ type Record struct {
 	// when the reminder comes. Inside the signature, so that the words
 	// somebody is reminded of are the words that were written.
 	Note string `json:"note,omitempty"`
+	// ECRUntil and ECRChecked are the two cells an editor confirmed.
+	ECRUntil   string `json:"ecr_until,omitempty"`
+	ECRChecked string `json:"ecr_checked,omitempty"`
 	// Settled says the thing is done and has been said to be done. Most kinds
 	// need no such mark, because a handler that finds the world in order
 	// says nothing; a kind that confirms the end out loud needs one, or it

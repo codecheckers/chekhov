@@ -1,6 +1,6 @@
 # Plan: check pull requests on the codechecker lists
 
-Status, 2026-12-17: steps 1 and 2 implemented; step 3 follows.
+Status, 2026-12-17: all three steps implemented; none live yet.
 
 ## Goal
 
@@ -79,7 +79,8 @@ out when a rule is wrong about somebody, a name above all.
 - A `pull_request` delivery (`opened`, `synchronize`, `reopened`) for the lists
   repository; the files are read through the API at the head and at the merge
   base, and treated as data.
-- One comment per pull request, rewritten on each push.
+- One comment per pull request, rewritten on each push; a push that cannot be
+  read replaces the verdict about the one before.
 - Needs `pull_request` added to the lists repository's webhook, which sends only
   `issues` and `issue_comment` today.
 
@@ -88,8 +89,10 @@ out when a rule is wrong about somebody, a name above all.
 - `@chekhovbot ecr confirm [<YYYY-MM|open|expired>] <source link>`, editors.
 - Sets `ecr_checked` to `<this month>;<link>`, and `ecr_until` when given.
 - Kept in a signed record on the registration issue, so that the next `include`
-  or sweep does not undo it; committed to the bot's own pull request.
-- Where the bot may not write, it replies with the corrected line.
+  or sweep does not undo it; then committed to the bot's own pull request.
+- Where the bot does not write the row, it says so and gives the two values.
+- A share link is refused as a source: the source is public. So is a row that
+  names somebody else than opened the registration.
 
 ## Not verified
 
