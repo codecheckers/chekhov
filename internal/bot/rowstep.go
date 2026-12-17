@@ -48,6 +48,8 @@ type rowStep struct {
 	// found says there is a pull request of the bot's, and holds that its
 	// branch has the row as the report has it.
 	found, holds bool
+	// theirs says the row is somebody else's to write, now and later.
+	theirs bool
 }
 
 // keepRowInStep finds the pull request open from the bot's own branch for the
@@ -86,16 +88,17 @@ func (s *Server) stepRow(ctx context.Context, event mention, report registration
 	draft := !report.Includable()
 	if pull.By != "" {
 		if !draft {
-			return rowStep{}
+			return rowStep{theirs: true}
 		}
-		return rowStep{line: command.RowPullRequestBySomebodyWaits(pull.Number, pull.By)}
+		return rowStep{line: command.RowPullRequestBySomebodyWaits(pull.Number, pull.By), theirs: true}
 	}
 	updated, holds := false, false
 	if !draft && update {
 		var stop bool
 		var line string
-		if updated, line, stop = s.updateRow(ctx, event, report.Row, pull); stop {
-			return rowStep{line: line}
+		var theirs bool
+		if updated, line, theirs, stop = s.updateRow(ctx, event, report.Row, pull); stop {
+			return rowStep{line: line, theirs: theirs}
 		}
 		holds = true
 	}
@@ -151,24 +154,24 @@ func cellProposal(row registration.Row, issue int, by string) github.RowProposal
 // strength of a row the bot did not write. A row merged meanwhile leaves
 // nothing to say.
 func (s *Server) updateRow(ctx context.Context, event mention, row registration.Row,
-	pull github.RowPullRequest) (updated bool, line string, stop bool) {
+	pull github.RowPullRequest) (updated bool, line string, theirs, stop bool) {
 	writer, ok := s.Lists.(Registering)
 	if !ok {
-		return false, "", false
+		return false, "", false, false
 	}
 	proposed, err := writer.ProposeRow(ctx, event.Repository, rowProposal(row, event.Issue, pull.Body))
 	switch {
 	case errors.Is(err, github.ErrBranchNotOurs):
 		return false, strings.TrimSpace(strings.TrimPrefix(command.ListBranchWorkedOn(pull.Branch, pull.Number), "- ")),
-			true
+			true, true
 	case errors.Is(err, github.ErrRowExists):
-		return false, "", true
+		return false, "", true, true
 	case err != nil:
 		s.Logger.Warn("could not bring the list pull request up to date", "repository", event.Repository, "issue", event.Issue, "error", err)
 		return false, command.NotDone(fmt.Sprintf("bring #%d, the pull request adding your row, up to date",
-			pull.Number), whyNot(err)), true
+			pull.Number), whyNot(err)), false, true
 	}
-	return !proposed.Unchanged, "", false
+	return !proposed.Unchanged, "", false, false
 }
 
 // turnRowPullRequest makes the bot's own pull request a draft or ready for

@@ -86,6 +86,9 @@ func ChangedRows(file, head, base string) ([]map[string]string, error) {
 	}
 	var changed []map[string]string
 	for _, row := range newRows(file, rows, map[string]string{file: base}) {
+		for column, value := range row.values {
+			row.values[column] = strings.TrimSpace(value)
+		}
 		changed = append(changed, row.values)
 	}
 	return changed, nil
@@ -125,6 +128,9 @@ type listRow struct {
 	// held a line break or another control character.
 	values map[string]string
 	broken []string
+	// onlyRegistration says all that changed is an empty `registration` cell
+	// filled in, so the rest of the row is not this change's to answer for.
+	onlyRegistration bool
 }
 
 func (r listRow) handle() string { return strings.ToLower(login(r.values["handle"])) }
@@ -260,13 +266,20 @@ func CheckLists(ctx context.Context, head, base map[string]string, world ListWor
 			continue
 		}
 		report := FileReport{File: file}
+		before, was := base[file]
 		header, rows, err := readList(file, text)
 		if err != nil {
 			report.Findings = []Finding{failed("I could not read the file as CSV (%s).", err)}
 		} else {
 			report.Findings = append(headerProblems(file, header), droppedColumns(file, header, base)...)
 		}
-		if len(report.Findings) == 0 {
+		readable := len(report.Findings) == 0
+		// A file this change does not touch is not failed for what was
+		// wrong with it already.
+		if was && before == text {
+			report.Findings = nil
+		}
+		if readable {
 			all = append(all, rows...)
 			changed[file] = newRows(file, rows, base)
 		}
@@ -278,7 +291,8 @@ func CheckLists(ctx context.Context, head, base map[string]string, world ListWor
 	}
 	for i := range reports {
 		file := reports[i].File
-		if total > mostRows {
+		// The limit is for a change, whose rows whoever opened it chose.
+		if base != nil && total > mostRows {
 			if len(changed[file]) > 0 {
 				reports[i].Findings = []Finding{finding(NotChecked, "%d rows of the lists are new or "+
 					"changed, more than the %d I check at once.", total, mostRows)}
@@ -312,13 +326,41 @@ func newRows(file string, rows []listRow, base map[string]string) []listRow {
 		}
 		added = append(added, row)
 	}
+	// What is left of the base once the unchanged rows have taken theirs: a
+	// row that is one of these but for its registration only had that filled.
+	for i, row := range added {
+		if row.values[RegistrationColumn] == "" {
+			continue
+		}
+		without := row
+		without.cells = slices.Clone(row.cells)
+		if at := slices.Index(row.header, RegistrationColumn); at >= 0 && at < len(without.cells) {
+			without.cells[at] = ""
+		}
+		if key := without.identity(); had[key] > 0 {
+			had[key]--
+			added[i].onlyRegistration = true
+		}
+	}
 	return added
+}
+
+// registrationNumber is what is wrong with a `registration` cell.
+func registrationNumber(number string) []Finding {
+	if n, err := strconv.Atoi(number); number != "" && (err != nil || n <= 0) {
+		return []Finding{failed("The `registration` column, %s, is not the number of an issue.", code(number))}
+	}
+	return nil
 }
 
 func checkRow(ctx context.Context, row listRow, all []listRow, world ListWorld) RowReport {
 	report := RowReport{Line: row.line, Handle: strings.TrimSpace(row.values["handle"])}
 	if len(row.cells) != len(row.header) {
 		report.Findings = []Finding{failed("The row has %d fields, and the header has %d.", len(row.cells), len(row.header))}
+		return report
+	}
+	if row.onlyRegistration {
+		report.Findings = registrationNumber(row.values[RegistrationColumn])
 		return report
 	}
 	var findings []Finding
@@ -363,11 +405,7 @@ func checkRow(ctx context.Context, row listRow, all []listRow, world ListWorld) 
 			}
 		}
 		findings = append(findings, aboutECR(checkedInTheFuture(v["ecr_checked"], world))...)
-		if number := v[RegistrationColumn]; number != "" {
-			if n, err := strconv.Atoi(number); err != nil || n <= 0 {
-				findings = append(findings, failed("The `registration` column, %s, is not the number of an issue.", code(number)))
-			}
-		}
+		findings = append(findings, registrationNumber(v[RegistrationColumn])...)
 		contact, profile := orcid(ctx, registrant, World{ORCID: world.ORCID})
 		findings = append(findings, contact...)
 		if profile != nil {

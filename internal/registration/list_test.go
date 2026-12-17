@@ -307,3 +307,51 @@ func TestAWarningOnARowSpeaksOfTheChange(t *testing.T) {
 		t.Errorf("got %q", rest)
 	}
 }
+
+// A pull request that only records where an old row came from is not asked to
+// put the rest of it in order.
+func TestFillingInTheRegistrationDoesNotReopenAnOldRow(t *testing.T) {
+	old := strings.Replace(validRow, `"psychoceramics, cracked pots"`, "", 1)
+	for name, c := range map[string]struct {
+		number string
+		passes bool
+	}{"a number": {"12", true}, "not a number": {"twelve", false}} {
+		reports := CheckLists(context.Background(), listsWith(old+","+c.number+"\n", "", ""),
+			listsWith(old+",\n", "", ""), listWorld())
+		if Passes(reports) != c.passes {
+			blocking, _ := said(reports)
+			t.Errorf("%s: passes = %v, %q", name, Passes(reports), blocking)
+		}
+	}
+}
+
+func TestAFileWrongAlreadyDoesNotFailAChangeElsewhere(t *testing.T) {
+	head, base := listsWith(goodListRow, "", ""), listsWith("", "", "")
+	head["agile-codecheckers.csv"], base["agile-codecheckers.csv"] = "name,oops\n", "name,oops\n"
+	if reports := CheckLists(context.Background(), head, base, listWorld()); !Passes(reports) {
+		blocking, _ := said(reports)
+		t.Errorf("held up by %q", blocking)
+	}
+	if Passes(CheckLists(context.Background(), head, nil, listWorld())) {
+		t.Error("a check of every row passes a file it cannot read")
+	}
+}
+
+func TestEveryRowCanBeCheckedAtOnce(t *testing.T) {
+	var rows strings.Builder
+	for i := range mostRows + 1 {
+		fmt.Fprintf(&rows, "Made Up %d,@made-up-%d,NA,Nowhere,\n", i, i)
+	}
+	reports := CheckLists(context.Background(), listsWith("", rows.String(), ""), nil, listWorld())
+	if checked := CheckedRows(reports); checked != mostRows+1 {
+		t.Errorf("checked %d rows", checked)
+	}
+}
+
+func TestChangedRowsAreTrimmed(t *testing.T) {
+	rows, err := ChangedRows("codecheckers.csv", codecheckersHeader+strings.Replace(goodListRow, ",expired,", ", expired ,", 1),
+		codecheckersHeader)
+	if err != nil || len(rows) != 1 || rows[0]["ecr_until"] != "expired" {
+		t.Errorf("rows = %q, %v", rows, err)
+	}
+}

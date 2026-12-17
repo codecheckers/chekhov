@@ -21,6 +21,8 @@ type pullLists struct {
 	edits  []string
 	// unreadable is GitHub refusing the files.
 	unreadable error
+	// refuseOnce is GitHub refusing the next edit.
+	refuseOnce error
 }
 
 func (p *pullLists) PullRequestFiles(_ context.Context, _ string, _ int, _ []string) (github.PullChange, error) {
@@ -40,6 +42,10 @@ func (p *pullLists) Comments(_ context.Context, _ string, _ int) ([]github.Comme
 func (p *pullLists) EditReply(_ context.Context, _ string, id int64, body string) error {
 	p.recorder.mu.Lock()
 	defer p.recorder.mu.Unlock()
+	if err := p.refuseOnce; err != nil {
+		p.refuseOnce = nil
+		return err
+	}
 	p.recorder.comments[id-1].Body = body
 	p.edits = append(p.edits, body)
 	return nil
@@ -175,5 +181,18 @@ func TestARowCannotWriteARecordIntoTheComment(t *testing.T) {
 	if rest := strings.TrimPrefix(lists.last(), listsCheckMarker); slices.ContainsFunc(
 		[]string{"<!-- chekhov:followup"}, func(m string) bool { return strings.Contains(rest, m) }) {
 		t.Errorf("a marker went through:\n%s", rest)
+	}
+}
+
+// Whatever stops the newer verdict reaching the comment, the older one does
+// not stay.
+func TestAVerdictThatCannotBeWrittenReplacesTheOldOne(t *testing.T) {
+	server, lists := pullRequestServer(t, sourced)
+	pushed(t, server, "opened")
+	lists.refuseOnce = errors.New("made-up outage")
+	lists.change.Head["codecheckers.csv"] = listHeader + unsourced
+	pushed(t, server, "synchronize")
+	if !strings.Contains(lists.last(), "could not check the latest push") {
+		t.Errorf("the comment:\n%s", lists.last())
 	}
 }

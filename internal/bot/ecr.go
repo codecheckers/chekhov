@@ -34,6 +34,17 @@ func (s *Server) confirmedECR(ctx context.Context, event mention, login string) 
 		return registration.ECR{}, false, errors.New(thread.unread[0])
 	}
 	record, found := thread.newestAbout(followup.Record{Kind: followup.KindECR, Subject: strings.ToLower(login)})
+	if !found {
+		// A confirmation that is there and cannot be read is not none.
+		for _, comment := range thread.comments {
+			if !strings.EqualFold(comment.Author, s.Settings.BotUser()) || !strings.Contains(comment.Body, followup.KindECR) {
+				continue
+			}
+			if _, err := followup.Parse(comment.Body, event.check(), s.signer()); err != nil && err != followup.ErrNoRecord {
+				return registration.ECR{}, false, err
+			}
+		}
+	}
 	return registration.ECR{Until: record.ECRUntil, Checked: record.ECRChecked}, found, nil
 }
 
@@ -80,10 +91,15 @@ func (s *Server) confirmECR(ctx context.Context, event mention, parsed command.C
 		return answered{}
 	}
 	out := paragraphs(step.line)
-	// A row there already, or a pull request the bot could not write: the
-	// values are the editor's to put there. Without either, `include` will.
-	if !step.holds && (step.found || report.Listed()) {
+	// A row there already, or one somebody else writes: the values are the
+	// editor's to put there. A pull request of the bot's gets them later, and
+	// without one `include` writes them.
+	switch {
+	case step.holds:
+	case step.theirs || report.Listed():
 		out += command.ECRByHand()
+	case step.found:
+		out += command.ECRLater()
 	}
 	return said(out)
 }
@@ -187,8 +203,12 @@ func (s *Server) confirmOnPull(ctx context.Context, event mention, until, source
 	if step.line != "" {
 		reply += "\n" + step.line + "\n"
 	}
-	if !step.holds {
+	switch {
+	case step.holds:
+	case step.theirs || report.Listed():
 		reply += command.ECRByHand()
+	default:
+		reply += command.ECRLater()
 	}
 	return said(reply)
 }

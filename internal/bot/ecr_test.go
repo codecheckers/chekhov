@@ -228,3 +228,35 @@ func TestEcrConfirmOnAPullRequestSaysWhatIsInTheWay(t *testing.T) {
 		}
 	}
 }
+
+// A draft the bot will write to later is not one to commit to: a commit of
+// somebody else's would stop it being the bot's.
+func TestEcrConfirmOnADraftDoesNotAskForTheRowByHand(t *testing.T) {
+	server, lists := ecrServer(t)
+	lists.pending = 122
+	row := strings.Replace(registrationRow, "see ORCID page", "", 1)
+	eventType, payload := registrationEvent(testLists, row, "@chekhovbot ecr confirm "+ecrSource, "nuest", "registration")
+	deliverEvent(t, server, eventType, payload)
+	says(t, lists.last(), "I will write it")
+	if strings.Contains(lists.last(), "please put the two values") {
+		t.Errorf("asked for by hand:\n%s", lists.last())
+	}
+}
+
+// A record that was edited is not read, and going on without it would put the
+// registrant's cells back over the editor's.
+func TestIncludeDoesNotGoOnPastAConfirmationItCannotRead(t *testing.T) {
+	server, lists := ecrServer(t)
+	reply := commented(t, server, lists, "@chekhovbot ecr confirm "+ecrSource, "nuest")
+	lists.thread[len(lists.thread)-1].Body = strings.Replace(reply, ecrSource, ecrSource+"-edited", 1)
+	commented(t, server, lists, "@chekhovbot include", "nuest")
+	if len(lists.proposed) != 0 {
+		t.Errorf("proposed %+v", lists.proposed)
+	}
+}
+
+func TestAReplySaysWhenTheDateIsTheEditorsAndNotTheRows(t *testing.T) {
+	server, lists := ecrServer(t)
+	commented(t, server, lists, "@chekhovbot ecr confirm open "+ecrSource, "nuest")
+	says(t, commented(t, server, lists, "@chekhovbot include check", "nuest"), "an editor confirmed", "`expired`")
+}

@@ -2,12 +2,12 @@ package bot
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"maps"
 	"net/http"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/codecheckers/chekhov/internal/command"
 	"github.com/codecheckers/chekhov/internal/github"
@@ -66,22 +66,29 @@ func (s *Server) checkListPull(reader PullReading, event mention) {
 
 	ctx, cancel := context.WithTimeout(context.Background(), commandTimeout)
 	defer cancel()
-	if err := s.commentOnListPull(ctx, reader, event); err != nil {
-		s.Logger.Error("a pull request on the lists was not checked", "repository", event.Repository,
-			"issue", event.Issue, "error", err)
+	err := s.commentOnListPull(ctx, reader, event)
+	if err == nil {
+		return
+	}
+	s.Logger.Error("a pull request on the lists was not checked", "repository", event.Repository,
+		"issue", event.Issue, "error", err)
+	// An earlier verdict must not read as one about this push.
+	ctx, cancel = commentContext(ctx)
+	defer cancel()
+	own, unread := s.ownListsComment(ctx, reader, event)
+	if unread == nil && own != 0 {
+		unread = reader.EditReply(ctx, event.Repository, own, listsCheckMarker+"\n"+command.ListsPullUnread(whyNot(err)))
+	}
+	if unread != nil {
+		s.Logger.Error("an earlier verdict on a pull request stays", "repository", event.Repository,
+			"issue", event.Issue, "error", unread)
 	}
 }
 
 func (s *Server) commentOnListPull(ctx context.Context, reader PullReading, event mention) error {
 	change, err := reader.PullRequestFiles(ctx, event.Repository, event.Issue, registration.ListNames)
 	if err != nil {
-		// An earlier verdict must not read as one about this push.
-		own, unread := s.ownListsComment(ctx, reader, event)
-		if unread != nil || own == 0 {
-			return err
-		}
-		return errors.Join(err, reader.EditReply(ctx, event.Repository, own,
-			listsCheckMarker+"\n"+command.ListsPullUnread(whyNot(err))))
+		return err
 	}
 	if !change.Open {
 		return nil
@@ -90,6 +97,9 @@ func (s *Server) commentOnListPull(ctx context.Context, reader PullReading, even
 	reports := registration.CheckLists(ctx, change.Head, change.Base,
 		registration.ListWorld{ORCID: services.ORCIDProfile, Login: services.GitHubLogin})
 
+	// The lookups may have used up the time; saying what they found may not.
+	ctx, cancel := commentContext(ctx)
+	defer cancel()
 	own, err := s.ownListsComment(ctx, reader, event)
 	if err != nil {
 		return err
@@ -108,6 +118,11 @@ func (s *Server) commentOnListPull(ctx context.Context, reader PullReading, even
 	}
 	_, err = s.Lists.Comment(ctx, event.Repository, event.Issue, body)
 	return err
+}
+
+// commentContext is time of its own for the comment.
+func commentContext(ctx context.Context) (context.Context, context.CancelFunc) {
+	return context.WithTimeout(context.WithoutCancel(ctx), time.Minute)
 }
 
 // ownListsComment is the bot's comment about the rows on a pull request, 0 for

@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.74.2] - 2026-12-17
+
+### Fixed
+
+- Filling in the `registration` cell of a listed row, or a list that was wrong
+  already and is not touched, no longer fails the lists check (#49).
+- `lists check` without `--base` checks every row, however many there are (#49).
+- `ecr confirm` no longer asks for the row to be written by hand when the bot
+  will write it, and a confirmation that cannot be read, or differs from the
+  row, is said (#49).
+- The comment on a pull request no longer keeps an earlier verdict when a later
+  push could not be checked or answered (#49).
+
 ## [0.74.1] - 2026-12-17
 
 ### Changed

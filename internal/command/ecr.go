@@ -39,6 +39,11 @@ func ECRByHand() string {
 	return "\nI do not write to that row myself: please put the two values in it.\n"
 }
 
+// ECRLater follows ECRConfirmed where the bot writes the row, but not yet.
+func ECRLater() string {
+	return "\nI have recorded it, and I will write it to the pull request at a later look at the registration.\n"
+}
+
 // ECRRecordedFor opens the record on the registration, when the date was
 // confirmed on the pull request.
 func ECRRecordedFor(editor string, pull int) string {
