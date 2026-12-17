@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.68.0] - 2026-12-17
+
+### Added
+
+- `codecheckers suggest` shows how many checks each suggested codechecker has
+  conducted, when the last one was, and how many checked works they are an
+  author of, from the register (#79).
+
 ## [0.67.1] - 2026-12-17
 
 ### Changed

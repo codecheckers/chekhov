@@ -126,10 +126,21 @@ func (s *Server) suggestCodecheckers(ctx context.Context, event mention, parsed 
 		Undistinguished: ranking.Undistinguished,
 		ListsRepository: s.Settings.ListsRepository(),
 	}
-	for _, candidate := range ranking.Suggested {
+	// Asked only now, about the few people shown, and after the ranking: the
+	// figures are for the editor to weigh, and decide nothing here.
+	pages := make([]string, len(ranking.Suggested))
+	for i, candidate := range ranking.Suggested {
+		pages[i] = s.Settings.PersonURL(candidate.ORCID)
+	}
+	for i, person := range services.Activities(pages...) {
+		candidate := ranking.Suggested[i]
+		if person.Err != nil {
+			reply.Unread = append(reply.Unread,
+				fmt.Sprintf("the register's page of `@%s`: %s", candidate.Handle, person.Err))
+		}
 		reply.Candidates = append(reply.Candidates, command.Candidate{
 			Handle: candidate.Handle, Name: candidate.Name, Why: candidate.Why(),
-			Registration: candidate.Registration,
+			Registration: candidate.Registration, Activity: person.Activity,
 		})
 	}
 	for _, out := range ranking.LeftOut {

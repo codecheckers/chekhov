@@ -2,14 +2,17 @@ package bot
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 	"regexp"
 	"strings"
+	"sync/atomic"
 	"testing"
 
 	"github.com/codecheckers/chekhov/internal/check"
 	"github.com/codecheckers/chekhov/internal/command"
 	"github.com/codecheckers/chekhov/internal/github"
+	"github.com/codecheckers/chekhov/internal/suggest"
 	"github.com/codecheckers/chekhov/internal/testserver"
 )
 
@@ -35,6 +38,7 @@ func listing(t *testing.T, server *Server) *testserver.Server {
 	stub.JSON("/github/repos/codecheckers/demo/languages", `{"R": 900}`)
 
 	server.Settings.Chekhov.Env.CodecheckerLists = []string{stub.At(listPath), stub.At(institutionPath)}
+	server.Settings.Chekhov.Env.Persons = stub.At("/persons/{orcid}/")
 	server.Services = &check.Services{Access: check.Access{
 		HTTP:     stub.Client(),
 		Register: server.Settings.TargetRepository(),
@@ -343,4 +347,69 @@ func TestSuggestLinksTheRegistrationTheListRecords(t *testing.T) {
 	if !strings.Contains(reply, want) {
 		t.Errorf("the registration in the list is not linked (%q):\n%s", want, reply)
 	}
+}
+
+// The figures are the register's, and say nothing about the order: the
+// shortlist is what it was before they were there.
+func TestSuggestShowsWhatTheRegisterSaysAboutAPerson(t *testing.T) {
+	server, _ := testServer(t)
+	stub := listing(t, server)
+	before := answer(t, server, command.CodecheckersSuggest, []string{"codecheckers/demo"}, "")
+	if !strings.Contains(before, "| R | 0 | - | 0 |") {
+		t.Errorf("somebody without a page is not shown with nothing done:\n%s", before)
+	}
+
+	stub.JSON("/persons/0000-0000-0000-0002/register.json",
+		`[{"Certificate ID": "1970-001", "Work reference": "a", "Check date": "1970-03-01", "Role": "codechecker"},
+		  {"Certificate ID": "1970-002", "Work reference": "b", "Check date": "1970-06-01", "Role": "author"}]`)
+	server.Services = server.Services.Fresh()
+	after := answer(t, server, command.CodecheckersSuggest, []string{"codecheckers/demo"}, "")
+	if !strings.Contains(after, "| R | 1 | 1970-03-01 | 1 |") {
+		t.Errorf("the register's figures are not shown:\n%s", after)
+	}
+	freeFirst := func(reply string) bool {
+		return strings.Index(reply, "`@a-codechecker`") < strings.Index(reply, "`@a-busy-codechecker`")
+	}
+	if freeFirst(before) != freeFirst(after) {
+		t.Errorf("the figures changed the order:\n%s\n%s", before, after)
+	}
+	assertNobodyIsMentioned(t, after)
+}
+
+// Only the people shown are asked about: the lists are long, and the register
+// has a page for each.
+func TestSuggestAsksOnlyAboutThePeopleShown(t *testing.T) {
+	server, _ := testServer(t)
+	stub := listing(t, server)
+	var asked atomic.Int32
+	rows := "name,handle,ORCID,fields,languages\n"
+	for i := 1; i <= suggest.Most+3; i++ {
+		orcid := fmt.Sprintf("0000-0000-0000-01%02d", i)
+		rows += fmt.Sprintf("Codechecker %d,@a-made-up-codechecker-%d,%s,,R\n", i, i, orcid)
+		stub.Handle("/persons/"+orcid+"/register.json", func(w http.ResponseWriter, _ *http.Request) {
+			asked.Add(1)
+			w.Write([]byte("[]"))
+		})
+	}
+	stub.Text(listPath, rows)
+
+	answer(t, server, command.CodecheckersSuggest, []string{"codecheckers/demo"}, "")
+	if got := asked.Load(); got != suggest.Most {
+		t.Errorf("%d person pages were read, want %d", got, suggest.Most)
+	}
+}
+
+func TestSuggestSurvivesAPersonPageThatWillNotAnswer(t *testing.T) {
+	server, _ := testServer(t)
+	stub := listing(t, server)
+	stub.Status("/persons/0000-0000-0000-0001/register.json", http.StatusInternalServerError)
+
+	reply := answer(t, server, command.CodecheckersSuggest, []string{"codecheckers/demo"}, "")
+	for _, want := range []string{"`@a-codechecker` | A Codechecker | R | ? | ? | ? |",
+		"Could not read the register's page of `@a-codechecker`"} {
+		if !strings.Contains(reply, want) {
+			t.Errorf("the reply lacks %q:\n%s", want, reply)
+		}
+	}
+	assertNobodyIsMentioned(t, reply)
 }

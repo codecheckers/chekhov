@@ -3,6 +3,9 @@ package command
 import (
 	"strings"
 	"testing"
+	"time"
+
+	"github.com/codecheckers/chekhov/internal/check"
 )
 
 // What to suggest is the subject of the command, and the parser reads it: the
@@ -100,10 +103,26 @@ func TestSuggestionsReplyLinksTheRegistration(t *testing.T) {
 			{Handle: "a-newcomer", Name: "B", Why: "R"},
 		}})
 	for _, want := range []string{
-		"| Handle | Codechecker | Declares | Registration |",
+		"| Handle | Codechecker | Declares | Checks | Last check | Works | Registration |",
 		"[a-made-up-org/lists#92](https://redirect.github.com/a-made-up-org/lists/issues/92)",
-		"| R | - |",
+		"| R | ? | ? | ? | - |",
 	} {
+		if !strings.Contains(reply, want) {
+			t.Errorf("the reply lacks %q:\n%s", want, reply)
+		}
+	}
+}
+
+// Nothing done and not known are different answers about a person.
+func TestSuggestionsReplyTellsNothingDoneFromNotKnown(t *testing.T) {
+	reply := SuggestionsReply(Suggestions{Considered: 3, Candidates: []Candidate{
+		{Handle: "a-codechecker", Why: "R", Activity: &check.Activity{Checks: 3, Works: 1,
+			LastCheck: time.Date(1970, 3, 1, 0, 0, 0, 0, time.UTC)}},
+		{Handle: "a-made-up-newcomer", Why: "Go", Activity: &check.Activity{}},
+		{Handle: "a-made-up-stranger", Why: "Perl"},
+	}})
+	for _, want := range []string{"| R | 3 | 1970-03-01 | 1 |", "| Go | 0 | - | 0 |", "| Perl | ? | ? | ? |",
+		"from the register"} {
 		if !strings.Contains(reply, want) {
 			t.Errorf("the reply lacks %q:\n%s", want, reply)
 		}

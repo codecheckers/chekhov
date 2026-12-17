@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/codecheckers/chekhov/internal/build"
+	"github.com/codecheckers/chekhov/internal/check"
 )
 
 // Deployment is what a reply says about the bot answering it.
@@ -967,6 +968,9 @@ type Candidate struct {
 	// Registration is the number of their registration issue in the lists
 	// repository, or empty when the list does not record it.
 	Registration string
+	// Activity is what the register says they have done, or nil when that is
+	// not known: no ORCID in the list, or a page that could not be read.
+	Activity *check.Activity
 }
 
 // A LeftOut is somebody deliberately not suggested, and the reason.
@@ -1018,16 +1022,19 @@ func SuggestionsReply(s Suggestions) string {
 	} else {
 		fmt.Fprintf(&reply, "%s, of %d listed:\n\n",
 			describeShortlist(len(s.Candidates), s.Matched), s.Considered)
-		reply.WriteString("| Handle | Codechecker | Declares | Registration |\n|---|---|---|---|\n")
+		reply.WriteString("| Handle | Codechecker | Declares | Checks | Last check | Works | Registration |\n" +
+			"|---|---|---|---|---|---|---|\n")
 		for _, candidate := range s.Candidates {
-			fmt.Fprintf(&reply, "| `@%s` | %s | %s | %s |\n", candidate.Handle,
+			fmt.Fprintf(&reply, "| `@%s` | %s | %s | %s | %s |\n", candidate.Handle,
 				oneLine(WithoutMentions(candidate.Name)), oneLine(candidate.Why),
+				activityCells(candidate.Activity),
 				registrationLink(s.ListsRepository, candidate.Registration))
 		}
 		if s.Undistinguished {
 			reply.WriteString("\nAll matches share the same terms. " +
 				"Please provide work DOI or abstract for better matches.\n")
 		}
+		reply.WriteString("\nChecks as codechecker and works as author are from the register.\n")
 		reply.WriteString("\nHandles are in backticks, so nobody is notified. " +
 			"`" + Bot + " assign @user as codechecker` records your choice.\n")
 	}
@@ -1052,6 +1059,20 @@ func SuggestionsReply(s Suggestions) string {
 		fmt.Fprintf(&reply, "\nCould not read %s.\n", oneLine(problem))
 	}
 	return reply.String()
+}
+
+// activityCells are the checks, last check and works of a candidate. Nothing
+// done is a zero, and not known is a question mark: an editor would read a
+// zero as a newcomer.
+func activityCells(activity *check.Activity) string {
+	if activity == nil {
+		return "? | ? | ?"
+	}
+	last := "-"
+	if !activity.LastCheck.IsZero() {
+		last = activity.LastCheck.Format(time.DateOnly)
+	}
+	return fmt.Sprintf("%d | %s | %d", activity.Checks, last, activity.Works)
 }
 
 // registrationLink is a candidate's registration issue as a link, or a dash

@@ -39,6 +39,9 @@ type Settings struct {
 			// Certificates is the URL of a published certificate, with {id}
 			// for its identifier.
 			Certificates string `yaml:"certificates"`
+			// Persons is the URL of the register's page of one person, with
+			// {orcid} for their ORCID. Empty means nobody's is read.
+			Persons string `yaml:"persons"`
 			// CodecheckerLists are the URLs of the codechecker lists.
 			CodecheckerLists []string `yaml:"codechecker_lists"`
 			// AdminIssue is where a command's panic is reported, 0 for nowhere.
@@ -399,7 +402,21 @@ type Mastodon struct {
 
 // CertificateURL is the published page of one certificate, ending in a slash.
 func (s *Settings) CertificateURL(id string) string {
-	page := strings.ReplaceAll(s.Chekhov.Env.Certificates, "{id}", id)
+	return pageURL(s.Chekhov.Env.Certificates, "{id}", id)
+}
+
+// PersonURL is the register's page of one person, ending in a slash, or empty
+// without an ORCID to find it by or a register that has such pages.
+func (s *Settings) PersonURL(orcid string) string {
+	if orcid == "" || s.Chekhov.Env.Persons == "" {
+		return ""
+	}
+	return pageURL(s.Chekhov.Env.Persons, "{orcid}", orcid)
+}
+
+// pageURL fills in the one placeholder of a configured page.
+func pageURL(template, placeholder, value string) string {
+	page := strings.ReplaceAll(template, placeholder, value)
 	if !strings.HasSuffix(page, "/") {
 		page += "/"
 	}

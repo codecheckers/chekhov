@@ -65,6 +65,9 @@ func TestProductionSettingsNameTheProductionRegister(t *testing.T) {
 	if got := settings.CertificateURL("2020-010"); got != "https://codecheck.org.uk/register/certs/2020-010/" {
 		t.Errorf("certificate URL = %q", got)
 	}
+	if got := settings.PersonURL("0000-0000-0000-0003"); got != "https://codecheck.org.uk/register/persons/0000-0000-0000-0003/" {
+		t.Errorf("person URL = %q", got)
+	}
 	lists := []string{
 		"https://raw.githubusercontent.com/codecheckers/codecheckers/HEAD/codecheckers.csv",
 		"https://raw.githubusercontent.com/codecheckers/codecheckers/HEAD/institutional-codecheckers.csv",
@@ -128,13 +131,19 @@ func TestDevelopmentAnnouncesDirectOnly(t *testing.T) {
 	if settings.Mastodon().Follow {
 		t.Error("development follows accounts and curates collections, which is a public act on a real account")
 	}
-	for _, source := range append([]string{settings.Chekhov.Env.Certificates}, settings.CodecheckerLists()...) {
+	for _, source := range append([]string{settings.Chekhov.Env.Certificates, settings.Chekhov.Env.Persons}, settings.CodecheckerLists()...) {
 		if !strings.Contains(source, "testing-dev-register") {
 			t.Errorf("development reads %s, which is not the testing register", source)
 		}
 	}
 	if len(settings.CodecheckerLists()) == 0 {
 		t.Error("no codechecker lists")
+	}
+	if got := settings.PersonURL("0000-0000-0000-0003"); got != "https://codecheck.org.uk/testing-dev-register/persons/0000-0000-0000-0003/" {
+		t.Errorf("person URL = %q", got)
+	}
+	if got := settings.PersonURL(""); got != "" {
+		t.Errorf("person URL without an ORCID = %q, want none", got)
 	}
 	if got := settings.CertificateURL("1970-001"); got != "https://codecheck.org.uk/testing-dev-register/1970-001/" {
 		t.Errorf("certificate URL = %q", got)
