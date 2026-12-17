@@ -15,6 +15,7 @@ package suggest
 
 import (
 	"fmt"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -40,6 +41,11 @@ type Codechecker struct {
 	// has none or the cell is not a number. Nothing guesses it from who
 	// opened what: the list is the record.
 	Registration string
+	// Institutional says the row is from a list of people who check for an
+	// institution, which is the list with an `institution` column. About the
+	// list and not the cell, unlike InstitutionOf: nobody who is only there
+	// is picked at random, whether or not their institution is written down.
+	Institutional bool
 }
 
 // Load reads every configured codechecker list.
@@ -60,6 +66,13 @@ func Load(services *check.Services, settings *config.Settings) ([]Codechecker, [
 			unread = append(unread, lists[i])
 			continue
 		}
+		// Asked of the list and not of each row: a row cut short has no cell
+		// for the column.
+		institutional := slices.ContainsFunc(table.Rows, func(row map[string]string) bool {
+			_, lower := row["institution"]
+			_, upper := row["Institution"]
+			return lower || upper
+		})
 		for _, row := range table.Rows {
 			handle := command.Handle(row["handle"])
 			if handle == "" || seen[handle] {
@@ -69,13 +82,14 @@ func Load(services *check.Services, settings *config.Settings) ([]Codechecker, [
 			}
 			seen[handle] = true
 			codecheckers = append(codecheckers, Codechecker{
-				Name:         strings.TrimSpace(row["name"]),
-				Handle:       handle,
-				ORCID:        check.ORCIDDigits(firstOf(row, "ORCID", "orcid")),
-				Fields:       terms(row["fields"]),
-				Languages:    terms(row["languages"]),
-				List:         lists[i],
-				Registration: registrationNumber(row["registration"]),
+				Name:          strings.TrimSpace(row["name"]),
+				Handle:        handle,
+				ORCID:         check.ORCIDDigits(firstOf(row, "ORCID", "orcid")),
+				Fields:        terms(row["fields"]),
+				Languages:     terms(row["languages"]),
+				List:          lists[i],
+				Registration:  registrationNumber(row["registration"]),
+				Institutional: institutional,
 			})
 		}
 	}

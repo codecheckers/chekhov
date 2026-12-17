@@ -85,6 +85,9 @@ type Suggestion struct {
 	Fields    []string
 	// OpenChecks is how many checks they are already assigned to.
 	OpenChecks int
+	// Activity is what the register says they have done, filled in by whoever
+	// asked it, and nil when that is not known. It decides no match.
+	Activity *check.Activity
 	// Score is the weight of everything shared, rarest first. Comparable
 	// within one ranking and meaningless outside it, so no reply prints it.
 	Score float64
@@ -132,6 +135,41 @@ type Excluded struct {
 	OpenChecks map[string]int
 }
 
+// hasOpenCheck is the one reason that is only worth saying of somebody who
+// would have been suggested: half the list may be busy.
+const hasOpenCheck = "has an open check"
+
+// ruledOut is who may not be suggested for the check, by handle, and why: the
+// one answer for the matches and the random picks alike.
+func ruledOut(codecheckers []Codechecker, written []check.WorkAuthor, excluded Excluded) map[string]string {
+	authors := handleSet(excluded.Authors)
+	for _, author := range written {
+		// An author who registered as a codechecker is found by ORCID, which
+		// is the only identifier the two lists share.
+		if orcid := check.ORCIDDigits(author.ORCID); orcid != "" {
+			for _, candidate := range codecheckers {
+				if candidate.ORCID == orcid {
+					authors[candidate.Handle] = true
+				}
+			}
+		}
+	}
+	onThisCheck := handleSet(excluded.OnThisCheck)
+
+	out := map[string]string{}
+	for _, candidate := range codecheckers {
+		switch handle := candidate.Handle; {
+		case authors[handle]:
+			out[handle] = "author of the paper"
+		case onThisCheck[handle]:
+			out[handle] = "already has a role on this check"
+		case excluded.OpenChecks[handle] > 0:
+			out[handle] = hasOpenCheck
+		}
+	}
+	return out
+}
+
 // Rank orders the candidates by what they share with the check.
 //
 // Pure: everything it needs has been fetched already, so the interesting cases
@@ -143,29 +181,14 @@ type Excluded struct {
 // Empty falls back to the handle, which is what a test wants.
 func Rank(codecheckers []Codechecker, evidence Evidence, excluded Excluded, seed string) Ranking {
 	declared := frequencies(codecheckers)
-	authors := handleSet(excluded.Authors)
-	for _, author := range evidence.Authors {
-		// An author who registered as a codechecker is found by ORCID, which
-		// is the only identifier the two lists share.
-		if orcid := check.ORCIDDigits(author.ORCID); orcid != "" {
-			for _, candidate := range codecheckers {
-				if candidate.ORCID != "" && candidate.ORCID == orcid {
-					authors[candidate.Handle] = true
-				}
-			}
-		}
-	}
-	onThisCheck := handleSet(excluded.OnThisCheck)
+	out := ruledOut(codecheckers, evidence.Authors, excluded)
 
 	var ranked []Suggestion
 	var left []Exclusion
 	for _, candidate := range codecheckers {
-		switch {
-		case authors[candidate.Handle]:
-			left = append(left, Exclusion{candidate.Handle, "author of the paper"})
-			continue
-		case onThisCheck[candidate.Handle]:
-			left = append(left, Exclusion{candidate.Handle, "already has a role on this check"})
+		why := out[candidate.Handle]
+		if why != "" && why != hasOpenCheck {
+			left = append(left, Exclusion{candidate.Handle, why})
 			continue
 		}
 
@@ -182,8 +205,8 @@ func Rank(codecheckers []Codechecker, evidence Evidence, excluded Excluded, seed
 			// they simply have no reason to be at the top of the list.
 			continue
 		}
-		if suggestion.OpenChecks > 0 {
-			left = append(left, Exclusion{candidate.Handle, "has an open check"})
+		if why == hasOpenCheck {
+			left = append(left, Exclusion{candidate.Handle, why})
 			continue
 		}
 		ranked = append(ranked, suggestion)

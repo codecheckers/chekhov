@@ -36,6 +36,31 @@ func TestCodecheckersSuggestIsReadHoweverItIsWritten(t *testing.T) {
 	}
 }
 
+// The longest phrase wins, so a subcommand of a subcommand is its own command
+// and anything else after `suggest` is still what to match on.
+func TestCodecheckersSuggestHasSubcommands(t *testing.T) {
+	for written, want := range map[string]Command{
+		"codecheckers suggest match owner/repo": {Name: CodecheckersMatch, Args: []string{"owner/repo"}},
+		"codecheckers suggest random":           {Name: CodecheckersRandom},
+		"Codecheckers Suggest Random.":          {Name: CodecheckersRandom},
+		"suggest codecheckers random":           {Name: CodecheckersRandom},
+		"suggest codecheckers match 10.1/x":     {Name: CodecheckersMatch, Args: []string{"10.1/x"}},
+		"codecheckers suggest":                  {Name: CodecheckersSuggest},
+		// Words after "random" are a subject that begins with it.
+		"codecheckers suggest random forests in R": {Name: CodecheckersSuggest, Args: []string{"random", "forests", "in", "R"}},
+		// A repository, DOI or certificate after it is not: it names the check.
+		"codecheckers suggest random 10.1234/abc": {Name: CodecheckersRandom, Args: []string{"10.1234/abc"}},
+		"codecheckers suggest random owner/repo":  {Name: CodecheckersRandom, Args: []string{"owner/repo"}},
+		"codecheckers suggest random 1970-001":    {Name: CodecheckersRandom, Args: []string{"1970-001"}},
+		"codecheckers suggest spatial statistics": {Name: CodecheckersSuggest, Args: []string{"spatial", "statistics"}},
+	} {
+		parsed, _ := Parse(Bot + " " + written)
+		if parsed.Name != want.Name || strings.Join(parsed.Args, " ") != strings.Join(want.Args, " ") {
+			t.Errorf("%q parsed as %q with %v, want %q with %v", written, parsed.Name, parsed.Args, want.Name, want.Args)
+		}
+	}
+}
+
 func TestBodyText(t *testing.T) {
 	cases := []struct{ name, comment, want string }{
 		{name: "the prose under the command", comment: "@chekhovbot suggest codecheckers\n\nAn abstract.",
@@ -126,5 +151,39 @@ func TestSuggestionsReplyTellsNothingDoneFromNotKnown(t *testing.T) {
 		if !strings.Contains(reply, want) {
 			t.Errorf("the reply lacks %q:\n%s", want, reply)
 		}
+	}
+}
+
+// A random pick is told apart from a match wherever the two are in one table,
+// and a list of nothing else does not say so on every row.
+func TestSuggestionsReplySaysWhichAreRandom(t *testing.T) {
+	match := Candidate{Handle: "a-codechecker", Why: "R"}
+	picked := Candidate{Handle: "a-made-up-newcomer", Why: "Perl"}
+	undeclared := Candidate{Handle: "a-made-up-stranger"}
+
+	both := SuggestionsReply(Suggestions{Considered: 9, Matched: 4, Sorted: true,
+		Candidates: []Candidate{match}, Random: []Candidate{picked, undeclared}})
+	for _, want := range []string{"1 of 4 matching codecheckers and 2 random ones, of 9 listed", "fewest checks first",
+		"| R |", "| random · Perl |", "| random |"} {
+		if !strings.Contains(both, want) {
+			t.Errorf("the combined reply lacks %q:\n%s", want, both)
+		}
+	}
+
+	random := SuggestionsReply(Suggestions{Considered: 9, Sorted: true, Random: []Candidate{picked, undeclared}})
+	if !strings.Contains(random, "2 random codecheckers, of 9 listed") || strings.Contains(random, "random ·") ||
+		!strings.Contains(random, "| - | ? |") {
+		t.Errorf("the random reply reads:\n%s", random)
+	}
+
+	// Random people under what nobody matched must not read as its matches.
+	unmatched := SuggestionsReply(Suggestions{Considered: 9, Sorted: true, Random: []Candidate{picked}, Languages: []string{"Fortran"}})
+	if strings.Contains(unmatched, "Matched on") || !strings.Contains(unmatched, "Nobody available matches languages `Fortran`.") {
+		t.Errorf("random picks read as matches:\n%s", unmatched)
+	}
+
+	if matches := SuggestionsReply(Suggestions{Considered: 9, Matched: 1, Candidates: []Candidate{match}}); !strings.Contains(matches,
+		"1 matching codechecker, of 9 listed:") {
+		t.Errorf("the matches read:\n%s", matches)
 	}
 }

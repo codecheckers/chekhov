@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.69.0] - 2026-12-17
+
+### Added
+
+- `codecheckers suggest random` picks five codecheckers at random who have no
+  open check, and `codecheckers suggest match` lists the best matches, best
+  first, as `codecheckers suggest` did (#80).
+
+### Changed
+
+- `codecheckers suggest` lists the five best matches and three random
+  codecheckers, each sorted by fewest checks and then newest registration
+  (#80).
+
 ## [0.68.1] - 2026-12-17
 
 ### Changed

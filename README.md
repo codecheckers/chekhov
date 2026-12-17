@@ -101,7 +101,8 @@ to read it from. Editors can announce a published certificate on Mastodon with
 the toot is a direct message with every mention defused. `@chekhovbot
 codecheckers` says where the codechecker lists are, and an editor can ask
 `@chekhovbot codecheckers suggest` for candidates, named without notifying
-them. `@chekhovbot certificate` says which certificate identifier the check
+them: the best matches and a few picked at random, or only one of the two with
+`codecheckers suggest match` and `codecheckers suggest random`. `@chekhovbot certificate` says which certificate identifier the check
 holds, `@chekhovbot certificate next` which one comes next, and
 `@chekhovbot certificate set` reserves it for the check. A command names its
 subject first and then what to do with it, so the commands about one thing sit

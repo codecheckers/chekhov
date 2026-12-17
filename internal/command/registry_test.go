@@ -619,7 +619,10 @@ func TestChildrenAreTheCommandsAWordBegins(t *testing.T) {
 	for word, want := range map[string][]Name{
 		"certificate":  {CertificateNext, CertificateSet},
 		"codecheckers": {CodecheckersSuggest},
-		"set":          {CertificateSet, RepositorySet, VenueSet},
+		// A phrase begins commands of its own, which are its children and not
+		// those of the word it begins with.
+		"codecheckers suggest": {CodecheckersMatch, CodecheckersRandom},
+		"set":                  {CertificateSet, RepositorySet, VenueSet},
 		// `start` and `finish` are `check start` and `check finish` only as
 		// aliases, so they are not offered as something under `check`.
 		"check":    {CheckReady, CheckZenodo, CheckRegister},
@@ -716,7 +719,7 @@ func TestTheGroupsFollowACheckThroughItsLife(t *testing.T) {
 		GroupBasics:       {Commands, Version},
 		GroupRun:          {CheckReady, Start, Status, Remind, Check, CheckZenodo, Rules, Finish, CheckRegister, Register},
 		GroupAfter:        {Announce, Follow},
-		GroupCodecheckers: {ListCodecheckers, CodecheckersSuggest, Invite},
+		GroupCodecheckers: {ListCodecheckers, CodecheckersSuggest, CodecheckersMatch, CodecheckersRandom, Invite},
 		GroupRoles:        {Assign, Remove, ListRoles, Allowlist, AllowlistAdd, AllowlistRemove},
 		GroupCertificates: {Certificate, CertificateNext, CertificateSet, Repository, RepositorySet, Venue, VenueSet},
 		GroupUpkeep:       {RecordAccept, Nudge, TeamsRefresh, Log, LogSweep},
@@ -774,5 +777,20 @@ func TestEverySetCommandHasACommandThatReads(t *testing.T) {
 func TestAWordAfterAParentThatIsNoCommandIsNotASlipOfAOneWordCommand(t *testing.T) {
 	if meant, found := SuggestSub("suggest", "venues"); found {
 		t.Errorf("SuggestSub(suggest, venues) = %q; the word is not a slip for a command", meant)
+	}
+}
+
+// The old forms of a command that begins others begin them too: without the
+// child's own alias, `suggest codecheckers random` would be the parent, with
+// "random" as something to match on.
+func TestAnAliasOfAParentBeginsItsChildren(t *testing.T) {
+	parent, _ := Lookup(string(CodecheckersSuggest))
+	for _, child := range Children(string(CodecheckersSuggest), Roles{RoleEditor}) {
+		last := strings.TrimPrefix(string(child), string(parent.Name))
+		for _, alias := range parent.Aliases {
+			if found, _ := Lookup(alias + last); found.Name != child {
+				t.Errorf("%q is %q, want %q", alias+last, found.Name, child)
+			}
+		}
 	}
 }

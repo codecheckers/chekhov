@@ -13,7 +13,7 @@ than a `switch`.
 - A command someone may not run is **absent** from the listing, not shown and
   refused.
 - A definition's **name may be a phrase** - `check ready`, `certificate set` -
-  and the parser matches two words before one. A subcommand is its own entry
+  and the parser matches the longest phrase first. A subcommand is its own entry
   with its own role, which is the whole point: `certificate` needs no role and
   `certificate set` is for editors, and the registry is where that is decided. A
   second word naming no entry is an argument, as it always was.

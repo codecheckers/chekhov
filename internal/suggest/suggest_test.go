@@ -348,3 +348,20 @@ func TestLoadReadsTheRegistrationColumnAsANumberOnly(t *testing.T) {
 		}
 	}
 }
+
+// The whole list is institutional, also a row cut short before the column
+// and a header written with a capital.
+func TestLoadTellsTheInstitutionalListFromItsHeader(t *testing.T) {
+	for _, column := range []string{"institution", "Institution"} {
+		world := newWorld(t)
+		world.Text(institutionPath, "name,handle,ORCID,"+column+",fediverse\n"+
+			"Cy,@made-up-cy,NA,FAKE University,\n"+
+			"Dee,@made-up-dee,NA\n")
+		codecheckers, _ := Load(world.services, world.settings)
+		for _, c := range codecheckers {
+			if want := c.Handle == "made-up-cy" || c.Handle == "made-up-dee"; c.Institutional != want {
+				t.Errorf("%s: %s institutional %v, want %v", column, c.Handle, c.Institutional, want)
+			}
+		}
+	}
+}

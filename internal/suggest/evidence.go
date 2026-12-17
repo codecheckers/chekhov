@@ -2,6 +2,7 @@ package suggest
 
 import (
 	"cmp"
+	"fmt"
 	"strings"
 
 	"github.com/codecheckers/chekhov/internal/check"
@@ -99,6 +100,23 @@ func Gather(services *check.Services, vocabulary Vocabulary, hints []Hint) Evide
 		}
 	}
 	return evidence
+}
+
+// AuthorsNamedIn is who wrote the works whose DOIs a text names, and what could
+// not be read: for leaving them out, where the text is not what to match on.
+func AuthorsNamedIn(services *check.Services, text string) (authors []check.WorkAuthor, unread []string) {
+	for _, found := range targetsIn(text) {
+		if found.Kind != "doi" {
+			continue
+		}
+		work, err := services.Work(found.Value)
+		if err != nil {
+			unread = append(unread, fmt.Sprintf("%s: %s", found.Value, err))
+			continue
+		}
+		authors = append(authors, work.Authors...)
+	}
+	return authors, unread
 }
 
 func gatherDOI(services *check.Services, evidence *Evidence, vocabulary Vocabulary, doi string) {

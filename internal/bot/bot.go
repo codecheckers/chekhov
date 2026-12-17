@@ -755,7 +755,7 @@ func (s *Server) run(ctx context.Context, event mention, parsed command.Command,
 		return said(s.listRoles(ctx, event, roles))
 	case command.ListCodecheckers:
 		return said(s.codecheckers(services))
-	case command.CodecheckersSuggest:
+	case command.CodecheckersSuggest, command.CodecheckersMatch, command.CodecheckersRandom:
 		return said(s.suggestCodecheckers(ctx, event, parsed, services))
 	case command.RecordAccept:
 		return said(s.accept(ctx, event, parsed))
@@ -798,6 +798,9 @@ func misspelt(parsed command.Command) (command.Name, bool) {
 		return "", false
 	}
 	if parsed.Name == command.Check && check.IsWord(parsed.Args[0]) {
+		return "", false
+	}
+	if definition, _ := command.Lookup(string(parsed.Name)); definition.TakesProse {
 		return "", false
 	}
 	return command.SuggestSub(parsed.Name, parsed.Args[0])

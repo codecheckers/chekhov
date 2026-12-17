@@ -1,6 +1,7 @@
 package command
 
 import (
+	"cmp"
 	"fmt"
 	"path"
 	"regexp"
@@ -963,7 +964,8 @@ func entryPlural(n int) string {
 type Candidate struct {
 	Handle string
 	Name   string
-	// Why is what they share with this check, in words.
+	// Why is what they share with this check, in words, and for a random pick
+	// the languages they declare.
 	Why string
 	// Registration is the number of their registration issue in the lists
 	// repository, or empty when the list does not record it.
@@ -981,7 +983,9 @@ type LeftOut struct {
 
 // Suggestions is the answer to "@chekhovbot codecheckers suggest".
 type Suggestions struct {
+	// Candidates are the matches, and Random who was picked at random.
 	Candidates []Candidate
+	Random     []Candidate
 	// ListsRepository is owner/repo of the lists, where the registration
 	// issues are; without it the column has nothing to link to.
 	ListsRepository string
@@ -1005,6 +1009,12 @@ type Suggestions struct {
 	Matched int
 	// Considered is how many codecheckers were read from the lists.
 	Considered int
+	// Sorted says the candidates are in order of their checks and their
+	// registration, not of how well they fit.
+	Sorted bool
+	// NothingToMatchOn says nothing was named that a codechecker could be
+	// matched to, which the reply asks for.
+	NothingToMatchOn bool
 	// Undistinguished says the shortlist is not in order of fitness, because
 	// nothing about the check separates the people on it.
 	Undistinguished bool
@@ -1017,18 +1027,19 @@ type Suggestions struct {
 func SuggestionsReply(s Suggestions) string {
 	var reply strings.Builder
 
-	if len(s.Candidates) == 0 {
+	if len(s.Candidates)+len(s.Random) == 0 {
 		reply.WriteString("No codechecker to suggest.\n")
 	} else {
-		fmt.Fprintf(&reply, "%s, of %d listed:\n\n",
-			describeShortlist(len(s.Candidates), s.Matched), s.Considered)
+		both := len(s.Candidates) > 0 && len(s.Random) > 0
+		fmt.Fprintf(&reply, "%s, of %d listed%s:\n\n",
+			describeShortlist(len(s.Candidates), s.Matched, len(s.Random)), s.Considered, describeOrder(s.Sorted, both))
 		reply.WriteString("| Handle | Codechecker | Declares | Checks | Last check | Works | Registration |\n" +
 			"|---|---|---|---|---|---|---|\n")
 		for _, candidate := range s.Candidates {
-			fmt.Fprintf(&reply, "| `@%s` | %s | %s | %s | %s |\n", candidate.Handle,
-				oneLine(WithoutMentions(candidate.Name)), oneLine(candidate.Why),
-				activityCells(candidate.Activity),
-				registrationLink(s.ListsRepository, candidate.Registration))
+			reply.WriteString(suggestionRow(candidate, candidate.Why, s.ListsRepository))
+		}
+		for _, candidate := range s.Random {
+			reply.WriteString(suggestionRow(candidate, declares(candidate, both), s.ListsRepository))
 		}
 		if s.Undistinguished {
 			reply.WriteString("\nAll matches share the same terms. " +
@@ -1039,8 +1050,17 @@ func SuggestionsReply(s Suggestions) string {
 			"`" + Bot + " assign @user as codechecker` records your choice.\n")
 	}
 
+	if s.NothingToMatchOn {
+		reply.WriteString("\n" + NothingToMatchOn)
+	}
 	if matched := describeMatch(s); matched != "" {
-		fmt.Fprintf(&reply, "\nMatched on %s.\n", matched)
+		said := "Matched on"
+		if len(s.Candidates) == 0 && len(s.Random) > 0 {
+			// The people above are not matches, and must not read as such.
+			// Whoever does match may be among those left out below.
+			said = "Nobody available matches"
+		}
+		fmt.Fprintf(&reply, "\n%s %s.\n", said, matched)
 	}
 	if len(s.Read) > 0 {
 		fmt.Fprintf(&reply, "\nRead: %s.\n", strings.Join(s.Read, "; "))
@@ -1099,12 +1119,61 @@ func WithoutMentions(text string) string { return strings.ReplaceAll(text, "@", 
 // describeShortlist says whether the reply is the whole answer or a slice of
 // it. Five out of forty is a different answer from five out of five, and an
 // editor choosing between them should be told which they are reading.
-func describeShortlist(shown, matched int) string {
-	if matched > shown {
-		return fmt.Sprintf("%d of %d matching codecheckers", shown, matched)
+func describeShortlist(shown, matched, random int) string {
+	if shown == 0 {
+		return fmt.Sprintf("%d random codechecker%s", random, plural(random))
 	}
-	return fmt.Sprintf("%d matching codechecker%s", shown, plural(shown))
+	described := fmt.Sprintf("%d matching codechecker%s", shown, plural(shown))
+	if matched > shown {
+		described = fmt.Sprintf("%d of %d matching codecheckers", shown, matched)
+	}
+	switch random {
+	case 0:
+		return described
+	case 1:
+		return described + " and 1 random one"
+	default:
+		return fmt.Sprintf("%s and %d random ones", described, random)
+	}
 }
+
+// describeOrder says what a list is sorted by when it is not by fit, which is
+// what a reader would otherwise take it for.
+func describeOrder(sorted, two bool) string {
+	switch {
+	case !sorted:
+		return ""
+	case two:
+		return ", each by fewest checks first, then newest registration"
+	default:
+		return ", by fewest checks first, then newest registration"
+	}
+}
+
+// suggestionRow is one person in the table.
+func suggestionRow(candidate Candidate, why, lists string) string {
+	return fmt.Sprintf("| `@%s` | %s | %s | %s | %s |\n", candidate.Handle,
+		oneLine(WithoutMentions(candidate.Name)), oneLine(why),
+		activityCells(candidate.Activity), registrationLink(lists, candidate.Registration))
+}
+
+// declares is what the table says of a random pick. It says that they are one
+// only beside matches: a table of nothing else has said it above.
+func declares(candidate Candidate, besideMatches bool) string {
+	switch {
+	case !besideMatches:
+		return cmp.Or(candidate.Why, "-")
+	case candidate.Why == "":
+		return "random"
+	default:
+		return "random · " + candidate.Why
+	}
+}
+
+// NothingToMatchOn asks for what the matches need.
+const NothingToMatchOn = "Nothing to match on. Please provide a repository, work DOI or " +
+	"certificate, or paste the abstract under the command:\n\n" +
+	"```\n" + Bot + " " + string(CodecheckersSuggest) + " github::owner/repo\n```\n"
 
 func describeMatch(s Suggestions) string {
 	var matched []string

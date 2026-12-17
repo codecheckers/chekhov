@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/codecheckers/chekhov/internal/check"
@@ -64,7 +65,8 @@ func (s *Server) codecheckers(services *check.Services) string {
 	return command.CodecheckerListsReply(lists)
 }
 
-// suggestCodecheckers proposes who could check this paper.
+// suggestCodecheckers proposes who could check this paper: the matches, people
+// picked at random, or both, as the command asks.
 func (s *Server) suggestCodecheckers(ctx context.Context, event mention, parsed command.Command,
 	services *check.Services) string {
 	if !services.Enabled() {
@@ -79,74 +81,108 @@ func (s *Server) suggestCodecheckers(ctx context.Context, event mention, parsed 
 	text := command.BodyText(event.Body)
 	hints := suggest.Hints(parsed.Args, text)
 	// With nothing named and nothing pasted, the issue itself is the check.
-	if onlyEmptyText(hints) {
+	nothingNamed := onlyEmptyText(hints)
+	if nothingNamed {
 		hints = append(hints, s.issueAsHints(ctx, event)...)
 	}
 
 	vocabulary := suggest.VocabularyOf(codecheckers)
 	evidence := suggest.Gather(services, vocabulary, hints)
-	if evidence.Empty() {
-		// What could not be read is the answer when there is no other: saying
-		// "nothing to go on" about a DOI that simply would not load sends the
-		// editor looking for a better command rather than for the outage.
-		if len(evidence.Unread) > 0 {
-			_, notChecked := s.exclusions(ctx, event)
-			return command.SuggestionsReply(command.Suggestions{
-				Read:       evidence.Sources,
-				Unread:     append(evidence.Unread, listsUnread(unread)...),
-				NotChecked: notChecked,
-				Considered: len(codecheckers),
-			})
+	// What could not be read is the answer when there is no other: saying
+	// "nothing to go on" about a DOI that simply would not load sends the
+	// editor looking for a better command rather than for the outage.
+	nothing := evidence.Empty() && len(evidence.Unread) == 0
+
+	matching, random := true, 0
+	switch parsed.Name {
+	case command.CodecheckersMatch:
+		if nothing {
+			return command.NothingToMatchOn
 		}
-		return fmt.Sprintf("Nothing to match on. Please provide a repository, work DOI or "+
-			"certificate, or paste the abstract under the command:\n\n"+
-			"```\n%s codecheckers suggest github::owner/repo\n```\n", command.Bot)
+	case command.CodecheckersRandom:
+		// The evidence is still gathered, for the authors a paper's DOI names.
+		matching, random = false, suggest.Most
+	default:
+		random = suggest.AlsoRandom
+	}
+
+	if random > 0 && !nothingNamed {
+		// The issue was not read as what to match on, but the paper it names
+		// is the one being checked, and a random pick may be its author.
+		for _, hint := range s.issueAsHints(ctx, event) {
+			authors, unread := suggest.AuthorsNamedIn(services, hint.Value)
+			evidence.Authors = append(evidence.Authors, authors...)
+			evidence.Unread = append(evidence.Unread, unread...)
+		}
 	}
 
 	excluded, notChecked := s.exclusions(ctx, event)
-	ranking := suggest.Rank(codecheckers, evidence, excluded, thisCheck(event))
-
-	// What the suggestions share with the check is the useful half of what was
-	// gathered: OpenAlex names thirty subjects for a paper, and the two that
-	// somebody declares are what decided the answer. With nobody to suggest,
-	// what was looked for is all there is to report.
-	languages, fields := ranking.SharedLanguages, ranking.SharedFields
-	if len(ranking.Suggested) == 0 {
-		languages, fields = evidence.Languages, evidence.Fields
-	}
-
 	reply := command.Suggestions{
 		Read:            evidence.Sources,
 		Unread:          append(evidence.Unread, listsUnread(unread)...),
-		Languages:       languages,
-		Fields:          fields,
 		NotChecked:      notChecked,
-		Matched:         ranking.Matched,
 		Considered:      len(codecheckers),
-		Undistinguished: ranking.Undistinguished,
 		ListsRepository: s.Settings.ListsRepository(),
+		Sorted:          random > 0,
 	}
-	// Asked only now, about the few people shown, and after the ranking: the
-	// figures are for the editor to weigh, and decide nothing here.
-	pages := make([]string, len(ranking.Suggested))
-	for i, candidate := range ranking.Suggested {
-		pages[i] = s.Settings.PersonURL(candidate.ORCID)
-	}
-	for i, person := range services.Activities(pages...) {
-		candidate := ranking.Suggested[i]
-		if person.Err != nil {
-			reply.Unread = append(reply.Unread,
-				fmt.Sprintf("the register's page of `@%s`: %s", candidate.Handle, person.Err))
+	var ranking suggest.Ranking
+	if matching {
+		ranking = suggest.Rank(codecheckers, evidence, excluded, thisCheck(event))
+		reply.Matched, reply.Undistinguished = ranking.Matched, ranking.Undistinguished
+		reply.NothingToMatchOn = nothing
+		// What the suggestions share with the check is the useful half of what
+		// was gathered: OpenAlex names thirty subjects for a paper, and the two
+		// that somebody declares are what decided the answer. With nobody to
+		// suggest, what was looked for is all there is to report.
+		reply.Languages, reply.Fields = ranking.SharedLanguages, ranking.SharedFields
+		if len(ranking.Suggested) == 0 {
+			reply.Languages, reply.Fields = evidence.Languages, evidence.Fields
 		}
-		reply.Candidates = append(reply.Candidates, command.Candidate{
-			Handle: candidate.Handle, Name: candidate.Name, Why: candidate.Why(),
-			Registration: candidate.Registration, Activity: person.Activity,
-		})
 	}
+	people := slices.Concat(ranking.Suggested,
+		suggest.Draw(codecheckers, evidence.Authors, excluded, ranking.Suggested, random))
+	// Asked only now, about the few people shown: the figures sort them, and
+	// decide nothing about who they are.
+	reply.Unread = append(reply.Unread, s.addActivity(services, people)...)
+	matches, picks := people[:len(ranking.Suggested)], people[len(ranking.Suggested):]
+	if reply.Sorted {
+		suggest.FewestChecksFirst(matches)
+		suggest.FewestChecksFirst(picks)
+	}
+	reply.Candidates, reply.Random = shownAs(matches), shownAs(picks)
 	for _, out := range ranking.LeftOut {
 		reply.LeftOut = append(reply.LeftOut, command.LeftOut{Handle: out.Handle, Why: out.Why})
 	}
 	return command.SuggestionsReply(reply)
+}
+
+// addActivity fills in what the register says each of them has done, all asked
+// at once, and returns what could not be read.
+func (s *Server) addActivity(services *check.Services, people []suggest.Suggestion) []string {
+	pages := make([]string, len(people))
+	for i, person := range people {
+		pages[i] = s.Settings.PersonURL(person.ORCID)
+	}
+	var unread []string
+	for i, page := range services.Activities(pages...) {
+		people[i].Activity = page.Activity
+		if page.Err != nil {
+			unread = append(unread, fmt.Sprintf("the register's page of `@%s`: %s", people[i].Handle, page.Err))
+		}
+	}
+	return unread
+}
+
+// shownAs is the suggestions as the reply shows them.
+func shownAs(people []suggest.Suggestion) []command.Candidate {
+	shown := make([]command.Candidate, 0, len(people))
+	for _, person := range people {
+		shown = append(shown, command.Candidate{
+			Handle: person.Handle, Name: person.Name, Why: person.Why(),
+			Registration: person.Registration, Activity: person.Activity,
+		})
+	}
+	return shown
 }
 
 // thisCheck is what a tied shortlist is ordered by: an editor asking twice

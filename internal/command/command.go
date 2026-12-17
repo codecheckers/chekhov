@@ -10,7 +10,10 @@ package command
 
 import (
 	"fmt"
+	"slices"
 	"strings"
+
+	"github.com/codecheckers/chekhov/internal/check"
 )
 
 // Name of a command the bot knows.
@@ -60,8 +63,13 @@ const (
 	// ListCodecheckers points at the lists of codecheckers. Named for what it
 	// does rather than for the word people type, as ListRoles is.
 	ListCodecheckers Name = "codecheckers"
-	// CodecheckersSuggest proposes who could check this paper.
+	// CodecheckersSuggest proposes who could check this paper: the best
+	// matches, and a few people picked at random.
 	CodecheckersSuggest Name = "codecheckers suggest"
+	// CodecheckersMatch proposes the matches alone, best first, and
+	// CodecheckersRandom only people picked at random.
+	CodecheckersMatch  Name = "codecheckers suggest match"
+	CodecheckersRandom Name = "codecheckers suggest random"
 	// Nudge walks the register for what earlier replies left outstanding, and
 	// acts on it.
 	Nudge Name = "nudge"
@@ -190,21 +198,27 @@ func Parse(comment string) (Command, bool) {
 	// "check codecheck.yml" and "check config" all mean the same thing; the
 	// file name is the phrasing people will write, and is an argument.
 	//
-	// Two words before one, so that a subcommand wins over the command it
+	// The longest phrase first, so that a subcommand wins over the command it
 	// belongs to: `check ready` is its own entry with its own role, and
 	// `check config github::owner/repo` is still the `check` command with two
-	// arguments, because "config" names no entry. A second word that names no
+	// arguments, because "config" names no entry. A further word that names no
 	// entry is therefore an argument as it always was - nothing the `check`
 	// command used to accept has stopped being accepted.
-	if len(rest) > 1 {
-		if definition, found := Lookup(rest[0] + " " + rest[1]); found {
-			return Command{Name: definition.Name, Raw: raw, Args: arguments(definition, rest[2:])}, true
+	for words := min(len(rest), longestPhrase); words > 0; words-- {
+		definition, found := Lookup(strings.Join(rest[:words], " "))
+		if found && (!definition.OnlyTargets || allTargets(rest[words:])) {
+			return Command{Name: definition.Name, Raw: raw, Args: arguments(definition, rest[words:])}, true
 		}
 	}
-	if definition, found := Lookup(rest[0]); found {
-		return Command{Name: definition.Name, Raw: raw, Args: arguments(definition, rest[1:])}, true
-	}
 	return Command{Name: Unknown, Raw: raw, Args: rest[1:]}, true
+}
+
+// allTargets reports that every word names something to read, and none is prose.
+func allTargets(words []string) bool {
+	return !slices.ContainsFunc(words, func(word string) bool {
+		word = strings.Trim(word, "<>`")
+		return check.TargetIn(word) == "" && check.DOIIn(word) == ""
+	})
 }
 
 // arguments are the words after the command, with the punctuation of the

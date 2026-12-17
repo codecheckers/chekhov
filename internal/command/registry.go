@@ -35,11 +35,12 @@ const (
 // switch.
 //
 // A Definition's Name may be a **phrase** - `check ready` - and then it is a
-// subcommand: the parser matches the two words before it tries the first one
-// alone. A subcommand is its own entry, with its own role, summary and line in
-// the listing, which is the point: `certificate` is for anyone and `certificate
-// set` is for editors, and a command someone may not run is absent from the
-// listing rather than shown and refused.
+// subcommand: the parser tries the longest phrase first and the first word
+// alone last, and a subcommand may have its own, `codecheckers suggest
+// random`. A subcommand is its own entry, with its own role, summary and line
+// in the listing, which is the point: `certificate` is for anyone and
+// `certificate set` is for editors, and a command someone may not run is absent
+// from the listing rather than shown and refused.
 //
 // A phrase is the subject first and then what to do with it - `certificate
 // set`, `codecheckers suggest` - so that the commands about one thing sit
@@ -96,6 +97,14 @@ type Definition struct {
 	// a venue, "J. Stat. Softw." - whose full stop is its own rather than
 	// the sentence's, so Parse leaves it on. See arguments in command.go.
 	NamesInFull bool
+	// TakesProse says any word may follow the command, as what a check is
+	// about, so none is taken for a mistyped subcommand: `math` is a subject
+	// and not `match`.
+	TakesProse bool
+	// OnlyTargets says the phrase is this command only when every word after it
+	// is a repository, a DOI or a certificate, or there is none:
+	// `codecheckers suggest random forests` is about random forests.
+	OnlyTargets bool
 }
 
 // registry is every command the bot answers to.
@@ -252,10 +261,30 @@ var registry = []Definition{
 	{
 		Name:          CodecheckersSuggest,
 		Aliases:       []string{"suggest codecheckers", "suggest codechecker"},
-		Summary:       "Propose codecheckers for this check, from a repository, a DOI, or a pasted abstract",
+		Summary:       "Propose codecheckers for this check: the 5 best matches for a repository, a DOI, or a pasted abstract, and 3 picked at random",
 		Usage:         "codecheckers suggest [<repository>|<DOI>|<certificate>]",
 		Group:         GroupCodecheckers,
 		Roles:         Roles{RoleEditor},
+		TakesProse:    true,
+		AboutTheCheck: true,
+	},
+	{
+		Name:          CodecheckersMatch,
+		Aliases:       []string{"suggest codecheckers match", "suggest codechecker match"},
+		Summary:       "Propose only the best matches for this check, best first",
+		Usage:         "codecheckers suggest match [<repository>|<DOI>|<certificate>]",
+		Group:         GroupCodecheckers,
+		Roles:         Roles{RoleEditor},
+		AboutTheCheck: true,
+	},
+	{
+		Name:          CodecheckersRandom,
+		Aliases:       []string{"suggest codecheckers random", "suggest codechecker random"},
+		Summary:       "Propose 5 codecheckers without an open check, picked at random",
+		Usage:         "codecheckers suggest random [<repository>|<DOI>|<certificate>]",
+		Group:         GroupCodecheckers,
+		Roles:         Roles{RoleEditor},
+		OnlyTargets:   true,
 		AboutTheCheck: true,
 	},
 	{
@@ -468,6 +497,16 @@ var index = func() map[string]Definition {
 	return byWord
 }()
 
+// longestPhrase is how many words the longest spelling of any command has,
+// which is as far as the parser has to look.
+var longestPhrase = func() int {
+	longest := 0
+	for spelling := range index {
+		longest = max(longest, len(strings.Fields(spelling)))
+	}
+	return longest
+}()
+
 // Definitions returns the registry, in listing order.
 func Definitions() []Definition { return registry }
 
@@ -672,10 +711,10 @@ func Subcommands(word string, roles Roles) []Name {
 	return Children(word, roles)
 }
 
-// families maps a word to the commands it begins - by their name or by an
-// alias - in registry order. Built once, as index is: what a word begins
-// never changes after startup, and three questions are asked of it for
-// every command.
+// families maps a word, or a phrase, to the commands that add one word to it -
+// by their name or by an alias - in registry order. Built once, as index is:
+// what a word begins never changes after startup, and three questions are
+// asked of it for every command.
 var families = func() map[string][]Definition {
 	byParent := make(map[string][]Definition)
 	for _, definition := range registry {
@@ -686,10 +725,13 @@ var families = func() map[string][]Definition {
 		}
 		begun := make(map[string]bool)
 		for _, spelling := range definition.spellings() {
-			if first, _, phrase := strings.Cut(spelling, " "); phrase && !begun[first] {
-				begun[first] = true
-				byParent[first] = append(byParent[first], definition)
+			last := strings.LastIndex(spelling, " ")
+			if last < 0 || begun[spelling[:last]] {
+				continue
 			}
+			parent := spelling[:last]
+			begun[parent] = true
+			byParent[parent] = append(byParent[parent], definition)
 		}
 	}
 	return byParent

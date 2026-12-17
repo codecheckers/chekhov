@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"regexp"
+	"slices"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -351,10 +352,10 @@ func TestSuggestLinksTheRegistrationTheListRecords(t *testing.T) {
 
 // The figures are the register's, and say nothing about the order: the
 // shortlist is what it was before they were there.
-func TestSuggestShowsWhatTheRegisterSaysAboutAPerson(t *testing.T) {
+func TestMatchShowsWhatTheRegisterSaysAboutAPerson(t *testing.T) {
 	server, _ := testServer(t)
 	stub := listing(t, server)
-	before := answer(t, server, command.CodecheckersSuggest, []string{"codecheckers/demo"}, "")
+	before := answer(t, server, command.CodecheckersMatch, []string{"codecheckers/demo"}, "")
 	if !strings.Contains(before, "| R | 0 | - | 0 |") {
 		t.Errorf("somebody without a page is not shown with nothing done:\n%s", before)
 	}
@@ -363,7 +364,7 @@ func TestSuggestShowsWhatTheRegisterSaysAboutAPerson(t *testing.T) {
 		`[{"Certificate ID": "1970-001", "Work reference": "a", "Check date": "1970-03-01", "Role": "codechecker"},
 		  {"Certificate ID": "1970-002", "Work reference": "b", "Check date": "1970-06-01", "Role": "author"}]`)
 	server.Services = server.Services.Fresh()
-	after := answer(t, server, command.CodecheckersSuggest, []string{"codecheckers/demo"}, "")
+	after := answer(t, server, command.CodecheckersMatch, []string{"codecheckers/demo"}, "")
 	if !strings.Contains(after, "| R | 1 | 1970-03-01 | 1 |") {
 		t.Errorf("the register's figures are not shown:\n%s", after)
 	}
@@ -383,7 +384,7 @@ func TestSuggestAsksOnlyAboutThePeopleShown(t *testing.T) {
 	stub := listing(t, server)
 	var asked atomic.Int32
 	rows := "name,handle,ORCID,fields,languages\n"
-	for i := 1; i <= suggest.Most+3; i++ {
+	for i := 1; i <= suggest.Most+suggest.AlsoRandom+2; i++ {
 		orcid := fmt.Sprintf("0000-0000-0000-01%02d", i)
 		rows += fmt.Sprintf("Codechecker %d,@a-made-up-codechecker-%d,%s,,R\n", i, i, orcid)
 		stub.Handle("/persons/"+orcid+"/register.json", func(w http.ResponseWriter, _ *http.Request) {
@@ -393,9 +394,16 @@ func TestSuggestAsksOnlyAboutThePeopleShown(t *testing.T) {
 	}
 	stub.Text(listPath, rows)
 
-	answer(t, server, command.CodecheckersSuggest, []string{"codecheckers/demo"}, "")
-	if got := asked.Load(); got != suggest.Most {
-		t.Errorf("%d person pages were read, want %d", got, suggest.Most)
+	for name, want := range map[command.Name]int32{
+		command.CodecheckersMatch:   suggest.Most,
+		command.CodecheckersRandom:  suggest.Most,
+		command.CodecheckersSuggest: suggest.Most + suggest.AlsoRandom,
+	} {
+		asked.Store(0)
+		answer(t, server, name, []string{"codecheckers/demo"}, "")
+		if got := asked.Load(); got != want {
+			t.Errorf("%s: %d person pages were read, want %d", name, got, want)
+		}
 	}
 }
 
@@ -412,4 +420,143 @@ func TestSuggestSurvivesAPersonPageThatWillNotAnswer(t *testing.T) {
 		}
 	}
 	assertNobodyIsMentioned(t, reply)
+}
+
+// shown are the handles in a reply's table, in order.
+func shown(reply string) []string {
+	var handles []string
+	for _, row := range regexp.MustCompile("(?m)^\\| `@([^`]+)`").FindAllStringSubmatch(reply, -1) {
+		handles = append(handles, row[1])
+	}
+	return handles
+}
+
+// A crowd is two people who declare R, one who has many checks and the older
+// registration, and three who declare something else.
+func crowd(t *testing.T, server *Server) *testserver.Server {
+	t.Helper()
+	stub := listing(t, server)
+	stub.Text(listPath, "name,handle,ORCID,fields,languages,registration\n"+
+		"Many,@a-made-up-regular,0000-0000-0000-0001,,\"R, Python\",50\n"+
+		"Few,@a-codechecker,0000-0000-0000-0002,,R,40\n"+
+		"Perl,@a-made-up-perl,0000-0000-0000-0003,,Perl,7\n"+
+		"Julia,@a-made-up-julia,0000-0000-0000-0004,,Julia,20\n"+
+		"Go,@a-made-up-go,0000-0000-0000-0005,,Go,100\n")
+	stub.JSON("/persons/0000-0000-0000-0001/register.json",
+		`[{"Certificate ID": "1970-001", "Role": "codechecker"}, {"Certificate ID": "1970-002", "Role": "codechecker"}]`)
+	stub.JSON("/persons/0000-0000-0000-0005/register.json", `[{"Certificate ID": "1970-003", "Role": "codechecker"}]`)
+	return stub
+}
+
+// The default is both lists in one table, matches first, and each part by
+// fewest checks and then the newest registration.
+func TestSuggestCombinesMatchesAndRandomPicks(t *testing.T) {
+	server, _ := testServer(t)
+	stub := crowd(t, server)
+	stub.JSON("/github/repos/codecheckers/demo/languages", `{"R": 900, "Python": 100}`)
+
+	reply := answer(t, server, command.CodecheckersSuggest, []string{"codecheckers/demo"}, "")
+	want := []string{"a-codechecker", "a-made-up-regular", "a-made-up-julia", "a-made-up-perl", "a-made-up-go"}
+	if got := shown(reply); !slices.Equal(got, want) {
+		t.Errorf("shown %v, want %v:\n%s", got, want, reply)
+	}
+	if strings.Count(reply, "| random · ") != 3 {
+		t.Errorf("the reply does not say which are random:\n%s", reply)
+	}
+	assertNobodyIsMentioned(t, reply)
+
+	// `match` is the fit alone, whoever has done how much.
+	if got := shown(answer(t, server, command.CodecheckersMatch, []string{"codecheckers/demo"}, "")); !slices.Equal(got,
+		[]string{"a-made-up-regular", "a-codechecker"}) {
+		t.Errorf("match shows %v", got)
+	}
+}
+
+func TestRandomNeedsNothingToMatchOn(t *testing.T) {
+	server, replies := testServer(t)
+	crowd(t, server)
+	server.Replies = &issueReader{recorder: replies, issues: []github.Issue{
+		{Number: 1, Title: "This check"},
+		{Number: 2, Title: "Another check", Assignees: []string{"a-made-up-go"}},
+	}}
+	if reply := answer(t, server, command.Assign, []string{"a-codechecker", "as", "author"}, ""); !strings.Contains(reply, "author") {
+		t.Fatalf("the author could not be recorded: %s", reply)
+	}
+
+	reply := answer(t, server, command.CodecheckersRandom, nil, "")
+	want := []string{"a-made-up-julia", "a-made-up-perl", "a-made-up-regular"}
+	if got := shown(reply); !slices.Equal(got, want) {
+		t.Errorf("shown %v, want %v:\n%s", got, want, reply)
+	}
+	for _, unwanted := range []string{"Nothing to match on", "Matched on"} {
+		if strings.Contains(reply, unwanted) {
+			t.Errorf("a random pick says %q:\n%s", unwanted, reply)
+		}
+	}
+	assertNobodyIsMentioned(t, reply)
+}
+
+// With nothing to match on there are still random picks, and the reply says
+// what was missing; `match` has nothing but that to say.
+func TestSuggestWithNothingToMatchOnStillPicks(t *testing.T) {
+	server, _ := testServer(t)
+	crowd(t, server)
+	reply := answer(t, server, command.CodecheckersSuggest, nil, "")
+	if len(shown(reply)) != suggest.AlsoRandom || !strings.Contains(reply, "Nothing to match on") {
+		t.Errorf("reply:\n%s", reply)
+	}
+	reply = answer(t, server, command.CodecheckersMatch, nil, "")
+	if len(shown(reply)) != 0 || !strings.Contains(reply, "Nothing to match on") {
+		t.Errorf("reply:\n%s", reply)
+	}
+}
+
+// What follows `suggest` is what to match on, so no word there is a typo of a
+// command, however close: `math` is a subject.
+func TestSuggestTakesNoWordForATypo(t *testing.T) {
+	server, _ := testServer(t)
+	crowd(t, server)
+	for _, prose := range []string{"math", "checks", "patch clamp in R"} {
+		parsed, _ := command.Parse("@chekhovbot codecheckers suggest " + prose)
+		if reply := answer(t, server, parsed.Name, parsed.Args, ""); len(shown(reply)) == 0 {
+			t.Errorf("%q was taken for a typo:\n%s", prose, reply)
+		}
+	}
+}
+
+// The help page says how many, and the registry cannot read it from here.
+func TestTheSummariesSayHowMany(t *testing.T) {
+	for name, want := range map[command.Name][]int{
+		command.CodecheckersSuggest: {suggest.Most, suggest.AlsoRandom},
+		command.CodecheckersRandom:  {suggest.Most},
+	} {
+		definition, _ := command.Lookup(string(name))
+		for _, number := range want {
+			if !strings.Contains(definition.Summary, fmt.Sprintf(" %d ", number)) {
+				t.Errorf("%s does not say %d: %s", name, number, definition.Summary)
+			}
+		}
+	}
+}
+
+// The paper is named in the check's issue, and its author must not be drawn
+// because the editor also wrote something else in the comment.
+func TestRandomPicksLeaveOutTheAuthorsTheIssueNames(t *testing.T) {
+	for name, body := range map[command.Name]string{
+		command.CodecheckersRandom:  "@chekhovbot codecheckers suggest random\nThanks!",
+		command.CodecheckersSuggest: "@chekhovbot codecheckers suggest\nIt is in Fortran.",
+	} {
+		server, replies := testServer(t)
+		stub := crowd(t, server)
+		stub.JSON("/openalex/works", `{"results": [{"display_name": "A paper", "authorships": [
+			{"author": {"display_name": "Perl", "orcid": "https://orcid.org/0000-0000-0000-0003"}}]}]}`)
+		server.Replies = &issueReader{recorder: replies, issues: []github.Issue{
+			{Number: 1, Title: "This check", Body: "https://doi.org/10.1234/fake"}}}
+		for range 20 {
+			reply := answer(t, server, name, nil, body)
+			if len(shown(reply)) == 0 || slices.Contains(shown(reply), "a-made-up-perl") {
+				t.Fatalf("%s shows the author, or nobody:\n%s", name, reply)
+			}
+		}
+	}
 }
