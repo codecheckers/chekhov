@@ -279,7 +279,12 @@ func (s *Services) exists(url string) (int, error) {
 // FetchFile reads one file, and says which URL failed rather than only that
 // something did.
 func (s *Services) FetchFile(url string) ([]byte, error) {
-	status, body, err := s.get(url, nil)
+	return s.fetchFileUpTo(url, fetchLimit)
+}
+
+// fetchFileUpTo is FetchFile for a caller that wants no more than the start.
+func (s *Services) fetchFileUpTo(url string, limit int64) ([]byte, error) {
+	status, body, err := s.requestUpTo(context.Background(), http.MethodGet, url, nil, limit)
 	if err != nil {
 		return nil, fmt.Errorf("could not read %s: %w", url, err)
 	}
@@ -313,22 +318,33 @@ func (s *Services) request(method, url string, header map[string]string) (int, [
 // cut short by that deadline is not remembered: it says how long the caller
 // was willing to wait, not how the service answers.
 func (s *Services) requestContext(ctx context.Context, method, url string, header map[string]string) (int, []byte, error) {
+	return s.requestUpTo(ctx, method, url, header, fetchLimit)
+}
+
+// requestUpTo is requestContext reading no more than the first limit bytes.
+func (s *Services) requestUpTo(ctx context.Context, method, url string, header map[string]string,
+	limit int64) (int, []byte, error) {
 	// The Accept header is part of the key: the same URL answers JSON or text
 	// depending on what was asked for.
 	key := method + " " + url + " " + header["Accept"]
+	if limit != fetchLimit {
+		// A start must not be handed to whoever asks for the whole.
+		key += fmt.Sprintf(" up to %d", limit)
+	}
 	if cached, ok := s.cache.Load(key); ok {
 		response := cached.(*cachedResponse)
 		return response.status, response.body, response.err
 	}
 
-	status, body, err := s.fetch(ctx, method, url, header)
+	status, body, err := s.fetch(ctx, method, url, header, limit)
 	if ctx.Err() == nil {
 		s.cache.Store(key, &cachedResponse{status: status, body: body, err: err})
 	}
 	return status, body, err
 }
 
-func (s *Services) fetch(ctx context.Context, method, url string, header map[string]string) (int, []byte, error) {
+func (s *Services) fetch(ctx context.Context, method, url string, header map[string]string,
+	limit int64) (int, []byte, error) {
 	request, err := newRequest(ctx, method, url)
 	if err != nil {
 		return 0, nil, err
@@ -343,7 +359,7 @@ func (s *Services) fetch(ctx context.Context, method, url string, header map[str
 	}
 	defer response.Body.Close()
 
-	body, err := io.ReadAll(io.LimitReader(response.Body, fetchLimit))
+	body, err := io.ReadAll(io.LimitReader(response.Body, limit))
 	return response.StatusCode, body, err
 }
 

@@ -88,10 +88,18 @@ func (s *Server) suggestCodecheckers(ctx context.Context, event mention, parsed 
 
 	vocabulary := suggest.VocabularyOf(codecheckers)
 	evidence := suggest.Gather(services, vocabulary, hints)
+	if len(evidence.Named) > 0 {
+		return command.AlreadyNamedReply(evidence.NamedIn, namedOnTheLists(codecheckers, evidence.Named),
+			listsUnread(unread))
+	}
 	// What could not be read is the answer when there is no other: saying
 	// "nothing to go on" about a DOI that simply would not load sends the
 	// editor looking for a better command rather than for the outage.
 	nothing := evidence.Empty() && len(evidence.Unread) == 0
+	// What was named was read, and says nothing anybody declares: asking for a
+	// repository would send the editor round in a circle.
+	saidNothing := nothing && slices.ContainsFunc(hints, func(hint suggest.Hint) bool { return hint.Kind != "text" })
+	nothing = nothing && !saidNothing
 
 	matching, random := true, 0
 	switch parsed.Name {
@@ -127,7 +135,7 @@ func (s *Server) suggestCodecheckers(ctx context.Context, event mention, parsed 
 	if matching {
 		ranking = suggest.Rank(codecheckers, evidence, excluded, thisCheck(event))
 		reply.Matched, reply.Undistinguished = ranking.Matched, ranking.Undistinguished
-		reply.NothingToMatchOn = nothing
+		reply.NothingToMatchOn, reply.SaidNothing = nothing, saidNothing
 		// What the suggestions share with the check is the useful half of what
 		// was gathered: OpenAlex names thirty subjects for a paper, and the two
 		// that somebody declares are what decided the answer. With nobody to
@@ -153,6 +161,22 @@ func (s *Server) suggestCodecheckers(ctx context.Context, event mention, parsed 
 		reply.LeftOut = append(reply.LeftOut, command.LeftOut{Handle: out.Handle, Why: out.Why})
 	}
 	return command.SuggestionsReply(reply)
+}
+
+// namedOnTheLists is who a codecheck.yml names as the lists know them. They are
+// found by ORCID; the name is whatever somebody wrote, and is not used.
+func namedOnTheLists(codecheckers []suggest.Codechecker, people []check.Person) []command.NamedCodechecker {
+	named := make([]command.NamedCodechecker, 0, len(people))
+	for _, person := range people {
+		found := command.NamedCodechecker{ORCID: check.ORCIDDigits(person.ORCID)}
+		if at := slices.IndexFunc(codecheckers, func(listed suggest.Codechecker) bool {
+			return found.ORCID != "" && listed.ORCID == found.ORCID
+		}); at >= 0 {
+			found.Handle = codecheckers[at].Handle
+		}
+		named = append(named, found)
+	}
+	return named
 }
 
 // addActivity fills in what the register says each of them has done, all asked
@@ -222,7 +246,7 @@ func (s *Server) issueAsHints(ctx context.Context, event mention) []suggest.Hint
 		return nil
 	}
 	return []suggest.Hint{{Kind: "text", Value: issue.Title + "\n" + issue.Body,
-		From: fmt.Sprintf("this check's issue, #%d", event.Issue)}}
+		From: fmt.Sprintf("this check's issue, #%d", event.Issue), IsThisCheck: true}}
 }
 
 // exclusions is who may not be suggested, and what could not be asked.

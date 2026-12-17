@@ -144,7 +144,7 @@ func bundleOf(target string, services *Services) (RepositorySpec, Bundle, error)
 // bundleFor is the bundle of a repository, nil for a kind of repository this
 // bot cannot read. Which service to ask is decided here, once, rather than at
 // every call.
-func bundleFor(spec RepositorySpec, services *Services) Bundle {
+func bundleFor(spec RepositorySpec, services *Services) repositoryBundle {
 	switch spec.Type {
 	case "github":
 		bundle := &githubBundle{}
@@ -251,6 +251,13 @@ func (b *localBundle) join(name string) string {
 
 // --- a repository ----------------------------------------------------------
 
+// A repositoryBundle is a bundle that is fetched, and can be asked for no more
+// than the first bytes of a file.
+type repositoryBundle interface {
+	Bundle
+	readUpTo(path string, limit int64) ([]byte, error)
+}
+
 // repoBundle is what the four repository kinds share: where they are, how to
 // reach the outside world, and the listing they have already read. The
 // sub-directory of an `org/repo|path` specification is part of the bundle's own
@@ -304,11 +311,13 @@ func (b *githubBundle) url(name string) string {
 	return b.spec.within(b.spec.rawBase(b.services), name)
 }
 
-func (b *githubBundle) Read(name string) ([]byte, error) {
+func (b *githubBundle) Read(name string) ([]byte, error) { return b.readUpTo(name, fetchLimit) }
+
+func (b *githubBundle) readUpTo(name string, limit int64) ([]byte, error) {
 	if err := b.available(); err != nil {
 		return nil, err
 	}
-	return b.services.FetchFile(b.url(name))
+	return b.services.fetchFileUpTo(b.url(name), limit)
 }
 
 func (b *githubBundle) Exists(name string) (bool, error) {
@@ -399,11 +408,21 @@ func (b *githubBundle) treeish() string {
 type gitlabBundle struct {
 	repoBundle
 	// branch is the default branch that answered, remembered so that a
-	// master-era project is not probed for main once per manifest file.
-	branch string
+	// master-era project is not probed for main once per manifest file. Its own
+	// lock, because several files are read at once.
+	branchMu sync.Mutex
+	branch   string
+}
+
+func (b *gitlabBundle) answered(branch string) {
+	b.branchMu.Lock()
+	defer b.branchMu.Unlock()
+	b.branch = branch
 }
 
 func (b *gitlabBundle) branches() []string {
+	b.branchMu.Lock()
+	defer b.branchMu.Unlock()
 	if b.branch != "" {
 		return []string{b.branch}
 	}
@@ -414,15 +433,17 @@ func (b *gitlabBundle) url(branch, name string) string {
 	return b.spec.within(b.spec.gitLabRawBase(b.services, branch), name) + "?inline=false"
 }
 
-func (b *gitlabBundle) Read(name string) ([]byte, error) {
+func (b *gitlabBundle) Read(name string) ([]byte, error) { return b.readUpTo(name, fetchLimit) }
+
+func (b *gitlabBundle) readUpTo(name string, limit int64) ([]byte, error) {
 	if err := b.available(); err != nil {
 		return nil, err
 	}
 	var lastErr error
 	for _, branch := range b.branches() {
-		raw, err := b.services.FetchFile(b.url(branch, name))
+		raw, err := b.services.fetchFileUpTo(b.url(branch, name), limit)
 		if err == nil {
-			b.branch = branch
+			b.answered(branch)
 			return raw, nil
 		}
 		lastErr = err
@@ -441,7 +462,7 @@ func (b *gitlabBundle) Exists(name string) (bool, error) {
 		case err != nil:
 			lastErr = err
 		case found:
-			b.branch = branch
+			b.answered(branch)
 			return true, nil
 		}
 	}
@@ -580,7 +601,9 @@ func (b *osfBundle) from(segments []string) (href string, reached int) {
 	return b.spec.osfRoot(b.services), 0
 }
 
-func (b *osfBundle) Read(name string) ([]byte, error) {
+func (b *osfBundle) Read(name string) ([]byte, error) { return b.readUpTo(name, fetchLimit) }
+
+func (b *osfBundle) readUpTo(name string, limit int64) ([]byte, error) {
 	item, found, err := b.item(name)
 	if err != nil {
 		return nil, err
@@ -588,7 +611,7 @@ func (b *osfBundle) Read(name string) ([]byte, error) {
 	if !found {
 		return nil, fmt.Errorf("no %s in OSF node %s", name, b.spec.Path)
 	}
-	return b.services.FetchFile(item.Links.Download)
+	return b.services.fetchFileUpTo(item.Links.Download, limit)
 }
 
 func (b *osfBundle) Exists(name string) (bool, error) { return existsInListing(b, name) }
@@ -712,7 +735,9 @@ func (b *osfBundle) listing(dir string) (osfListing, error) {
 
 type zenodoBundle struct{ repoBundle }
 
-func (b *zenodoBundle) Read(name string) ([]byte, error) {
+func (b *zenodoBundle) Read(name string) ([]byte, error) { return b.readUpTo(name, fetchLimit) }
+
+func (b *zenodoBundle) readUpTo(name string, limit int64) ([]byte, error) {
 	if err := b.available(); err != nil {
 		return nil, err
 	}
@@ -724,7 +749,7 @@ func (b *zenodoBundle) Read(name string) ([]byte, error) {
 	for _, file := range record.Files {
 		if file.name() == wanted {
 			if link := file.downloadLink(); link != "" {
-				return b.services.FetchFile(link)
+				return b.services.fetchFileUpTo(link, limit)
 			}
 		}
 	}

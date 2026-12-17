@@ -1,10 +1,12 @@
 package check
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
-	neturl "net/url"
-	"sort"
+	"maps"
+	"path"
+	"slices"
 	"strings"
 )
 
@@ -56,29 +58,51 @@ func (s *Services) Languages(spec RepositorySpec) ([]string, error) {
 		return nil, fmt.Errorf("could not read the languages of %s: %w", spec, err)
 	}
 
-	languages := make([]string, 0, len(shares))
-	for language := range shares {
-		if language = strings.TrimSpace(language); language != "" {
-			languages = append(languages, language)
-		}
-	}
-	sort.Slice(languages, func(i, j int) bool {
-		if shares[languages[i]] != shares[languages[j]] {
-			return shares[languages[i]] > shares[languages[j]]
-		}
-		return languages[i] < languages[j]
-	})
-	return languages, nil
+	maps.DeleteFunc(shares, func(language string, _ float64) bool { return strings.TrimSpace(language) == "" })
+	return largestFirst(shares), nil
 }
 
 // LanguagesURL is where Languages asks, empty for a source that counts none.
 func (s *Services) LanguagesURL(spec RepositorySpec) string {
-	switch spec.Type {
-	case "github":
-		return s.GitHub + "/repos/" + spec.Path + "/languages"
-	case "gitlab":
-		return s.GitLab + "/api/v4/projects/" + neturl.PathEscape(spec.Path) + "/languages"
-	default:
+	if !spec.isForge() {
 		return ""
 	}
+	return s.TagsURL(spec) + "/languages"
+}
+
+// fileLanguages are the languages of scripts by extension, named as GitHub
+// names them, for a deposit nobody counts the languages of. A .qmd and an
+// .ipynb can hold others, and mostly do not. codecheckers/chekhov#58 has what
+// is left to do.
+var fileLanguages = map[string]string{
+	".r": "R", ".rmd": "R", ".rnw": "R", ".qmd": "R", ".rproj": "R", ".py": "Python", ".ipynb": "Python",
+	".jl": "Julia", ".m": "MATLAB", ".mlx": "MATLAB", ".do": "Stata", ".ado": "Stata", ".sas": "SAS", ".sps": "SPSS",
+	".c": "C", ".cpp": "C++", ".cc": "C++", ".cxx": "C++", ".java": "Java", ".scala": "Scala",
+	".f": "Fortran", ".f90": "Fortran", ".f95": "Fortran", ".f03": "Fortran",
+	".js": "JavaScript", ".ts": "TypeScript", ".go": "Go", ".rs": "Rust", ".pl": "Perl",
+	".rb": "Ruby", ".sh": "Shell", ".hs": "Haskell", ".php": "PHP", ".sql": "SQL",
+	".nlogo": "NetLogo", ".nf": "Nextflow", ".smk": "Snakemake",
+}
+
+// languagesOfFiles infers the languages of one directory from the names of
+// its files, most bytes first. Names without a size count for nothing but
+// being there.
+func languagesOfFiles(entries []BundleEntry) []string {
+	shares := map[string]int64{}
+	for _, entry := range entries {
+		language := fileLanguages[strings.ToLower(path.Ext(entry.Name))]
+		if entry.IsDir || language == "" {
+			continue
+		}
+		shares[language] += max(entry.Size, 0)
+	}
+	return largestFirst(shares)
+}
+
+// largestFirst are the languages with the largest share first, and the
+// alphabet between equals.
+func largestFirst[N int64 | float64](shares map[string]N) []string {
+	return slices.SortedFunc(maps.Keys(shares), func(a, b string) int {
+		return cmp.Or(cmp.Compare(shares[b], shares[a]), cmp.Compare(a, b))
+	})
 }

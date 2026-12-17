@@ -1,0 +1,530 @@
+# Which fields a package says a paper is about, see packages.go.
+#
+# Fields are written as the codechecker lists write them. Each package is named
+# as its registry names it; conda holds command-line tools that only an
+# environment.yml can name.
+
+- fields: [geospatial, geospatial analysis, geospatial computation, geospatial data analysis, spatial analysis, spatial data analysis, GIS, GIScience, geoinformatics]
+  R: [sf, terra, raster, stars, sp, rgdal, rgeos, lwgeom, exactextractr, spdep, spatialreg, spatstat, spatstat.geom, GWmodel, geostan, rgeoda, landscapemetrics, dggridR]
+  Python: [geopandas, shapely, rasterio, fiona, pyproj, rioxarray, rasterstats, movingpandas, pysal, libpysal, esda, spreg, mgwr, pointpats, tobler]
+  Julia: [ArchGDAL, GeoDataFrames, GeoInterface, GeometryOps, LibGEOS, Rasters, GeoArrays, Shapefile, SpatialDependence]
+  conda: [postgis, grass, qgis]
+
+- fields: [geostatistics]
+  R: [gstat, geoR, automap, georob, constrainedKriging, FRK, LatticeKrig, SpatialExtremes]
+  Python: [pykrige, gstools, scikit-gstat, geostatspy]
+  Julia: [GeoStats, GeoStatsBase, GeoStatsFunctions, KrigingEstimators]
+
+- fields: [remote sensing]
+  R: [RStoolbox, rgee, MODISTools, sits, CDSE, landsat, gdalcubes, rstac, lidR]
+  Python: [earthengine-api, geemap, satpy, eoreader, eodag, sentinelhub, sentinelsat, torchgeo, pyrosar, mintpy]
+  Julia: [RemoteSensingToolbox]
+  npm: ["@google/earthengine"]
+
+- fields: [urban analytics, urban planning]
+  Python: [osmnx, momepy, r5py, cityseer, pandana, urbanaccess, urbansim]
+
+- fields: [earth sciences, geosciences]
+  Python: [pygmt, gempy, landlab, pygimli, simpeg, harmonica, flopy, fastscape, pyleoclim, segyio]
+  Julia: [GMT, StatGeochem, Isoplot, GeophysicalModelGenerator]
+
+- fields: [seismology]
+  R: [RSEIS, IRISSeismic, eseis, ETAS, bayesianETAS]
+  Python: [obspy, pyrocko, seisbench, eqcorrscan, pycsep, msnoise, openquake-engine]
+  Julia: [SeisIO, SeisBase, SeisNoise]
+
+- fields: [cryosphere]
+  R: [glacierSMBM, snotelr]
+  Python: [oggm, itslive, icepyx]
+  Julia: [ODINN]
+
+- fields: [meteorology]
+  R: [worldmet, GSODR, riem, weathercan, metR, SpatialVx]
+  Python: [metpy, siphon, wrf-python, cfgrib, arm-pyart, wradlib, pysteps, herbie-data, meteostat]
+  Julia: [SpeedyWeather, CloudMicrophysics, ClimaAtmos]
+
+- fields: [precipitation]
+  R: [pRecipe, chirps, rainfarmr, RMAWGEN, SPEI]
+  Python: [pysteps, wradlib, pycomlink, gpm-api]
+
+- fields: [climate data, climate research, climate change]
+  R: [climdex.pcic, climatol, ecmwfr, s2dv, CSTools, pastclim, MBC, qmap]
+  Python: [xclim, icclim, climpred, esmvalcore, esmvaltool, scitools-iris, intake-esm, cdsapi, xesmf, climlab]
+  Julia: [ClimateTools, ClimateBase, ClimaLand, Oceananigans]
+  conda: [cdo, nco]
+
+- fields: [biogeochemical cycling]
+  R: [SoilR, sorcering, ISRaD, seacarb]
+  Julia: [AIBECS, OceanBioME]
+
+- fields: [ecology]
+  R: [vegan, iNEXT, betapart, adespatial, bipartite, Hmsc, unmarked, spOccupancy, biomod2, dismo, popbio]
+  Python: [ecopy, elapid, pygbif, deepforest]
+  Julia: [EcologicalNetworks, SpeciesDistributionToolkit, Circuitscape, Omniscape]
+
+- fields: [plant ecology]
+  R: [BIEN, rWCVP, BIOMASS, plantecophys, photosynthesis, lefko3]
+
+- fields: [astrophysics, astronomy and astrophysics]
+  R: [astrolibR, astroFns, celestial, FITSio]
+  Python: [astropy, astroquery, photutils, specutils, healpy, galpy, lightkurve, sunpy, yt, gammapy, gwpy]
+  Julia: [AstroLib, AstroImages, FITSIO, Cosmology, SkyCoords]
+
+- fields: [particle physics simulations]
+  Python: [uproot, scikit-hep, pythia8mc, geant4-pybind, pylhe, pyhf, coffea, fastjet]
+  Julia: [UnROOT, Geant4, PYTHIA8]
+
+- fields: [materials science, materials chemistry]
+  Python: [pymatgen, ase, matminer, mp-api, phonopy, spglib, atomate2, pycalphad, hyperspy]
+  Julia: [DFTK, AtomsBase, Spglib]
+  conda: [lammps, gpaw, cp2k]
+
+- fields: [acoustics]
+  Python: [pyroomacoustics, acoular, k-wave-python, arlpy, scikit-maad]
+  Julia: [UnderwaterAcoustics, RoomAcoustics]
+
+- fields: [audio technology, digital signal processing]
+  Python: [librosa, essentia, madmom, torchaudio, pyAudioAnalysis, pedalboard, opensmile, mir_eval]
+  Julia: [LibSndFile, PortAudio, MFCC]
+
+- fields: [digital signal processing]
+  R: [signal, gsignal]
+  Python: [padasip, spectrum]
+  Julia: [DSP]
+
+- fields: [individual based models, simulation, simulations]
+  R: [NetLogoR, RNetLogo, nlrx, SpaDES, IBMPopSim]
+  Python: [mesa, mesa-geo, agentpy, pynetlogo, repast4py]
+  Julia: [Agents]
+
+- fields: [simulation, simulations]
+  Python: [simpy, salabim]
+  Julia: [ConcurrentSim, SimJulia]
+
+- fields: [model reduction]
+  Python: [pymor, ezyrb, pydmd]
+  Julia: [ModelOrderReduction]
+
+- fields: [dynamical models]
+  Julia: [DynamicalSystems, ChaosTools, BifurcationKit]
+
+- fields: [bioinformatics, computational biology]
+  R: [Biostrings, GenomicRanges, rtracklayer, biomaRt, clusterProfiler, fgsea, GEOquery, ensembldb, topGO]
+  Python: [biopython, scikit-bio, gseapy, goatools, mygene, pybiomart, pyensembl, gget, biotite]
+  Julia: [BioSequences, FASTX, BioAlignments]
+  npm: [bionode, biojs, seqviz]
+  conda: [blast, diamond, hmmer, mafft, muscle]
+
+- fields: [genomics, sequencing, next-generation sequencing, nextgen sequencing, NGS sequencing]
+  R: [Rsamtools, GenomicAlignments, ShortRead, BSgenome, GenomicFeatures, Rsubread]
+  Python: [pysam, pybedtools, pyfaidx, HTSeq, pyBigWig, cutadapt, multiqc, deeptools]
+  Julia: [XAM, BED, GenomicFeatures]
+  npm: [igv, "@jbrowse/core"]
+  conda: [samtools, bedtools, bwa, bowtie2, minimap2, fastqc, fastp, trimmomatic, picard]
+
+- fields: [variant calling]
+  R: [VariantAnnotation, vcfR]
+  Python: [cyvcf2, PyVCF, vcfpy, whatshap, cnvkit]
+  Julia: [VariantCallFormat]
+  conda: [gatk4, bcftools, freebayes, deepvariant, varscan, snpeff, ensembl-vep]
+
+- fields: [nanopore]
+  R: [NanoMethViz, IONiseR]
+  Python: [ont-fast5-api, pod5, medaka, NanoPlot, NanoStat, pycoQC]
+  conda: [ont-modkit, nanopolish]
+
+- fields: [transcriptomics, RNA-seq, RNA-seq analysis]
+  R: [DESeq2, edgeR, tximport, tximeta, apeglm, DEXSeq, ballgown]
+  Python: [pydeseq2]
+  conda: [star, hisat2, salmon, kallisto, stringtie, subread]
+
+- fields: [scRNAseq, single cell genomics, single-cell profiling]
+  R: [Seurat, SeuratObject, SingleCellExperiment, scater, scran, scuttle, SingleR, DropletUtils, slingshot, monocle, sctransform]
+  Python: [scanpy, anndata, scvi-tools, scvelo, cellrank, celltypist, scrublet, velocyto, squidpy]
+
+- fields: [ribosome profiling analysis]
+  R: [ORFik, riboSeqR, ribosomeProfilingQC]
+  Python: [RiboCode, ribotricer, plastid]
+
+- fields: [ChIP-seq]
+  R: [DiffBind, ChIPseeker, ChIPpeakAnno, csaw]
+  Python: [MACS2, MACS3]
+
+- fields: [DNA methylation, epigenetics, WGBS]
+  R: [minfi, methylKit, DMRcate, ChAMP, missMethyl, sesame, RnBeads, bsseq, DSS, dmrseq]
+  Python: [methylpy, methylprep]
+  conda: [bismark, methyldackel, bwameth]
+
+- fields: [cancer genomics, cancer]
+  R: [maftools, TCGAbiolinks, MutationalPatterns, SomaticSignatures, PureCN, cbioportalR]
+  Python: [SigProfilerExtractor, SigProfilerAssignment, pvactools]
+
+- fields: [cell-free DNA, liquid biopsy]
+  R: [cfDNAPro, cfdnakit, cfTools]
+  Python: [finaletoolkit]
+
+- fields: [immunogenomics, immunology]
+  R: [immunarch, alakazam, shazam, tigger, scRepertoire]
+  Python: [scirpy, changeo, airr, tcrdist3, immuneML, mhcflurry]
+  conda: [igblast, trust4]
+
+- fields: [flow cytometry]
+  R: [flowCore, flowWorkspace, openCyto, ggcyto, FlowSOM, CATALYST, CytoML]
+  Python: [FlowKit, flowio, fcsparser, cytoflow]
+  Julia: [FCSFiles]
+
+- fields: [proteomics analysis]
+  R: [MSstats, MSnbase, QFeatures, DEP, proDA, protti]
+  Python: [pyteomics, pyopenms, alphapept, directlfq, ms2pip]
+  conda: [maxquant, openms, percolator]
+
+- fields: [metabolomics analysis]
+  R: [xcms, CAMERA, erah, MetNorm]
+  Python: [matchms, ms2deepscore, tidyms]
+
+- fields: [multi-omics, omics integration]
+  R: [MOFA2, mixOmics, MultiAssayExperiment, omicade4]
+  Python: [muon, mudata, mofapy2]
+
+- fields: [metagenomics, microbiome]
+  R: [phyloseq, dada2, microbiome, metagenomeSeq, decontam, ANCOMBC, mia, ALDEx2, Maaslin2, SIAMCAT]
+  Python: [biom-format, humann, metaphlan, sourmash, gtdbtk]
+  Julia: [Microbiome]
+  conda: [kraken2, bracken, megahit, mothur, vsearch, krona]
+
+- fields: [virology]
+  conda: [pangolin, nextclade, ivar, checkv, virsorter, augur]
+
+- fields: [genetics, genetic epidemiology]
+  R: [SNPRelate, GENESIS, GWASTools, snpStats, bigsnpr, SKAT, qqman]
+  Python: [hail, pandas-plink, bed-reader, pysnptools, scikit-allel, ldsc]
+  Julia: [SnpArrays]
+  conda: [plink, plink2, gcta, regenie]
+
+- fields: [genetic epidemiology]
+  R: [MendelianRandomization, coloc, ieugwasr, gwasrapidd]
+
+- fields: [genetics]
+  R: [adegenet, pegas, hierfstat, poppr, qtl, qtl2]
+
+- fields: [evolutionary biology]
+  R: [ape, phytools, geiger, phangorn, caper, diversitree, OUwie, mvMORPH]
+  Python: [dendropy, ete3, toytree, phylo-treetime, msprime, tskit]
+  Julia: [PhyloNetworks, Phylo]
+  conda: [iqtree, raxml, beast2, mrbayes, paml]
+
+- fields: [systems biology]
+  R: [CellNOptR, rsbml, BoolNet]
+  Python: [cobra, python-libsbml, tellurium, antimony, libroadrunner, copasi-basico, pysb]
+  Julia: [COBREXA, SBML, SBMLToolkit]
+
+- fields: [network biology]
+  R: [OmnipathR, RCy3, GENIE3, minet]
+  Python: [omnipath, indra]
+
+- fields: [synthetic biology modelling]
+  Python: [biocrnpyler, bioscrape, sbol2]
+
+- fields: [drug repurposing]
+  R: [signatureSearch, octad]
+
+- fields: [neuroimaging, brain imaging, fMRI]
+  R: [oro.nifti, RNifti, neurobase, fslr, freesurferformats, ciftiTools, neuroim2, fmri, ggseg]
+  Python: [nibabel, nilearn, nipype, dipy, fmriprep, mriqc, pybids, nltools, nimare, antspyx]
+  Julia: [NIfTI, CIFTI, FreeSurfer]
+  npm: ["@niivue/niivue", nifti-reader-js, bids-validator]
+  conda: [ants, afni, dcm2niix]
+
+- fields: [ephys, cognitive neuroscience, neuroscience]
+  R: [eegkit, ieegio]
+  Python: [mne, mne-bids, autoreject, pyprep, eelbrain, braindecode, yasa, specparam, fooof]
+  Julia: [Unfold, NeuroAnalyzer]
+
+- fields: [ephys, neuroscience, neurobiology]
+  Python: [spikeinterface, kilosort, neo, elephant, pynwb, probeinterface, pynapple, allensdk, suite2p]
+  Julia: [SpikeSorting]
+
+- fields: [computational neuroscience, brain simulation]
+  Python: [brian2, nest-simulator, pynn, nengo, neuron, netpyne, bmtk, LFPy, tvb-library, neurolib]
+
+- fields: [spiking neural networks]
+  Python: [brian2, snntorch, norse, spikingjelly, bindsnet]
+
+- fields: [neuroinformatics]
+  Python: [pybids, pynwb, dandi, neurosynth]
+
+- fields: [neuroengineering]
+  Python: [moabb, pyriemann, bcipy, brainflow]
+
+- fields: [psychology, cognitive psychology, cognitive science]
+  R: [trimr, splithalf, psychReport, PupillometryR, eyetrackingR, eyelinker, flankr]
+  Python: [psychopy, psychtoolbox, expyriment, python-opensesame, python-pygaze]
+  npm: [jspsych, lab.js]
+
+- fields: [models of cognition, cognitive science, decision making]
+  R: [rtdists, RWiener, EMC2, dRiftDM, hBayesDM, MPTinR, TreeBUGS]
+  Python: [hddm, hssm, pyddm, ssm-simulators, pyactr]
+  Julia: [SequentialSamplingModels]
+
+- fields: [implicit attitudes]
+  R: [IATscores, implicitMeasures]
+
+- fields: [psycholinguistics]
+  R: [childesr, wordbankr, LexOPS, VWPre]
+  Python: [pylangacq]
+
+- fields: [psychophysics]
+  R: [quickpsy, psyphy, MixedPsy, MPDiR, MLDS]
+  Python: [psignifit, questplus, psytrack]
+
+- fields: [psychometrics]
+  R: [mirt, ltm, eRm, TAM, mokken, CTT, difR, catR, psychotools, GDINA, bootnet, EGAnet]
+  Python: [girth, py-irt, catsim]
+  Julia: [ItemResponseTheory]
+
+- fields: [SEM]
+  R: [lavaan, semTools, semPlot, blavaan, OpenMx, tidySEM, MplusAutomation]
+  Python: [semopy]
+  Julia: [StructuralEquationModels]
+
+- fields: [wearables, mobile and stationary sensing, human physiology and behaviour]
+  R: [GGIR, GGIRread, read.gt3x, PhysicalActivity, LightLogR]
+  Python: [pyactigraphy, actipy, accelerometer, scikit-digital-health, flirt]
+
+- fields: [human physiology and behaviour]
+  R: [RHRV]
+  Python: [neurokit2, biosppy, heartpy, pyhrv, hrv-analysis, wfdb]
+
+- fields: [epidemiology, epidemiological population models]
+  R: [EpiModel, EpiEstim, EpiNow2, outbreaker2, R0, SimInf, socialmixr, finalsize]
+  Python: [epydemix, covasim, starsim, EoN, pygom, pyross]
+
+- fields: [epidemiology]
+  R: [Epi, epiR, epitools, episensr, popEpi]
+  Python: [zepid]
+
+- fields: [public health surveillance, epidemiology]
+  R: [surveillance, incidence2, linelist, epicontacts, outbreaks]
+  Python: [epiweeks]
+
+- fields: [medical statistics, biostatistics]
+  R: [gsDesign, rpact, clinfun, blockrand, dfcrm, crmPack, PowerTOST]
+
+- fields: [medical informatics, health data management]
+  R: [CDMConnector, DatabaseConnector, CohortConstructor, PatientLevelPrediction, fhircrackr, REDCapR, redcapAPI]
+  Python: [ehrapy, pyhealth, fhir.resources, fhirclient, hl7apy, medspacy, medcat]
+  Julia: [OMOPCommonDataModel]
+  npm: [fhirclient, fhirpath]
+
+- fields: [medical image, medical images]
+  R: [oro.dicom, divest]
+  Python: [monai, torchio, pydicom, highdicom, pyradiomics, nnunetv2, TotalSegmentator, medpy]
+  Julia: [DICOM, MedImages]
+  npm: ["@cornerstonejs/core", dicom-parser, dcmjs]
+
+- fields: [radiograph]
+  Python: [torchxrayvision]
+
+- fields: [nutrition]
+  R: [NutrienTrackeR, MedDietCalc]
+
+- fields: [meta-analysis]
+  R: [metafor, meta, metadat, netmeta, robumeta, metaSEM, bayesmeta, RoBMA, mada, multinma]
+  Python: [pymare, PythonMeta]
+
+- fields: [preregistration]
+  R: [prereg, preregr]
+
+- fields: [virtual reality]
+  Python: [openvr, pyopenxr]
+  npm: [aframe, "@react-three/xr", webxr-polyfill]
+
+- fields: [machine learning, ML]
+  R: [caret, mlr3, tidymodels, SuperLearner, xgboost, lightgbm, h2o, torch, keras3]
+  Python: [scikit-learn, xgboost, lightgbm, catboost, torch, tensorflow, keras, pytorch-lightning, imbalanced-learn, optuna]
+  Julia: [MLJ, Flux, Lux, Knet, XGBoost, EvoTrees]
+  npm: ["@tensorflow/tfjs", brain.js, ml5]
+
+- fields: [AI]
+  Python: [transformers, peft, trl, vllm]
+
+- fields: [and LLM evaluation]
+  R: [vitals]
+  Python: [lm-eval, deepeval, ragas, inspect-ai, lighteval, crfm-helm]
+  npm: [promptfoo]
+
+- fields: [convolutional neural network]
+  Python: [timm, segmentation-models-pytorch, efficientnet-pytorch]
+  Julia: [Metalhead]
+
+- fields: [tensorflow]
+  R: [keras]
+  Python: [tf-keras, tensorflow-datasets, tensorflow-hub, tensorflow-probability]
+  npm: ["@tensorflow/tfjs"]
+
+- fields: [evolutionary algorithms]
+  R: [GA, ecr, genalg, cmaes]
+  Python: [deap, pygad, pymoo, cma, inspyred]
+  Julia: [Evolutionary, CMAEvolutionStrategy]
+
+- fields: [evolutionary game theory]
+  R: [EvolutionaryGames]
+  Python: [egttools, axelrod]
+
+- fields: [information theory]
+  R: [infotheo, entropy, RTransferEntropy]
+  Python: [dit, infomeasure, pyitlib]
+  Julia: [InformationMeasures, TransferEntropy]
+
+- fields: [multilevel modelling]
+  R: [lme4, lmerTest, glmmTMB, multilevel, r2mlm]
+  Python: [pymer4]
+  Julia: [MixedModels]
+
+- fields: [missing data]
+  R: [mice, Amelia, VIM, naniar, missForest, missMDA, mitml, jomo, miceadds, imputeTS]
+  Python: [miceforest, missingno, fancyimpute]
+  Julia: [Mice, Impute]
+
+- fields: [time series]
+  R: [forecast, fable, feasts, tsibble, tseries, prophet, vars, urca, KFAS, bsts]
+  Python: [sktime, darts, prophet, pmdarima, tslearn, tsfresh, gluonts, statsforecast, aeon, stumpy]
+  Julia: [TimeSeries, StateSpaceModels]
+
+- fields: [big data]
+  R: [sparklyr]
+  Python: [pyspark]
+
+- fields: [network analysis, network science, network models]
+  R: [sna, network, statnet, ergm, tergm, RSiena, multinet, netdiffuseR]
+  Python: [graph-tool, networkit, python-louvain, cdlib, teneto, xgi]
+  Julia: [CommunityDetection, SimpleHypergraphs]
+
+- fields: [NLP, text analysis, text mining]
+  R: [quanteda, tidytext, tm, topicmodels, stm, text2vec, udpipe, spacyr]
+  Python: [spacy, nltk, stanza, flair, gensim, bertopic, top2vec, textacy, sentence-transformers]
+  Julia: [TextAnalysis, WordTokenizers]
+  npm: [natural, compromise, wink-nlp]
+
+- fields: [multilingual NLP]
+  Python: [trankit, laserembeddings, polyglot]
+
+- fields: [machine translation]
+  Python: [sacrebleu, opennmt-py, unbabel-comet, subword-nmt, argostranslate]
+
+- fields: [corpus linguistics]
+  R: [polmineR, mclm, corpora, zipfR]
+  Python: [cwb-ccc, corpy]
+
+- fields: [linguistics]
+  R: [lingtypology, emuR, phonR, rPraat, childesr]
+  Python: [lingpy, pycldf, cldfbench, panphon, epitran, praat-parselmouth]
+
+- fields: [classical languages]
+  Python: [cltk, greek-accentuation, betacode]
+  Julia: [PolytonicGreek]
+
+- fields: [digital humanities]
+  R: [stylo]
+  Python: [collatex, tei-reader, acdh-tei-pyutils, kraken, ocrd, cltk, booknlp]
+  npm: [CETEIcean, mirador, "@recogito/annotorious"]
+
+- fields: [meta science, meta-science, metascience]
+  R: [bibliometrix, openalexR, statcheck, zcurve]
+  Python: [pyalex, pybliometrics, metaknowledge, bibx]
+  Julia: [OpenAlex]
+
+- fields: [replication and reproducible research]
+  R: [ReplicationSuccess, scrutiny]
+
+- fields: [metadata]
+  R: [EML, dataspice]
+  Python: [rocrate, linkml, datacite]
+
+- fields: [inequality]
+  R: [ineq, convey, wINEQ, acid]
+  Python: [inequality, inequalipy]
+  Julia: [Inequality]
+
+- fields: [operation research]
+  R: [ompr, ROI, Rcplex, TSP, queueing]
+  Python: [pyomo, pulp, ortools, gurobipy, docplex, pyscipopt, highspy]
+  Julia: [JuMP, Gurobi, CPLEX, HiGHS]
+
+- fields: [econometrics, economics]
+  R: [fixest, plm, AER, ivreg, lfe, systemfit, sampleSelection, did, DRDID, rdrobust, micEcon]
+  Python: [linearmodels, pyfixest, differences, csdid, rdrobust, pydynpd]
+  Julia: [FixedEffectModels, Econometrics, DiffinDiffs, RegressionDiscontinuity]
+
+- fields: [economics]
+  Python: [quantecon, econ-ark, dolo, sequence-jacobian, pyblp, otree, openfisca-core]
+  Julia: [QuantEcon, DSGE, Dolo, Dynare, MacroModelling]
+
+- fields: [health economics]
+  R: [heemod, hesim, BCEA, dampack, rdecision, survHE]
+
+- fields: [financial market data]
+  R: [quantmod, tidyquant, highfrequency, Rblpapi, TTR, PerformanceAnalytics, PortfolioAnalytics, fPortfolio, rugarch]
+  Python: [yfinance, ta-lib, zipline-reloaded, backtrader, vectorbt, ccxt, PyPortfolioOpt, QuantLib]
+  Julia: [MarketData, YFinance, AlphaVantage]
+  npm: [yahoo-finance2, ccxt, technicalindicators]
+
+- fields: [accounting]
+  R: [XBRL]
+  Python: [arelle-release, python-xbrl, beancount]
+
+- fields: [auditing, accounting]
+  R: [jfa, MUS]
+
+- fields: [marketing]
+  R: [BTYD, BTYDplus, CLVTools, Robyn, ChannelAttribution]
+  Python: [pymc-marketing, lifetimes, google-meridian]
+
+- fields: [blockchain data]
+  R: [ether, Rbitcoin]
+  Python: [web3, ethereum-etl, blockchain-parser, bitcoinlib]
+  npm: [web3, ethers, viem, hardhat, truffle]
+
+- fields: [image analysis, image analytics, image processing]
+  R: [imager, OpenImageR, EBImage, autothresholdr, ijtiff, mmand]
+  Python: [scikit-image, opencv-python, opencv-python-headless, SimpleITK, mahotas, cellpose, stardist, cellprofiler, napari]
+  Julia: [ImageSegmentation, ImageFiltering, ImageMorphology]
+  npm: [image-js, opencv4nodejs, "@techstark/opencv-js"]
+
+- fields: [HPC, high-performance computing]
+  R: [Rmpi, pbdMPI, batchtools, clustermq, rslurm, future.batchtools]
+  Python: [mpi4py, petsc4py, dask-jobqueue, dask-mpi, submitit, parsl]
+  Julia: [MPI, ClusterManagers, SlurmClusterManager, ImplicitGlobalGrid, ParallelStencil]
+
+- fields: [CWL]
+  R: [Rcwl]
+  Python: [cwltool, cwl-utils, schema-salad]
+
+- fields: [Cylc]
+  Python: [cylc-flow, cylc-rose, metomi-rose]
+
+- fields: [ecFlow]
+  conda: [ecflow]
+
+- fields: [Autosubmit]
+  Python: [autosubmit, autosubmitconfigparser]
+
+- fields: [data engineering, pipelines]
+  Python: [dbt-core, apache-airflow, dagster, kedro, meltano]
+
+- fields: [event-driven data pipelines, data engineering]
+  Python: [confluent-kafka, kafka-python, aiokafka, faust-streaming]
+  npm: [kafkajs]
+
+- fields: [research data management, data management, data stewardship, FAIR data]
+  R: [rdatacite, dataspice, EML, frictionless, dataone, rocrateR]
+  Python: [datalad, frictionless, rocrate, pyDataverse, python-irodsclient, PyBIS]
+  npm: [ro-crate]
+
+- fields: [data quality]
+  R: [pointblank, validate, dataquieR, dataMaid]
+  Python: [great-expectations, soda-core, pydeequ]
+
+- fields: [data privacy]
+  R: [sdcMicro, sdcTable, synthpop, diffpriv, deident]
+  Python: [opendp, diffprivlib, opacus, smartnoise-sql, presidio-analyzer, syft]

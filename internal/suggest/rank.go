@@ -3,6 +3,7 @@ package suggest
 import (
 	"hash/fnv"
 	"math"
+	"slices"
 	"sort"
 	"strings"
 
@@ -35,36 +36,69 @@ const (
 	fieldWeight    = 1.0
 )
 
-// counts is how many of the candidates declare each term, lowercased, which is
-// what makes a share worth more or less.
+// counts is how many of the candidates declare each term, by lowercased
+// language and by termKey, which is what makes a share worth more or less.
 type counts struct{ languages, fields map[string]int }
 
 func frequencies(codecheckers []Codechecker) counts {
 	declared := counts{languages: map[string]int{}, fields: map[string]int{}}
 	for _, codechecker := range codecheckers {
-		countInto(declared.languages, codechecker.Languages)
-		countInto(declared.fields, codechecker.Fields)
+		countInto(declared.languages, codechecker.Languages, strings.ToLower)
+		countInto(declared.fields, codechecker.Fields, termKey)
 	}
 	return declared
 }
 
-func countInto(into map[string]int, terms []string) {
+func countInto(into map[string]int, terms []string, keyOf func(string) string) {
 	seen := map[string]bool{}
 	for _, term := range terms {
-		if key := strings.ToLower(term); !seen[key] {
+		if key := keyOf(term); !seen[key] {
 			seen[key] = true
 			into[key]++
 		}
 	}
 }
 
-// weight is what a set of shared terms is worth: rarer is worth more, and a
-// term everybody declares is still worth something, because being able to run
+// weight is what a set of shared languages is worth: rarer is worth more, and
+// one everybody declares is still worth something, because being able to run
 // the code is the point.
 func weight(shared []string, declaring map[string]int, total int) float64 {
 	sum := 0.0
 	for _, term := range shared {
 		sum += rarity(declaring[strings.ToLower(term)], total)
+	}
+	return sum
+}
+
+// weakField is what a field counts that only a README or a package names: a
+// README mentions much the paper is not about, and a package says what it is
+// about only through the table.
+const weakField = 0.5
+
+// weightOfFields is weight for fields, where the source matters and each
+// field counts once.
+//
+// The fields of one row of the package table are nearly one field in several
+// spellings, so a person who declares them all gets only their rarest.
+func (e Evidence) weightOfFields(shared []string, declaring map[string]int, total int) float64 {
+	worth := func(term string) float64 { return rarity(declaring[termKey(term)], total) }
+	rarest := map[int]string{}
+	for _, term := range shared {
+		for _, row := range e.weak[termKey(term)] {
+			if rarest[row] == "" || worth(term) > worth(rarest[row]) {
+				rarest[row] = term
+			}
+		}
+	}
+	sum := 0.0
+	for _, term := range shared {
+		rows, weak := e.weak[termKey(term)]
+		switch {
+		case !weak:
+			sum += worth(term)
+		case slices.ContainsFunc(rows, func(row int) bool { return row == fromProse || rarest[row] == term }):
+			sum += weakField * worth(term)
+		}
 	}
 	return sum
 }
@@ -194,12 +228,12 @@ func Rank(codecheckers []Codechecker, evidence Evidence, excluded Excluded, seed
 
 		suggestion := Suggestion{
 			Codechecker: candidate,
-			Languages:   shared(candidate.Languages, evidence.Languages),
-			Fields:      shared(candidate.Fields, evidence.Fields),
+			Languages:   shared(candidate.Languages, evidence.Languages, contains),
+			Fields:      distinctTerms(shared(candidate.Fields, evidence.Fields, containsTerm)),
 			OpenChecks:  excluded.OpenChecks[candidate.Handle],
 		}
 		suggestion.Score = languageWeight*weight(suggestion.Languages, declared.languages, len(codecheckers)) +
-			fieldWeight*weight(suggestion.Fields, declared.fields, len(codecheckers))
+			fieldWeight*evidence.weightOfFields(suggestion.Fields, declared.fields, len(codecheckers))
 		if suggestion.Score == 0 {
 			// Not an exclusion: somebody who matches nothing is not ruled out,
 			// they simply have no reason to be at the top of the list.
@@ -244,7 +278,7 @@ func Rank(codecheckers []Codechecker, evidence Evidence, excluded Excluded, seed
 		ranking.SharedFields = append(ranking.SharedFields, suggestion.Fields...)
 	}
 	ranking.SharedLanguages = Distinct(ranking.SharedLanguages)
-	ranking.SharedFields = Distinct(ranking.SharedFields)
+	ranking.SharedFields = distinctTerms(ranking.SharedFields)
 	sort.SliceStable(left, func(i, j int) bool { return left[i].Handle < left[j].Handle })
 	return ranking
 }
@@ -262,9 +296,17 @@ func allAlike(ranked []Suggestion) bool {
 	if len(ranked) < 2 {
 		return false
 	}
-	first := ranked[0].Why()
+	// By what they share and not by Why, which has each person's own spelling.
+	same := func(s Suggestion) string {
+		keys := make([]string, 0, len(s.Fields))
+		for _, field := range s.Fields {
+			keys = append(keys, termKey(field))
+		}
+		return strings.Join(s.Languages, ", ") + " · " + strings.Join(keys, ", ")
+	}
+	first := same(ranked[0])
 	for _, suggestion := range ranked[1:] {
-		if suggestion.Why() != first {
+		if same(suggestion) != first {
 			return false
 		}
 	}
@@ -285,10 +327,10 @@ func (s Suggestion) Why() string {
 
 // shared is the terms two lists have in common, in the order the candidate
 // declared them: most proficient first is how the lists are written.
-func shared(declared, wanted []string) []string {
+func shared(declared, wanted []string, in func([]string, string) bool) []string {
 	var common []string
 	for _, term := range declared {
-		if contains(wanted, term) {
+		if in(wanted, term) {
 			common = append(common, term)
 		}
 	}

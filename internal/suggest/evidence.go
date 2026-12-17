@@ -2,9 +2,12 @@ package suggest
 
 import (
 	"cmp"
+	"fmt"
+	"regexp"
 	"strings"
 
 	"github.com/codecheckers/chekhov/internal/check"
+	"github.com/codecheckers/chekhov/internal/command"
 )
 
 // What the check is about, from whatever the editor had to hand.
@@ -26,6 +29,10 @@ type Hint struct {
 	// checks issue says so instead, because claiming to have read a comment
 	// that said nothing is worse than saying nothing.
 	From string
+	// IsThisCheck says the text is the check's own issue, whose first
+	// repository is the one under check. A repository written in any other
+	// text may be another check's.
+	IsThisCheck bool
 }
 
 // Read classifies one word an editor wrote.
@@ -77,23 +84,31 @@ func Hints(args []string, text string) []Hint {
 func Gather(services *check.Services, vocabulary Vocabulary, hints []Hint) Evidence {
 	var evidence Evidence
 	for _, hint := range hints {
+		if len(evidence.Named) > 0 {
+			break
+		}
 		switch hint.Kind {
 		case "doi":
 			gatherDOI(services, &evidence, vocabulary, hint.Value)
 		case "repository":
-			gatherRepository(services, &evidence, vocabulary, hint.Value)
+			gatherRepository(services, &evidence, vocabulary, hint.Value, true)
 		case "text":
 			evidence.addLanguages(mentioned(hint.Value, vocabulary.Languages)...)
-			evidence.addFields(mentioned(hint.Value, vocabulary.Fields)...)
+			evidence.addFields(fieldsMentioned(hint.Value, vocabulary.Fields)...)
 			evidence.note(cmp.Or(hint.From, "the text of the comment"), "")
 			// A repository or a DOI written inside the prose is worth
 			// following: an availability statement is usually nothing but.
+			thisCheck := hint.IsThisCheck
 			for _, found := range targetsIn(hint.Value) {
 				switch found.Kind {
 				case "doi":
 					gatherDOI(services, &evidence, vocabulary, found.Value)
 				case "repository":
-					gatherRepository(services, &evidence, vocabulary, found.Value)
+					gatherRepository(services, &evidence, vocabulary, found.Value, thisCheck)
+					thisCheck = false
+				}
+				if len(evidence.Named) > 0 {
+					break
 				}
 			}
 		}
@@ -140,10 +155,13 @@ func gatherDOI(services *check.Services, evidence *Evidence, vocabulary Vocabula
 
 	about := strings.Join([]string{work.Title, work.Journal, work.Abstract}, " ")
 	evidence.addLanguages(mentioned(about, vocabulary.Languages)...)
-	evidence.addFields(mentioned(about, vocabulary.Fields)...)
+	evidence.addFields(fieldsMentioned(about, vocabulary.Fields)...)
 }
 
-func gatherRepository(services *check.Services, evidence *Evidence, vocabulary Vocabulary, target string) {
+// gatherRepository reads one. Only the repository under check can say that it
+// has its codechecker already.
+func gatherRepository(services *check.Services, evidence *Evidence, vocabulary Vocabulary, target string,
+	thisCheck bool) {
 	spec, err := check.ResolveTarget(target, services)
 	if err != nil {
 		evidence.couldNotRead(target, err)
@@ -152,14 +170,143 @@ func gatherRepository(services *check.Services, evidence *Evidence, vocabulary V
 	if check.IsCertificateID(target) {
 		evidence.note("the register, for "+target, PageOf(services.RegisterFile("register.csv")))
 	}
-	languages, err := services.Languages(spec)
+	counted := services.LanguagesURL(spec)
+	if counted != "" {
+		if languages, err := services.Languages(spec); err != nil {
+			evidence.couldNotRead(spec.String(), err)
+		} else {
+			evidence.note(spec.String(), spec.URL())
+			evidence.note("languages of "+spec.String(), counted)
+			evidence.addLanguages(languages...)
+		}
+	}
+
+	found, err := services.RepositoryEvidence(spec)
 	if err != nil {
 		evidence.couldNotRead(spec.String(), err)
+		if counted == "" {
+			// A deposit is one record, which would not answer for its tags either.
+			return
+		}
+	} else {
+		evidence.note(spec.String(), spec.URL())
+		evidence.addRepository(services, vocabulary, spec, found, thisCheck)
+		if len(evidence.Named) > 0 {
+			return
+		}
+	}
+
+	tags, err := services.Tags(spec)
+	if err != nil && !check.IsNotFound(err) {
+		evidence.couldNotRead(spec.String(), err)
+	}
+	if len(tags) == 0 {
 		return
 	}
-	evidence.note(spec.String(), spec.URL())
-	evidence.note("languages of "+spec.String(), services.LanguagesURL(spec))
-	evidence.addLanguages(languages...)
+	evidence.note("tags of "+spec.String(), services.TagsURL(spec))
+	for _, tag := range tags {
+		// Tags are chosen with care, and one that is a whole language is one:
+		// "r", and not the "go" in "go-to".
+		evidence.addLanguages(vocabulary.language(tag)...)
+		evidence.addFields(fieldsMentioned(tag, vocabulary.Fields)...)
+	}
+}
+
+// addRepository takes what a repository's files say. Only terms the lists
+// declare are taken, so that nothing somebody else wrote reaches a reply.
+func (e *Evidence) addRepository(services *check.Services, vocabulary Vocabulary,
+	spec check.RepositorySpec, found check.RepositoryEvidence, thisCheck bool) {
+	in := ", in " + spec.Copy().String()
+	for _, file := range found.Unread {
+		e.couldNotRead(file.Name+in, file.Err)
+	}
+	if found.Config != nil {
+		e.note(found.ConfigFile.Name+in, found.ConfigFile.URL)
+		if named := found.Config.NamedCodecheckers(); thisCheck && len(named) > 0 {
+			e.Named, e.NamedIn = named, command.Source{What: found.ConfigFile.Name + in, URL: found.ConfigFile.URL}
+			return
+		}
+		paper := found.Config.Paper
+		e.addLanguages(mentioned(paper.Title, vocabulary.Languages)...)
+		e.addFields(fieldsMentioned(paper.Title, vocabulary.Fields)...)
+		for _, author := range paper.Authors {
+			e.Authors = append(e.Authors, check.WorkAuthor{Name: author.Name, ORCID: author.ORCID})
+		}
+		// This is the paper under check, unlike a DOI in a README.
+		if doi := found.Config.PaperDOI(); doi != "" {
+			gatherDOI(services, e, vocabulary, doi)
+		}
+	}
+	if len(found.FileLanguages) > 0 {
+		e.note("languages of "+spec.String()+", inferred from file names", spec.URL())
+		e.addLanguages(found.FileLanguages...)
+	}
+	for _, file := range found.Dependencies {
+		e.note(described(file.EvidenceFile)+in, file.URL)
+		if !file.Lock {
+			e.addLanguages(file.Languages...)
+		}
+		for _, declared := range file.Packages {
+			e.addPackage(vocabulary, declared, file.Lock)
+		}
+	}
+	if found.Skipped > 0 {
+		e.Unread = append(e.Unread, fmt.Sprintf("%d more dependency files%s: only the first %d are read",
+			found.Skipped, in, len(found.Dependencies)))
+	}
+	if found.Readme != nil {
+		// Fields only: the platform counts the languages, and "make sure you
+		// go to the folder" is not two of them.
+		e.note(described(*found.Readme)+in, found.Readme.URL)
+		e.addWeakFields(fromProse, fieldsMentioned(proseOf(found.Readme.Text), vocabulary.Fields)...)
+	}
+}
+
+// described names a file that was read, and says so when it was not read whole.
+func described(file check.EvidenceFile) string {
+	if file.Cut {
+		return file.Name + " (only the start)"
+	}
+	return file.Name
+}
+
+// addPackage takes a package whose name somebody declares, such as Rcpp or
+// tensorflow, and the fields the package table gives for it. Of a lock file
+// only the table's: it names what the packages pull in, and Rcpp under sf is
+// not a language the paper is written in.
+func (e *Evidence) addPackage(vocabulary Vocabulary, declared check.Package, fromLock bool) {
+	if !fromLock {
+		e.addLanguages(vocabulary.language(declared.Name)...)
+		e.addFields(vocabulary.field(declared.Name)...)
+	}
+	for _, row := range rowsOf(declared) {
+		for _, field := range packageTable()[row].Fields {
+			e.addWeakFields(row, vocabulary.field(field)...)
+		}
+	}
+}
+
+// notProse is what a README holds besides its text, in the order it is taken
+// out after its code blocks: code, comments, images and badges, the targets of links, HTML and bare
+// addresses.
+var notProse = []struct {
+	pattern *regexp.Regexp
+	keep    string
+}{
+	{regexp.MustCompile("`[^`\n]*`"), " "},
+	{regexp.MustCompile(`(?s)<!--.*?(-->|\z)`), " "},
+	{regexp.MustCompile(`!\[[^\]]*\](\([^)]*\)|\[[^\]]*\])`), " "},
+	{regexp.MustCompile(`\]\([^)]*\)`), "] "},
+	{regexp.MustCompile(`</?[A-Za-z][^>]*>`), " "},
+	{regexp.MustCompile(`\bhttps?://\S+`), " "},
+}
+
+func proseOf(readme string) string {
+	readme = check.WithoutCodeBlocks(readme)
+	for _, part := range notProse {
+		readme = part.pattern.ReplaceAllString(readme, part.keep)
+	}
+	return readme
 }
 
 // targetsIn finds the repositories and DOIs written inside prose.
@@ -192,14 +339,17 @@ func targetsIn(text string) []Hint {
 // and "go" is not every "going". A term of several words - "geospatial data
 // analysis" - is looked for as it is written.
 func mentioned(text string, vocabulary []string) []string {
-	haystack := normaliseWords(text)
+	return mentionedAs(text, vocabulary, normaliseWords)
+}
+
+// mentionedAs finds the terms in a text after both went through the same
+// normalisation, or a term written "MATLAB/Octave" could never be found in a
+// sentence, where the slash has already become a space.
+func mentionedAs(text string, vocabulary []string, normalise func(string) string) []string {
+	haystack := normalise(text)
 	var found []string
 	for _, term := range vocabulary {
-		// The term goes through the same normalisation as the text, or a term
-		// written "MATLAB/Octave" could never be found in a sentence, where
-		// the slash has already become a space.
-		if needle := normaliseWords(term); needle != " " &&
-			strings.Contains(haystack, needle) {
+		if needle := normalise(term); strings.TrimSpace(needle) != "" && strings.Contains(haystack, needle) {
 			found = append(found, term)
 		}
 	}

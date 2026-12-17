@@ -261,7 +261,7 @@ var registry = []Definition{
 	{
 		Name:          CodecheckersSuggest,
 		Aliases:       []string{"suggest codecheckers", "suggest codechecker"},
-		Summary:       "Propose codecheckers for this check: the 5 best matches for a repository, a DOI, or a pasted abstract, and 3 picked at random",
+		Summary:       "Propose codecheckers for this check: the 5 best matches for a repository, a DOI, or a pasted abstract, and 3 picked at random. A repository or certificate whose codecheck.yml already names a codechecker is answered with them instead",
 		Usage:         "codecheckers suggest [<repository>|<DOI>|<certificate>]",
 		Group:         GroupCodecheckers,
 		Roles:         Roles{RoleEditor},
@@ -271,7 +271,7 @@ var registry = []Definition{
 	{
 		Name:          CodecheckersMatch,
 		Aliases:       []string{"suggest codecheckers match", "suggest codechecker match"},
-		Summary:       "Propose only the best matches for this check, best first",
+		Summary:       "Propose only the best matches for this check, best first; a certificate only while no codechecker is named",
 		Usage:         "codecheckers suggest match [<repository>|<DOI>|<certificate>]",
 		Group:         GroupCodecheckers,
 		Roles:         Roles{RoleEditor},
@@ -280,7 +280,7 @@ var registry = []Definition{
 	{
 		Name:          CodecheckersRandom,
 		Aliases:       []string{"suggest codecheckers random", "suggest codechecker random"},
-		Summary:       "Propose 5 codecheckers without an open check, picked at random",
+		Summary:       "Propose 5 codecheckers without an open check, picked at random; a certificate only while no codechecker is named",
 		Usage:         "codecheckers suggest random [<repository>|<DOI>|<certificate>]",
 		Group:         GroupCodecheckers,
 		Roles:         Roles{RoleEditor},

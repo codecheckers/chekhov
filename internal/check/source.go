@@ -181,9 +181,10 @@ func (r RepositorySpec) gitLabRawBase(s *Services, branch string) string {
 	return s.GitLab + "/" + r.Path + "/-/raw/" + branch
 }
 
-// gitLabBranches are the default branches to try, in order: GitLab has no HEAD
-// alias, so the branch has to be named, and the older projects are on master.
-var gitLabBranches = []string{"main", "master"}
+// gitLabBranches are the default branches to try, in order. GitLab serves the
+// default branch as HEAD too, whatever it is called; the two names come first
+// because the cassettes and the stubs were written with them.
+var gitLabBranches = []string{"main", "master", "HEAD"}
 
 // zenodoAPI is the API of the Zenodo a record lives on, sandbox or not.
 func (r RepositorySpec) zenodoAPI(s *Services) string {
@@ -191,6 +192,11 @@ func (r RepositorySpec) zenodoAPI(s *Services) string {
 		return s.ZenodoSandbox
 	}
 	return s.Zenodo
+}
+
+// zenodoRecordURL is where that API has the record.
+func (r RepositorySpec) zenodoRecordURL(s *Services) string {
+	return r.zenodoAPI(s) + "/records/" + r.Path
 }
 
 // osfRoot is the storage listing of an OSF node.
@@ -253,8 +259,7 @@ func (s *Services) osfListing(url, node string) (osfListing, error) {
 // zenodoRecordOf reads the record a repository specification names.
 func (s *Services) zenodoRecordOf(spec RepositorySpec) (zenodoRecord, error) {
 	var record zenodoRecord
-	url := fmt.Sprintf("%s/records/%s", spec.zenodoAPI(s), spec.Path)
-	if err := s.getJSON(url, nil, &record); err != nil {
+	if err := s.getJSON(spec.zenodoRecordURL(s), nil, &record); err != nil {
 		return record, fmt.Errorf("could not read Zenodo record %s: %w", spec.Path, err)
 	}
 	return record, nil
@@ -289,6 +294,10 @@ func (r RepositorySpec) URL() string {
 		return ""
 	}
 }
+
+// isForge says this is a repository on a platform that counts its languages,
+// rather than a deposit of files.
+func (r RepositorySpec) isForge() bool { return r.Type == "github" || r.Type == "gitlab" }
 
 // FileURL is where a human can read one file of this repository, with a line
 // number to be appended as "#L12", or empty for a source whose pages cannot

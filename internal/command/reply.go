@@ -1022,6 +1022,9 @@ type Suggestions struct {
 	// NothingToMatchOn says nothing was named that a codechecker could be
 	// matched to, which the reply asks for.
 	NothingToMatchOn bool
+	// SaidNothing says what was named was read, and names nothing anybody
+	// declares.
+	SaidNothing bool
 	// Undistinguished says the shortlist is not in order of fitness, because
 	// nothing about the check separates the people on it.
 	Undistinguished bool
@@ -1059,6 +1062,10 @@ func SuggestionsReply(s Suggestions) string {
 	// came about is folded away.
 	if s.NothingToMatchOn {
 		reply.WriteString("\n" + NothingToMatchOn)
+	}
+	if s.SaidNothing {
+		reply.WriteString("\nWhat was read names no language or field that a codechecker declares. " +
+			"The work DOI or the abstract may say more.\n")
 	}
 	if matched := describeMatch(s); matched != "" && s.onlyRandom() {
 		// The people above are not matches, and must not read as such.
@@ -1115,8 +1122,9 @@ func suggestionDetails(s Suggestions) string {
 	return details.String()
 }
 
-// inAngles keeps an address whole between angle brackets.
-var inAngles = strings.NewReplacer("<", "%3C", ">", "%3E", " ", "%20")
+// inAngles keeps an address whole between angle brackets, and from naming
+// somebody: the end of one can be a file somebody else named.
+var inAngles = strings.NewReplacer("<", "%3C", ">", "%3E", " ", "%20", "@", "%40")
 
 // randomMark stands beside the handle of a random pick.
 const randomMark = "🎲"
@@ -1198,9 +1206,44 @@ func suggestionRow(candidate Candidate, mark, lists string) string {
 		activityCells(candidate.Activity), registrationLink(lists, candidate.Registration))
 }
 
+// A NamedCodechecker is somebody a codecheck.yml names: their handle when they
+// are on the lists, and otherwise their ORCID, if the file gives one.
+type NamedCodechecker struct{ Handle, ORCID string }
+
+// AlreadyNamedReply says the check has its codechecker, and how to record them
+// on the issue. Their name is not repeated: it is whatever the file says.
+//
+// A list that could not be read is said, because "not on the lists" is then
+// only about those that could.
+func AlreadyNamedReply(file Source, named []NamedCodechecker, unreadLists []string) string {
+	var reply strings.Builder
+	fmt.Fprintf(&reply, "The [codecheck.yml](<%s>) already names a codechecker, so I suggest nobody else.\n\n",
+		Defuse(inAngles.Replace(file.URL)))
+	for _, person := range named {
+		switch {
+		case person.Handle != "":
+			fmt.Fprintf(&reply, "- `@%s`: `%s assign @%s as codechecker`\n", person.Handle, Bot, person.Handle)
+		case person.ORCID != "":
+			where := "the codechecker lists"
+			if len(unreadLists) > 0 {
+				where = "the lists that could be read"
+			}
+			fmt.Fprintf(&reply, "- [%s](https://orcid.org/%s), not on %s: "+
+				"`%s assign @user as codechecker`\n", person.ORCID, person.ORCID, where, Bot)
+		default:
+			fmt.Fprintf(&reply, "- somebody without an ORCID: `%s assign @user as codechecker`\n", Bot)
+		}
+	}
+	reply.WriteString("\nTo find somebody else, give the work DOI or the abstract instead of the repository.\n")
+	for _, list := range unreadLists {
+		fmt.Fprintf(&reply, "\nCould not read %s.\n", oneLine(list))
+	}
+	return reply.String()
+}
+
 // NothingToMatchOn asks for what the matches need.
 const NothingToMatchOn = "Nothing to match on. Please provide a repository, work DOI or " +
-	"certificate, or paste the abstract under the command:\n\n" +
+	"certificate without a codechecker yet, or paste the abstract under the command:\n\n" +
 	"```\n" + Bot + " " + string(CodecheckersSuggest) + " github::owner/repo\n```\n"
 
 func describeMatch(s Suggestions) string {

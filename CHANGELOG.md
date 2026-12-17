@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.71.0] - 2026-12-17
+
+### Added
+
+- `codecheckers suggest` reads more of a repository: the paper's title, DOI and
+  authors from the `codecheck.yml`, the fields its README mentions, the
+  languages and packages of its dependency files, and its tags (#81).
+- `codecheckers suggest` infers the languages of an OSF or Zenodo deposit from
+  the file names in its root (#81, see #58).
+
+### Changed
+
+- `codecheckers suggest` names nobody when the repository's `codecheck.yml`
+  already names a codechecker, and says how to assign them instead: a
+  certificate works as the target only while it names none (#81).
+- `codecheckers suggest` matches fields on singular and plural alike (#81).
+
 ## [0.70.0] - 2026-12-17
 
 ### Added

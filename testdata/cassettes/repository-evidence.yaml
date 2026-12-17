@@ -1,0 +1,1186 @@
+---
+version: 2
+interactions:
+    - id: 0
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        host: api.github.com
+        form:
+            ref:
+                - HEAD
+        headers:
+            Accept:
+                - application/vnd.github+json
+            User-Agent:
+                - chekhov/dev (+https://github.com/codecheckers/chekhov; the CODECHECK register bot)
+        url: https://api.github.com/repos/codecheckers/codecheck/contents/?ref=HEAD
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        content_length: 20061
+        body: '[{"name":".Rbuildignore","path":".Rbuildignore","sha":"2b08181d10bb9b1d77a0ae5e0928d59622c4ec0e","size":346,"url":"https://api.github.com/repos/codecheckers/codecheck/contents/.Rbuildignore?ref=HEAD","html_url":"https://github.com/codecheckers/codecheck/blob/HEAD/.Rbuildignore","git_url":"https://api.github.com/repos/codecheckers/codecheck/git/blobs/2b08181d10bb9b1d77a0ae5e0928d59622c4ec0e","download_url":"https://raw.githubusercontent.com/codecheckers/codecheck/HEAD/.Rbuildignore","type":"file","_links":{"self":"https://api.github.com/repos/codecheckers/codecheck/contents/.Rbuildignore?ref=HEAD","git":"https://api.github.com/repos/codecheckers/codecheck/git/blobs/2b08181d10bb9b1d77a0ae5e0928d59622c4ec0e","html":"https://github.com/codecheckers/codecheck/blob/HEAD/.Rbuildignore"}},{"name":".claude","path":".claude","sha":"4fe36ddf6ad9ccca6674ccb39b4aac5b0a8afbbb","size":0,"url":"https://api.github.com/repos/codecheckers/codecheck/contents/.claude?ref=HEAD","html_url":"https://github.com/codecheckers/codecheck/tree/HEAD/.claude","git_url":"https://api.github.com/repos/codecheckers/codecheck/git/trees/4fe36ddf6ad9ccca6674ccb39b4aac5b0a8afbbb","download_url":null,"type":"dir","_links":{"self":"https://api.github.com/repos/codecheckers/codecheck/contents/.claude?ref=HEAD","git":"https://api.github.com/repos/codecheckers/codecheck/git/trees/4fe36ddf6ad9ccca6674ccb39b4aac5b0a8afbbb","html":"https://github.com/codecheckers/codecheck/tree/HEAD/.claude"}},{"name":".github","path":".github","sha":"e802dbdd929cffa50e4a48f9c15c61f63c611a6b","size":0,"url":"https://api.github.com/repos/codecheckers/codecheck/contents/.github?ref=HEAD","html_url":"https://github.com/codecheckers/codecheck/tree/HEAD/.github","git_url":"https://api.github.com/repos/codecheckers/codecheck/git/trees/e802dbdd929cffa50e4a48f9c15c61f63c611a6b","download_url":null,"type":"dir","_links":{"self":"https://api.github.com/repos/codecheckers/codecheck/contents/.github?ref=HEAD","git":"https://api.github.com/repos/codecheckers/codecheck/git/trees/e802dbdd929cffa50e4a48f9c15c61f63c611a6b","html":"https://github.com/codecheckers/codecheck/tree/HEAD/.github"}},{"name":".gitignore","path":".gitignore","sha":"7cc44ed00f54c69956ce8c4f9664e59f0a873966","size":700,"url":"https://api.github.com/repos/codecheckers/codecheck/contents/.gitignore?ref=HEAD","html_url":"https://github.com/codecheckers/codecheck/blob/HEAD/.gitignore","git_url":"https://api.github.com/repos/codecheckers/codecheck/git/blobs/7cc44ed00f54c69956ce8c4f9664e59f0a873966","download_url":"https://raw.githubusercontent.com/codecheckers/codecheck/HEAD/.gitignore","type":"file","_links":{"self":"https://api.github.com/repos/codecheckers/codecheck/contents/.gitignore?ref=HEAD","git":"https://api.github.com/repos/codecheckers/codecheck/git/blobs/7cc44ed00f54c69956ce8c4f9664e59f0a873966","html":"https://github.com/codecheckers/codecheck/blob/HEAD/.gitignore"}},{"name":".zenodo.json","path":".zenodo.json","sha":"2562417bbe9cf0ab8d01419e233cb2afbdf55911","size":882,"url":"https://api.github.com/repos/codecheckers/codecheck/contents/.zenodo.json?ref=HEAD","html_url":"https://github.com/codecheckers/codecheck/blob/HEAD/.zenodo.json","git_url":"https://api.github.com/repos/codecheckers/codecheck/git/blobs/2562417bbe9cf0ab8d01419e233cb2afbdf55911","download_url":"https://raw.githubusercontent.com/codecheckers/codecheck/HEAD/.zenodo.json","type":"file","_links":{"self":"https://api.github.com/repos/codecheckers/codecheck/contents/.zenodo.json?ref=HEAD","git":"https://api.github.com/repos/codecheckers/codecheck/git/blobs/2562417bbe9cf0ab8d01419e233cb2afbdf55911","html":"https://github.com/codecheckers/codecheck/blob/HEAD/.zenodo.json"}},{"name":"CITATION.cff","path":"CITATION.cff","sha":"0d2676f3fed45836037558a67128f339ec07b573","size":702,"url":"https://api.github.com/repos/codecheckers/codecheck/contents/CITATION.cff?ref=HEAD","html_url":"https://github.com/codecheckers/codecheck/blob/HEAD/CITATION.cff","git_url":"https://api.github.com/repos/codecheckers/codecheck/git/blobs/0d2676f3fed45836037558a67128f339ec07b573","download_url":"https://raw.githubusercontent.com/codecheckers/codecheck/HEAD/CITATION.cff","type":"file","_links":{"self":"https://api.github.com/repos/codecheckers/codecheck/contents/CITATION.cff?ref=HEAD","git":"https://api.github.com/repos/codecheckers/codecheck/git/blobs/0d2676f3fed45836037558a67128f339ec07b573","html":"https://github.com/codecheckers/codecheck/blob/HEAD/CITATION.cff"}},{"name":"CLAUDE.md","path":"CLAUDE.md","sha":"b3f73a0a4ddd687ef56a5ba8faa92e2c93973e25","size":10822,"url":"https://api.github.com/repos/codecheckers/codecheck/contents/CLAUDE.md?ref=HEAD","html_url":"https://github.com/codecheckers/codecheck/blob/HEAD/CLAUDE.md","git_url":"https://api.github.com/repos/codecheckers/codecheck/git/blobs/b3f73a0a4ddd687ef56a5ba8faa92e2c93973e25","download_url":"https://raw.githubusercontent.com/codecheckers/codecheck/HEAD/CLAUDE.md","type":"file","_links":{"self":"https://api.github.com/repos/codecheckers/codecheck/contents/CLAUDE.md?ref=HEAD","git":"https://api.github.com/repos/codecheckers/codecheck/git/blobs/b3f73a0a4ddd687ef56a5ba8faa92e2c93973e25","html":"https://github.com/codecheckers/codecheck/blob/HEAD/CLAUDE.md"}},{"name":"CODE_OF_CONDUCT.md","path":"CODE_OF_CONDUCT.md","sha":"a1c53a2b79f3cc9120da51f37269856944a76718","size":5248,"url":"https://api.github.com/repos/codecheckers/codecheck/contents/CODE_OF_CONDUCT.md?ref=HEAD","html_url":"https://github.com/codecheckers/codecheck/blob/HEAD/CODE_OF_CONDUCT.md","git_url":"https://api.github.com/repos/codecheckers/codecheck/git/blobs/a1c53a2b79f3cc9120da51f37269856944a76718","download_url":"https://raw.githubusercontent.com/codecheckers/codecheck/HEAD/CODE_OF_CONDUCT.md","type":"file","_links":{"self":"https://api.github.com/repos/codecheckers/codecheck/contents/CODE_OF_CONDUCT.md?ref=HEAD","git":"https://api.github.com/repos/codecheckers/codecheck/git/blobs/a1c53a2b79f3cc9120da51f37269856944a76718","html":"https://github.com/codecheckers/codecheck/blob/HEAD/CODE_OF_CONDUCT.md"}},{"name":"CONTRIBUTING.md","path":"CONTRIBUTING.md","sha":"f4ee810e121b235ac1e14f03fdad003f2edcbb07","size":2297,"url":"https://api.github.com/repos/codecheckers/codecheck/contents/CONTRIBUTING.md?ref=HEAD","html_url":"https://github.com/codecheckers/codecheck/blob/HEAD/CONTRIBUTING.md","git_url":"https://api.github.com/repos/codecheckers/codecheck/git/blobs/f4ee810e121b235ac1e14f03fdad003f2edcbb07","download_url":"https://raw.githubusercontent.com/codecheckers/codecheck/HEAD/CONTRIBUTING.md","type":"file","_links":{"self":"https://api.github.com/repos/codecheckers/codecheck/contents/CONTRIBUTING.md?ref=HEAD","git":"https://api.github.com/repos/codecheckers/codecheck/git/blobs/f4ee810e121b235ac1e14f03fdad003f2edcbb07","html":"https://github.com/codecheckers/codecheck/blob/HEAD/CONTRIBUTING.md"}},{"name":"DESCRIPTION","path":"DESCRIPTION","sha":"e77ce3c424b522b955bf74ac8d7677b87d99e03d","size":2074,"url":"https://api.github.com/repos/codecheckers/codecheck/contents/DESCRIPTION?ref=HEAD","html_url":"https://github.com/codecheckers/codecheck/blob/HEAD/DESCRIPTION","git_url":"https://api.github.com/repos/codecheckers/codecheck/git/blobs/e77ce3c424b522b955bf74ac8d7677b87d99e03d","download_url":"https://raw.githubusercontent.com/codecheckers/codecheck/HEAD/DESCRIPTION","type":"file","_links":{"self":"https://api.github.com/repos/codecheckers/codecheck/contents/DESCRIPTION?ref=HEAD","git":"https://api.github.com/repos/codecheckers/codecheck/git/blobs/e77ce3c424b522b955bf74ac8d7677b87d99e03d","html":"https://github.com/codecheckers/codecheck/blob/HEAD/DESCRIPTION"}},{"name":"LICENSE","path":"LICENSE","sha":"0b11bae3094526747bc1be57386d60b44bb8058a","size":47,"url":"https://api.github.com/repos/codecheckers/codecheck/contents/LICENSE?ref=HEAD","html_url":"https://github.com/codecheckers/codecheck/blob/HEAD/LICENSE","git_url":"https://api.github.com/repos/codecheckers/codecheck/git/blobs/0b11bae3094526747bc1be57386d60b44bb8058a","download_url":"https://raw.githubusercontent.com/codecheckers/codecheck/HEAD/LICENSE","type":"file","_links":{"self":"https://api.github.com/repos/codecheckers/codecheck/contents/LICENSE?ref=HEAD","git":"https://api.github.com/repos/codecheckers/codecheck/git/blobs/0b11bae3094526747bc1be57386d60b44bb8058a","html":"https://github.com/codecheckers/codecheck/blob/HEAD/LICENSE"}},{"name":"LICENSE.md","path":"LICENSE.md","sha":"c7729c31f89ed472f9d6e5cde665c13a4323283c","size":1076,"url":"https://api.github.com/repos/codecheckers/codecheck/contents/LICENSE.md?ref=HEAD","html_url":"https://github.com/codecheckers/codecheck/blob/HEAD/LICENSE.md","git_url":"https://api.github.com/repos/codecheckers/codecheck/git/blobs/c7729c31f89ed472f9d6e5cde665c13a4323283c","download_url":"https://raw.githubusercontent.com/codecheckers/codecheck/HEAD/LICENSE.md","type":"file","_links":{"self":"https://api.github.com/repos/codecheckers/codecheck/contents/LICENSE.md?ref=HEAD","git":"https://api.github.com/repos/codecheckers/codecheck/git/blobs/c7729c31f89ed472f9d6e5cde665c13a4323283c","html":"https://github.com/codecheckers/codecheck/blob/HEAD/LICENSE.md"}},{"name":"NAMESPACE","path":"NAMESPACE","sha":"bd7c6bef48b0f1a55640be24aa9ae71d024c6cad","size":5905,"url":"https://api.github.com/repos/codecheckers/codecheck/contents/NAMESPACE?ref=HEAD","html_url":"https://github.com/codecheckers/codecheck/blob/HEAD/NAMESPACE","git_url":"https://api.github.com/repos/codecheckers/codecheck/git/blobs/bd7c6bef48b0f1a55640be24aa9ae71d024c6cad","download_url":"https://raw.githubusercontent.com/codecheckers/codecheck/HEAD/NAMESPACE","type":"file","_links":{"self":"https://api.github.com/repos/codecheckers/codecheck/contents/NAMESPACE?ref=HEAD","git":"https://api.github.com/repos/codecheckers/codecheck/git/blobs/bd7c6bef48b0f1a55640be24aa9ae71d024c6cad","html":"https://github.com/codecheckers/codecheck/blob/HEAD/NAMESPACE"}},{"name":"NEWS.md","path":"NEWS.md","sha":"4deb6270ea6c2dfe2c007d8d66e17fcc565d1c99","size":81807,"url":"https://api.github.com/repos/codecheckers/codecheck/contents/NEWS.md?ref=HEAD","html_url":"https://github.com/codecheckers/codecheck/blob/HEAD/NEWS.md","git_url":"https://api.github.com/repos/codecheckers/codecheck/git/blobs/4deb6270ea6c2dfe2c007d8d66e17fcc565d1c99","download_url":"https://raw.githubusercontent.com/codecheckers/codecheck/HEAD/NEWS.md","type":"file","_links":{"self":"https://api.github.com/repos/codecheckers/codecheck/contents/NEWS.md?ref=HEAD","git":"https://api.github.com/repos/codecheckers/codecheck/git/blobs/4deb6270ea6c2dfe2c007d8d66e17fcc565d1c99","html":"https://github.com/codecheckers/codecheck/blob/HEAD/NEWS.md"}},{"name":"R","path":"R","sha":"3a044cf501b2c490e336de060587d54be51c4cc5","size":0,"url":"https://api.github.com/repos/codecheckers/codecheck/contents/R?ref=HEAD","html_url":"https://github.com/codecheckers/codecheck/tree/HEAD/R","git_url":"https://api.github.com/repos/codecheckers/codecheck/git/trees/3a044cf501b2c490e336de060587d54be51c4cc5","download_url":null,"type":"dir","_links":{"self":"https://api.github.com/repos/codecheckers/codecheck/contents/R?ref=HEAD","git":"https://api.github.com/repos/codecheckers/codecheck/git/trees/3a044cf501b2c490e336de060587d54be51c4cc5","html":"https://github.com/codecheckers/codecheck/tree/HEAD/R"}},{"name":"README.Rmd","path":"README.Rmd","sha":"38a80a624e9edda0790ee1bf82406940f76a8a2c","size":5756,"url":"https://api.github.com/repos/codecheckers/codecheck/contents/README.Rmd?ref=HEAD","html_url":"https://github.com/codecheckers/codecheck/blob/HEAD/README.Rmd","git_url":"https://api.github.com/repos/codecheckers/codecheck/git/blobs/38a80a624e9edda0790ee1bf82406940f76a8a2c","download_url":"https://raw.githubusercontent.com/codecheckers/codecheck/HEAD/README.Rmd","type":"file","_links":{"self":"https://api.github.com/repos/codecheckers/codecheck/contents/README.Rmd?ref=HEAD","git":"https://api.github.com/repos/codecheckers/codecheck/git/blobs/38a80a624e9edda0790ee1bf82406940f76a8a2c","html":"https://github.com/codecheckers/codecheck/blob/HEAD/README.Rmd"}},{"name":"README.md","path":"README.md","sha":"65d9d940fe772fa5906bea23460426db44e7b662","size":5585,"url":"https://api.github.com/repos/codecheckers/codecheck/contents/README.md?ref=HEAD","html_url":"https://github.com/codecheckers/codecheck/blob/HEAD/README.md","git_url":"https://api.github.com/repos/codecheckers/codecheck/git/blobs/65d9d940fe772fa5906bea23460426db44e7b662","download_url":"https://raw.githubusercontent.com/codecheckers/codecheck/HEAD/README.md","type":"file","_links":{"self":"https://api.github.com/repos/codecheckers/codecheck/contents/README.md?ref=HEAD","git":"https://api.github.com/repos/codecheckers/codecheck/git/blobs/65d9d940fe772fa5906bea23460426db44e7b662","html":"https://github.com/codecheckers/codecheck/blob/HEAD/README.md"}},{"name":"_pkgdown.yml","path":"_pkgdown.yml","sha":"cd3d0c7eabbc6ea5e63202d80ad5223dc78bf3b7","size":66,"url":"https://api.github.com/repos/codecheckers/codecheck/contents/_pkgdown.yml?ref=HEAD","html_url":"https://github.com/codecheckers/codecheck/blob/HEAD/_pkgdown.yml","git_url":"https://api.github.com/repos/codecheckers/codecheck/git/blobs/cd3d0c7eabbc6ea5e63202d80ad5223dc78bf3b7","download_url":"https://raw.githubusercontent.com/codecheckers/codecheck/HEAD/_pkgdown.yml","type":"file","_links":{"self":"https://api.github.com/repos/codecheckers/codecheck/contents/_pkgdown.yml?ref=HEAD","git":"https://api.github.com/repos/codecheckers/codecheck/git/blobs/cd3d0c7eabbc6ea5e63202d80ad5223dc78bf3b7","html":"https://github.com/codecheckers/codecheck/blob/HEAD/_pkgdown.yml"}},{"name":"aidecl.yaml","path":"aidecl.yaml","sha":"39b7b3ef37ab890c94b60c93e7b111f31edd99d7","size":3401,"url":"https://api.github.com/repos/codecheckers/codecheck/contents/aidecl.yaml?ref=HEAD","html_url":"https://github.com/codecheckers/codecheck/blob/HEAD/aidecl.yaml","git_url":"https://api.github.com/repos/codecheckers/codecheck/git/blobs/39b7b3ef37ab890c94b60c93e7b111f31edd99d7","download_url":"https://raw.githubusercontent.com/codecheckers/codecheck/HEAD/aidecl.yaml","type":"file","_links":{"self":"https://api.github.com/repos/codecheckers/codecheck/contents/aidecl.yaml?ref=HEAD","git":"https://api.github.com/repos/codecheckers/codecheck/git/blobs/39b7b3ef37ab890c94b60c93e7b111f31edd99d7","html":"https://github.com/codecheckers/codecheck/blob/HEAD/aidecl.yaml"}},{"name":"codecheck.Rproj","path":"codecheck.Rproj","sha":"783c5a0b4726d7ee576b98ca7f0da732cc91079d","size":389,"url":"https://api.github.com/repos/codecheckers/codecheck/contents/codecheck.Rproj?ref=HEAD","html_url":"https://github.com/codecheckers/codecheck/blob/HEAD/codecheck.Rproj","git_url":"https://api.github.com/repos/codecheckers/codecheck/git/blobs/783c5a0b4726d7ee576b98ca7f0da732cc91079d","download_url":"https://raw.githubusercontent.com/codecheckers/codecheck/HEAD/codecheck.Rproj","type":"file","_links":{"self":"https://api.github.com/repos/codecheckers/codecheck/contents/codecheck.Rproj?ref=HEAD","git":"https://api.github.com/repos/codecheckers/codecheck/git/blobs/783c5a0b4726d7ee576b98ca7f0da732cc91079d","html":"https://github.com/codecheckers/codecheck/blob/HEAD/codecheck.Rproj"}},{"name":"codemeta.json","path":"codemeta.json","sha":"f2b4b05f926183b41fb298f5e5060d4a6cb5a9f6","size":13975,"url":"https://api.github.com/repos/codecheckers/codecheck/contents/codemeta.json?ref=HEAD","html_url":"https://github.com/codecheckers/codecheck/blob/HEAD/codemeta.json","git_url":"https://api.github.com/repos/codecheckers/codecheck/git/blobs/f2b4b05f926183b41fb298f5e5060d4a6cb5a9f6","download_url":"https://raw.githubusercontent.com/codecheckers/codecheck/HEAD/codemeta.json","type":"file","_links":{"self":"https://api.github.com/repos/codecheckers/codecheck/contents/codemeta.json?ref=HEAD","git":"https://api.github.com/repos/codecheckers/codecheck/git/blobs/f2b4b05f926183b41fb298f5e5060d4a6cb5a9f6","html":"https://github.com/codecheckers/codecheck/blob/HEAD/codemeta.json"}},{"name":"inst","path":"inst","sha":"a7d970ec3ccd88c9b0ca5ea5524374f8faac7d33","size":0,"url":"https://api.github.com/repos/codecheckers/codecheck/contents/inst?ref=HEAD","html_url":"https://github.com/codecheckers/codecheck/tree/HEAD/inst","git_url":"https://api.github.com/repos/codecheckers/codecheck/git/trees/a7d970ec3ccd88c9b0ca5ea5524374f8faac7d33","download_url":null,"type":"dir","_links":{"self":"https://api.github.com/repos/codecheckers/codecheck/contents/inst?ref=HEAD","git":"https://api.github.com/repos/codecheckers/codecheck/git/trees/a7d970ec3ccd88c9b0ca5ea5524374f8faac7d33","html":"https://github.com/codecheckers/codecheck/tree/HEAD/inst"}},{"name":"man","path":"man","sha":"4d65485a2eef43c735c6c5b779b02112ff196c99","size":0,"url":"https://api.github.com/repos/codecheckers/codecheck/contents/man?ref=HEAD","html_url":"https://github.com/codecheckers/codecheck/tree/HEAD/man","git_url":"https://api.github.com/repos/codecheckers/codecheck/git/trees/4d65485a2eef43c735c6c5b779b02112ff196c99","download_url":null,"type":"dir","_links":{"self":"https://api.github.com/repos/codecheckers/codecheck/contents/man?ref=HEAD","git":"https://api.github.com/repos/codecheckers/codecheck/git/trees/4d65485a2eef43c735c6c5b779b02112ff196c99","html":"https://github.com/codecheckers/codecheck/tree/HEAD/man"}},{"name":"tests","path":"tests","sha":"2af1adb2f1dcc123172eb3ed816cdd681f7a8053","size":0,"url":"https://api.github.com/repos/codecheckers/codecheck/contents/tests?ref=HEAD","html_url":"https://github.com/codecheckers/codecheck/tree/HEAD/tests","git_url":"https://api.github.com/repos/codecheckers/codecheck/git/trees/2af1adb2f1dcc123172eb3ed816cdd681f7a8053","download_url":null,"type":"dir","_links":{"self":"https://api.github.com/repos/codecheckers/codecheck/contents/tests?ref=HEAD","git":"https://api.github.com/repos/codecheckers/codecheck/git/trees/2af1adb2f1dcc123172eb3ed816cdd681f7a8053","html":"https://github.com/codecheckers/codecheck/tree/HEAD/tests"}},{"name":"tools","path":"tools","sha":"c63aabb006f175b1916ec8089c08bb301d482739","size":0,"url":"https://api.github.com/repos/codecheckers/codecheck/contents/tools?ref=HEAD","html_url":"https://github.com/codecheckers/codecheck/tree/HEAD/tools","git_url":"https://api.github.com/repos/codecheckers/codecheck/git/trees/c63aabb006f175b1916ec8089c08bb301d482739","download_url":null,"type":"dir","_links":{"self":"https://api.github.com/repos/codecheckers/codecheck/contents/tools?ref=HEAD","git":"https://api.github.com/repos/codecheckers/codecheck/git/trees/c63aabb006f175b1916ec8089c08bb301d482739","html":"https://github.com/codecheckers/codecheck/tree/HEAD/tools"}},{"name":"vignettes","path":"vignettes","sha":"156141328dd39f8859787bb3cca20d9c96c94cb3","size":0,"url":"https://api.github.com/repos/codecheckers/codecheck/contents/vignettes?ref=HEAD","html_url":"https://github.com/codecheckers/codecheck/tree/HEAD/vignettes","git_url":"https://api.github.com/repos/codecheckers/codecheck/git/trees/156141328dd39f8859787bb3cca20d9c96c94cb3","download_url":null,"type":"dir","_links":{"self":"https://api.github.com/repos/codecheckers/codecheck/contents/vignettes?ref=HEAD","git":"https://api.github.com/repos/codecheckers/codecheck/git/trees/156141328dd39f8859787bb3cca20d9c96c94cb3","html":"https://github.com/codecheckers/codecheck/tree/HEAD/vignettes"}},{"name":"wikidata","path":"wikidata","sha":"b9745178abb55b2fb4bde2db812b5eefcd2261ee","size":0,"url":"https://api.github.com/repos/codecheckers/codecheck/contents/wikidata?ref=HEAD","html_url":"https://github.com/codecheckers/codecheck/tree/HEAD/wikidata","git_url":"https://api.github.com/repos/codecheckers/codecheck/git/trees/b9745178abb55b2fb4bde2db812b5eefcd2261ee","download_url":null,"type":"dir","_links":{"self":"https://api.github.com/repos/codecheckers/codecheck/contents/wikidata?ref=HEAD","git":"https://api.github.com/repos/codecheckers/codecheck/git/trees/b9745178abb55b2fb4bde2db812b5eefcd2261ee","html":"https://github.com/codecheckers/codecheck/tree/HEAD/wikidata"}}]'
+        headers:
+            Accept-Ranges:
+                - bytes
+            Access-Control-Allow-Origin:
+                - '*'
+            Access-Control-Expose-Headers:
+                - ETag, Link, Location, Retry-After, X-GitHub-OTP, X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Used, X-RateLimit-Resource, X-RateLimit-Reset, X-OAuth-Scopes, X-Accepted-OAuth-Scopes, X-Poll-Interval, X-GitHub-Media-Type, X-GitHub-SSO, X-GitHub-Request-Id, Deprecation, Sunset, Warning
+            Cache-Control:
+                - public, max-age=60, s-maxage=60
+            Content-Length:
+                - "20061"
+            Content-Security-Policy:
+                - default-src 'none'
+            Content-Type:
+                - application/json; charset=utf-8
+            Date:
+                - Thu, 17 Dec 2026 21:38:59 GMT
+            Etag:
+                - '"ac2ed51b79907df9515b553da93c8b456671e01e"'
+            Last-Modified:
+                - Wed, 04 Nov 2026 10:59:57 GMT
+            Referrer-Policy:
+                - origin-when-cross-origin, strict-origin-when-cross-origin
+            Server:
+                - github.com
+            Strict-Transport-Security:
+                - max-age=31536000; includeSubdomains; preload
+            Vary:
+                - Accept, Accept-Encoding, Accept, X-Requested-With
+            X-Content-Type-Options:
+                - nosniff
+            X-Frame-Options:
+                - deny
+            X-Github-Api-Version-Selected:
+                - "2022-11-28"
+            X-Github-Edge-Region:
+                - fra
+            X-Github-Media-Type:
+                - github.v3; format=json
+            X-Github-Request-Id:
+                - DF84:261C97:11593F2:1A6C7A1:6B2456E8
+            X-Ratelimit-Limit:
+                - "60"
+            X-Ratelimit-Remaining:
+                - "36"
+            X-Ratelimit-Reset:
+                - "1797547091"
+            X-Ratelimit-Resource:
+                - core
+            X-Ratelimit-Used:
+                - "24"
+            X-Xss-Protection:
+                - "0"
+        status: 200 OK
+        code: 200
+        duration: 175.89336ms
+    - id: 1
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        host: raw.githubusercontent.com
+        headers:
+            User-Agent:
+                - chekhov/dev (+https://github.com/codecheckers/chekhov; the CODECHECK register bot)
+        url: https://raw.githubusercontent.com/codecheckers/codecheck/HEAD/DESCRIPTION
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        content_length: -1
+        uncompressed: true
+        body: "Package: codecheck\nTitle: Helper Functions for CODECHECK Project\nVersion: 0.38.0.9000\nAuthors@R: \n    c(person(given = \"Stephen\",\n            family = \"Eglen\",\n            role = c(\"aut\", \"cre\"),\n            email = \"sje30@cam.ac.uk\",\n            comment = c(ORCID = \"0000-0001-8607-8025\")),\n    person(given = \"Daniel\",\n           family = \"Nuest\",\n           role = c(\"aut\"),\n           email = \"daniel.nuest@tu-dresden.de\",\n           comment = c(ORCID = \"0000-0002-0024-5046\")),\n    person(given = \"Angelina\",\n           family = \"Momin\",\n           role = c(\"aut\"),\n           email = \"angelina.momin53@gmail.com\",\n           comment = c(ORCID = \"0000-0002-6875-1551\")),\n    person(given = \"Sam\",\n           family = \"Langton\",\n           role = c(\"aut\"),\n           email = \"s.h.langton@amsterdamumc.nl\",\n           comment = c(ORCID = \"0000-0002-1322-1553\"))\n       )\nDescription: This contains helper functions for codecheckers for conducting CODECHECKs, e.g., authoring CODECHECK certificates (<https://codecheck.org.uk>), and the rendering of the CODECHECK Register (<https://codecheck.org.uk/register/>).\nLicense: MIT + file LICENSE\nLicense_is_FOSS: yes\nDepends: R (>= 4.4.0), gh, R.cache, parsedate\nImports:\n    cli,\n    dplyr,\n    tidyr,\n    yaml,\n    xtable,\n    stringr,\n    rmarkdown (>= 2.32),\n    bslib,\n    knitr,\n    jsonlite,\n    assertthat,\n    rorcid,\n    osfr,\n    httr,\n    zen4R,\n    whisker,\n    pdftools,\n    readxl,\n    rsvg,\n    magick,\n    git2r,\n    parallel,\n    tools,\n    xml2\nSystemRequirements: C++17, cmake, pandoc (>= 2.0), Poppler C++ API\n    (libpoppler-cpp-dev), librsvg2 (librsvg2-dev), ImageMagick++\n    (libmagick++-dev), libgit2, libssl, libxml2, libcurl, libicu, libuv,\n    libsecret; LaTeX (e.g. TinyTeX) for rendering certificates;\n    optional: pdfimages (poppler-utils) for extract_pdf_figures()\nEncoding: UTF-8\nLazyData: true\nVignetteBuilder: knitr\nSuggests:\n    tinytest,\n    ttdo,\n    skimr,\n    rprojroot\nURL: http://codecheck.org.uk/codecheck/, https://github.com/codecheckers/codecheck\nConfig/roxygen2/version: 8.1.2\n"
+        headers:
+            Accept-Ranges:
+                - bytes
+            Access-Control-Allow-Origin:
+                - '*'
+            Cache-Control:
+                - max-age=300
+            Content-Security-Policy:
+                - default-src 'none'; style-src 'unsafe-inline'; sandbox
+            Content-Type:
+                - text/plain; charset=utf-8
+            Cross-Origin-Resource-Policy:
+                - cross-origin
+            Date:
+                - Thu, 17 Dec 2026 21:40:56 GMT
+            Etag:
+                - W/"cd5f11494605a9943635350c92860546ff90c8050f33370eaef84a8c0f805035"
+            Expires:
+                - Thu, 17 Dec 2026 21:45:56 GMT
+            Source-Age:
+                - "117"
+            Strict-Transport-Security:
+                - max-age=31536000
+            Vary:
+                - Authorization,Accept-Encoding
+            Via:
+                - 1.1 varnish
+            X-Cache:
+                - HIT
+            X-Cache-Hits:
+                - "0"
+            X-Content-Type-Options:
+                - nosniff
+            X-Fastly-Request-Id:
+                - 1757d21ba3726a21ff0dc367b136487d8a4966c9
+            X-Frame-Options:
+                - deny
+            X-Github-Edge-Region:
+                - fra
+            X-Github-Request-Id:
+                - 57BA:EAA78:179F87:18CBD5:6B245673
+            X-Served-By:
+                - cache-ber1080030-BER
+            X-Timer:
+                - S1797543657.880243,VS0,VE1
+            X-Xss-Protection:
+                - 1; mode=block
+        status: 200 OK
+        code: 200
+        duration: 103.171598ms
+    - id: 2
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        host: raw.githubusercontent.com
+        headers:
+            User-Agent:
+                - chekhov/dev (+https://github.com/codecheckers/chekhov; the CODECHECK register bot)
+        url: https://raw.githubusercontent.com/codecheckers/codecheck/HEAD/README.md
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        content_length: -1
+        uncompressed: true
+        body: "---\noutput: github_document\n---\n\n<!-- README.md is generated from README.Rmd. Please edit that file -->\n\n\n\n# codecheck\n\n<!-- badges: start -->\n[![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://www.tidyverse.org/lifecycle/#experimental)\n[![R build status](https://github.com/codecheckers/codecheck/workflows/R-CMD-check/badge.svg)](https://github.com/codecheckers/codecheck/actions)\n[![DOI](https://zenodo.org/badge/256862293.svg)](https://zenodo.org/badge/latestdoi/256862293)\n<!-- badges: end -->\n\n`codecheck` is an R package to assist codecheckers in creating CODECHECK-ready workspaces and conducting codechecks. This package focuses on the technical workflow for codecheckers using R. It also contains helper functions for managing the [CODECHECK register](https://codecheck.org.uk/register/).\n\nFor general information about the CODECHECK initiative and community processes, visit [https://codecheck.org.uk/](https://codecheck.org.uk/).\n\n## Installation\n\nSeveral of the package's dependencies are compiled against system libraries, so install those first.\nOn Debian/Ubuntu:\n\n``` sh\nsudo apt-get install -y libpoppler-cpp-dev librsvg2-dev libmagick++-dev \\\n  libgit2-dev libuv1-dev libsecret-1-dev libssh2-1-dev libxml2-dev \\\n  libcurl4-openssl-dev libssl-dev libicu-dev libjpeg-dev gsfonts poppler-data \\\n  cmake make git pandoc\n```\n\nOn macOS with [Homebrew](https://brew.sh/): `brew install poppler librsvg imagemagick libgit2 pandoc`.\nOn Fedora: `sudo dnf install poppler-cpp-devel librsvg2-devel ImageMagick-c++-devel libgit2-devel pandoc`.\nFor other distributions, `remotes::system_requirements(\"ubuntu\", \"22.04\", package = \"codecheck\")` prints the current list of required packages.\n\nThe package is not on [CRAN](https://CRAN.R-project.org) yet.\nInstall the current version from [GitHub](https://github.com/codecheckers/codecheck) with:\n\n``` r\n# install.packages(\"remotes\")\nremotes::install_github(\"codecheckers/codecheck\")\n```\n\nRendering a certificate also needs a LaTeX installation, e.g. `tinytex::install_tinytex()`.\n\n## Quick Start\n\nFor first-time codecheckers using this R package:\n\n1. **Fork the research repository** - Fork to the [codecheckers organization](https://github.com/codecheckers) on GitHub\n2. **Clone and navigate to the repository root** - Run R from the top-level directory of the research project\n3. **Create CODECHECK files** - Run `codecheck::create_codecheck_files()` to generate:\n   - A `codecheck.yml` configuration file with metadata (certificate ID, authors, manifest, etc.)\n   - A `codecheck/` directory with report templates\n4. **Define the manifest** - List all computational outputs (figures, tables, data files) that you've successfully reproduced in the `manifest` section of `codecheck.yml`\n5. **Complete the certificate** - Fill in the report template and render it\n6. **Create a record on Zenodo** (or ResearchEquals; OSF accepts no new records) and submit the draft for feedback to your CODECHECK editor/contact person, e.g., via a sharing link or the CODECHECK Zenodo community; push the `codecheck.yml` to the repository\n\n## Key Concepts\n\n- **Certificate** - The final report documenting your CODECHECK, which includes metadata, the manifest, and your assessment.\n- **codecheck.yml** - The configuration file containing all CODECHECK metadata (work details, authors, manifest, etc.)\n- **Manifest** - A list of computational output files (figures, data files, tables) that you have successfully reproduced during the CODECHECK. Each manifest entry includes the file path and a brief description. The manifest is defined in the `codecheck.yml`.\n\n## Usage\n\nSee the [getting started guide](https://codecheck.org.uk/codecheck/articles/codecheck_overview.html) for step-by-step instructions on using the template and the [workflow descriptions](https://codecheck.org.uk/workflows/) on the overall procedures.\n\nThe package also renders the [CODECHECK Register](https://codecheck.org.uk/register/), see the [register vignette](https://codecheck.org.uk/codecheck/articles/codecheck_register.html), and publishes it as linked data in a Wikibase and on Wikidata, see [Export the register to Wikidata](https://codecheck.org.uk/codecheck/articles/codecheck_wikidata.html) for the full procedure.\n\n**Note on certificate templates**: The R Markdown template created by this package can be used in multiple ways:\n\n- Execute code in various languages (R, Python, bash, etc.) using knitr's language engines\n- Simply write your certificate narrative without executing any code\n- Mix both approaches as needed\n\nIf you prefer working with Jupyter Notebooks (especially for Python-based projects), see the [Python CODECHECK template](https://github.com/codecheckers/codecheck-py) based on a Jupyter Notebook.\n\n## Development\n\nThe package uses [`tinytest`](https://cran.r-project.org/package=tinytest) for tests.\nRun `test_all(\"/path/to/package\")` to run all tests interactively.\nEven better, run the tests in a fresh install and temporary directory using \n\n```r\n# assuming . is the package path\nlibrary(tinytest)\nbuild_install_test(\".\")\n```\n\n## Contribute\n\n_All contributions are welcome!_\nSee [CONTRIBUTING.md](CONTRIBUTING.md) for details.\n\n## Code of Conduct\n  \nPlease note that the codecheck project is released with a [Contributor Code of Conduct](http://codecheck.org.uk/codecheck/CODE_OF_CONDUCT.html).\nBy contributing to this project, you agree to abide by its terms.\n\n## License\n\nCopyright 2026 S. Eglen & D. Nüst.\nThe `codecheck` package is published under the MIT license, see file `LICENSE`.\n"
+        headers:
+            Accept-Ranges:
+                - bytes
+            Access-Control-Allow-Origin:
+                - '*'
+            Cache-Control:
+                - max-age=300
+            Content-Security-Policy:
+                - default-src 'none'; style-src 'unsafe-inline'; sandbox
+            Content-Type:
+                - text/plain; charset=utf-8
+            Cross-Origin-Resource-Policy:
+                - cross-origin
+            Date:
+                - Thu, 17 Dec 2026 21:40:57 GMT
+            Etag:
+                - W/"3982630f666e274293896869f502bcc2a3b934df9df24aa0e2815faeb8333b4f"
+            Expires:
+                - Thu, 17 Dec 2026 21:45:57 GMT
+            Source-Age:
+                - "0"
+            Strict-Transport-Security:
+                - max-age=31536000
+            Vary:
+                - Authorization,Accept-Encoding
+            Via:
+                - 1.1 varnish
+            X-Cache:
+                - MISS
+            X-Cache-Hits:
+                - "0"
+            X-Content-Type-Options:
+                - nosniff
+            X-Fastly-Request-Id:
+                - 9a50e64cffe8c6c91ca1d4224ad3992112652126
+            X-Frame-Options:
+                - deny
+            X-Github-Edge-Region:
+                - switzerlandnorth
+            X-Github-Request-Id:
+                - 6DA8:12D9A9:1DE22:2FED9:6B2456E8
+            X-Served-By:
+                - cache-ber1080030-BER
+            X-Timer:
+                - S1797543657.880258,VS0,VE175
+            X-Xss-Protection:
+                - 1; mode=block
+        status: 200 OK
+        code: 200
+        duration: 278.945834ms
+    - id: 3
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        host: api.github.com
+        headers:
+            Accept:
+                - application/vnd.github+json
+            User-Agent:
+                - chekhov/dev (+https://github.com/codecheckers/chekhov; the CODECHECK register bot)
+        url: https://api.github.com/repos/codecheckers/codecheck
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        content_length: -1
+        uncompressed: true
+        body: '{"id":256862293,"node_id":"MDEwOlJlcG9zaXRvcnkyNTY4NjIyOTM=","name":"codecheck","full_name":"codecheckers/codecheck","private":false,"owner":{"login":"codecheckers","id":51200812,"node_id":"MDEyOk9yZ2FuaXphdGlvbjUxMjAwODEy","avatar_url":"https://avatars.githubusercontent.com/u/51200812?v=4","gravatar_id":"","url":"https://api.github.com/users/codecheckers","html_url":"https://github.com/codecheckers","followers_url":"https://api.github.com/users/codecheckers/followers","following_url":"https://api.github.com/users/codecheckers/following{/other_user}","gists_url":"https://api.github.com/users/codecheckers/gists{/gist_id}","starred_url":"https://api.github.com/users/codecheckers/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/codecheckers/subscriptions","organizations_url":"https://api.github.com/users/codecheckers/orgs","repos_url":"https://api.github.com/users/codecheckers/repos","events_url":"https://api.github.com/users/codecheckers/events{/privacy}","received_events_url":"https://api.github.com/users/codecheckers/received_events","type":"Organization","user_view_type":"public","site_admin":false},"html_url":"https://github.com/codecheckers/codecheck","description":"R package assistant for conducting a CODECHECK","fork":false,"url":"https://api.github.com/repos/codecheckers/codecheck","forks_url":"https://api.github.com/repos/codecheckers/codecheck/forks","keys_url":"https://api.github.com/repos/codecheckers/codecheck/keys{/key_id}","collaborators_url":"https://api.github.com/repos/codecheckers/codecheck/collaborators{/collaborator}","teams_url":"https://api.github.com/repos/codecheckers/codecheck/teams","hooks_url":"https://api.github.com/repos/codecheckers/codecheck/hooks","issue_events_url":"https://api.github.com/repos/codecheckers/codecheck/issues/events{/number}","events_url":"https://api.github.com/repos/codecheckers/codecheck/events","assignees_url":"https://api.github.com/repos/codecheckers/codecheck/assignees{/user}","branches_url":"https://api.github.com/repos/codecheckers/codecheck/branches{/branch}","tags_url":"https://api.github.com/repos/codecheckers/codecheck/tags","blobs_url":"https://api.github.com/repos/codecheckers/codecheck/git/blobs{/sha}","git_tags_url":"https://api.github.com/repos/codecheckers/codecheck/git/tags{/sha}","git_refs_url":"https://api.github.com/repos/codecheckers/codecheck/git/refs{/sha}","trees_url":"https://api.github.com/repos/codecheckers/codecheck/git/trees{/sha}","statuses_url":"https://api.github.com/repos/codecheckers/codecheck/statuses/{sha}","languages_url":"https://api.github.com/repos/codecheckers/codecheck/languages","stargazers_url":"https://api.github.com/repos/codecheckers/codecheck/stargazers","contributors_url":"https://api.github.com/repos/codecheckers/codecheck/contributors","subscribers_url":"https://api.github.com/repos/codecheckers/codecheck/subscribers","subscription_url":"https://api.github.com/repos/codecheckers/codecheck/subscription","commits_url":"https://api.github.com/repos/codecheckers/codecheck/commits{/sha}","git_commits_url":"https://api.github.com/repos/codecheckers/codecheck/git/commits{/sha}","comments_url":"https://api.github.com/repos/codecheckers/codecheck/comments{/number}","issue_comment_url":"https://api.github.com/repos/codecheckers/codecheck/issues/comments{/number}","contents_url":"https://api.github.com/repos/codecheckers/codecheck/contents/{+path}","compare_url":"https://api.github.com/repos/codecheckers/codecheck/compare/{base}...{head}","merges_url":"https://api.github.com/repos/codecheckers/codecheck/merges","archive_url":"https://api.github.com/repos/codecheckers/codecheck/{archive_format}{/ref}","downloads_url":"https://api.github.com/repos/codecheckers/codecheck/downloads","issues_url":"https://api.github.com/repos/codecheckers/codecheck/issues{/number}","pulls_url":"https://api.github.com/repos/codecheckers/codecheck/pulls{/number}","milestones_url":"https://api.github.com/repos/codecheckers/codecheck/milestones{/number}","notifications_url":"https://api.github.com/repos/codecheckers/codecheck/notifications{?since,all,participating}","labels_url":"https://api.github.com/repos/codecheckers/codecheck/labels{/name}","releases_url":"https://api.github.com/repos/codecheckers/codecheck/releases{/id}","deployments_url":"https://api.github.com/repos/codecheckers/codecheck/deployments","created_at":"2020-04-18T22:06:52Z","updated_at":"2026-11-04T10:59:57Z","pushed_at":"2026-12-17T09:05:59Z","git_url":"git://github.com/codecheckers/codecheck.git","ssh_url":"git@github.com:codecheckers/codecheck.git","clone_url":"https://github.com/codecheckers/codecheck.git","svn_url":"https://github.com/codecheckers/codecheck","homepage":"http://codecheck.org.uk/codecheck/","size":8413,"stargazers_count":12,"watchers_count":12,"language":"R","has_issues":true,"has_projects":false,"has_downloads":false,"has_wiki":false,"has_pages":true,"has_discussions":false,"forks_count":5,"mirror_url":null,"archived":false,"disabled":false,"open_issues_count":10,"license":{"key":"other","name":"Other","spdx_id":"NOASSERTION","url":null,"node_id":"MDc6TGljZW5zZTA="},"allow_forking":true,"is_template":false,"web_commit_signoff_required":false,"has_pull_requests":true,"pull_request_creation_policy":"all","topics":["codecheck","r","r-package","reproducibility","rstats"],"visibility":"public","forks":5,"open_issues":10,"watchers":12,"default_branch":"master","temp_clone_token":null,"custom_properties":{},"organization":{"login":"codecheckers","id":51200812,"node_id":"MDEyOk9yZ2FuaXphdGlvbjUxMjAwODEy","avatar_url":"https://avatars.githubusercontent.com/u/51200812?v=4","gravatar_id":"","url":"https://api.github.com/users/codecheckers","html_url":"https://github.com/codecheckers","followers_url":"https://api.github.com/users/codecheckers/followers","following_url":"https://api.github.com/users/codecheckers/following{/other_user}","gists_url":"https://api.github.com/users/codecheckers/gists{/gist_id}","starred_url":"https://api.github.com/users/codecheckers/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/codecheckers/subscriptions","organizations_url":"https://api.github.com/users/codecheckers/orgs","repos_url":"https://api.github.com/users/codecheckers/repos","events_url":"https://api.github.com/users/codecheckers/events{/privacy}","received_events_url":"https://api.github.com/users/codecheckers/received_events","type":"Organization","user_view_type":"public","site_admin":false},"network_count":5,"subscribers_count":2}'
+        headers:
+            Accept-Ranges:
+                - bytes
+            Access-Control-Allow-Origin:
+                - '*'
+            Access-Control-Expose-Headers:
+                - ETag, Link, Location, Retry-After, X-GitHub-OTP, X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Used, X-RateLimit-Resource, X-RateLimit-Reset, X-OAuth-Scopes, X-Accepted-OAuth-Scopes, X-Poll-Interval, X-GitHub-Media-Type, X-GitHub-SSO, X-GitHub-Request-Id, Deprecation, Sunset, Warning
+            Cache-Control:
+                - public, max-age=60, s-maxage=60
+            Content-Security-Policy:
+                - default-src 'none'
+            Content-Type:
+                - application/json; charset=utf-8
+            Date:
+                - Thu, 17 Dec 2026 21:39:00 GMT
+            Etag:
+                - W/"d395e2f1aaba9ce38e9eeb8d28964ede0bd5da5cc022ad340961910a42897836"
+            Last-Modified:
+                - Wed, 04 Nov 2026 10:59:57 GMT
+            Referrer-Policy:
+                - origin-when-cross-origin, strict-origin-when-cross-origin
+            Server:
+                - github.com
+            Strict-Transport-Security:
+                - max-age=31536000; includeSubdomains; preload
+            Vary:
+                - Accept,Accept-Encoding, Accept, X-Requested-With
+            X-Content-Type-Options:
+                - nosniff
+            X-Frame-Options:
+                - deny
+            X-Github-Api-Version-Selected:
+                - "2022-11-28"
+            X-Github-Edge-Region:
+                - fra
+            X-Github-Media-Type:
+                - github.v3; format=json
+            X-Github-Request-Id:
+                - DF84:261C97:115977D:1A6CD07:6B2456E8
+            X-Ratelimit-Limit:
+                - "60"
+            X-Ratelimit-Remaining:
+                - "35"
+            X-Ratelimit-Reset:
+                - "1797547091"
+            X-Ratelimit-Resource:
+                - core
+            X-Ratelimit-Used:
+                - "25"
+            X-Xss-Protection:
+                - "0"
+        status: 200 OK
+        code: 200
+        duration: 34.740547ms
+    - id: 4
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        host: gitlab.com
+        form:
+            page:
+                - "1"
+            path:
+                - ""
+            per_page:
+                - "100"
+        headers:
+            Accept:
+                - application/json
+            User-Agent:
+                - chekhov/dev (+https://github.com/codecheckers/chekhov; the CODECHECK register bot)
+        url: https://gitlab.com/api/v4/projects/cdchck%2Fcommunity-codechecks%2F2022-svaRetro-svaNUMT/repository/tree?path=&per_page=100&page=1
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        content_length: -1
+        uncompressed: true
+        body: '[{"id":"ce435d339a5cbc9e22e8b98c81b9b487b92ae3dc","name":"codecheck","type":"tree","path":"codecheck","mode":"040000"},{"id":"ed1774124484211c011a77932b6227cbff6e4a63","name":"scripts","type":"tree","path":"scripts","mode":"040000"},{"id":"5b6a0652566d10360493952aec6d4a4febc77083","name":".gitignore","type":"blob","path":".gitignore","mode":"100644"},{"id":"4feb20cceeaab5869cda0f3be97406876561aa02","name":"Dockerfile","type":"blob","path":"Dockerfile","mode":"100644"},{"id":"da6ab6cc8f333d7e89a99812866df8f24374d47c","name":"LICENSE","type":"blob","path":"LICENSE","mode":"100644"},{"id":"c705ce80568231c89c565efe05fffcc68aeacac0","name":"Makefile","type":"blob","path":"Makefile","mode":"100644"},{"id":"27e00507cc50aaf29f38ac384fb61f3b8ff51d70","name":"README.md","type":"blob","path":"README.md","mode":"100644"},{"id":"935815c14dae9b7016a80054d3f373e37fe368bd","name":"codecheck-svaretro-and-svanumt.Rproj","type":"blob","path":"codecheck-svaretro-and-svanumt.Rproj","mode":"100644"},{"id":"50e5e5b70701eae48ac6934625f13a47c180f6b9","name":"codecheck.yml","type":"blob","path":"codecheck.yml","mode":"100644"},{"id":"5c4ac2cc6565dfdaa544201a8ab58fc5f1429c9c","name":"docker-compose.yml","type":"blob","path":"docker-compose.yml","mode":"100644"},{"id":"1e125ef4f4cabec294eeec9c0ad088cfcbddca81","name":"env.yaml","type":"blob","path":"env.yaml","mode":"100644"}]'
+        headers:
+            Cache-Control:
+                - max-age=0, private, must-revalidate
+            Cf-Cache-Status:
+                - BYPASS
+            Cf-Ray:
+                - a6b916d17fcc62fe-HAM
+            Content-Security-Policy:
+                - default-src 'none'
+            Content-Type:
+                - application/json
+            Date:
+                - Thu, 17 Dec 2026 21:40:57 GMT
+            Etag:
+                - W/"9987e817a2fa28c8c23950ad91c72d79"
+            Gitlab-Lb:
+                - haproxy-main-http-us-east1-c-66898fcdd4-jr65d
+            Gitlab-Sv:
+                - api-gke-us-east1-c
+            Link:
+                - <https://gitlab.com/api/v4/projects/cdchck%2Fcommunity-codechecks%2F2022-svaRetro-svaNUMT/repository/tree?id=cdchck%2Fcommunity-codechecks%2F2022-svaRetro-svaNUMT&page=1&pagination=legacy&path=&per_page=100&recursive=false&with_last_commit=false>; rel="first", <https://gitlab.com/api/v4/projects/cdchck%2Fcommunity-codechecks%2F2022-svaRetro-svaNUMT/repository/tree?id=cdchck%2Fcommunity-codechecks%2F2022-svaRetro-svaNUMT&page=1&pagination=legacy&path=&per_page=100&recursive=false&with_last_commit=false>; rel="last"
+            Nel:
+                - '{"max_age": 0}'
+            Ratelimit-Limit:
+                - "500"
+            Ratelimit-Name:
+                - throttle_unauthenticated_api
+            Ratelimit-Observed:
+                - "1"
+            Ratelimit-Remaining:
+                - "499"
+            Ratelimit-Reset:
+                - "1797543660"
+            Server:
+                - cloudflare
+            Strict-Transport-Security:
+                - max-age=31536000
+            Vary:
+                - Origin
+            X-Content-Type-Options:
+                - nosniff
+            X-Frame-Options:
+                - SAMEORIGIN
+            X-Gitlab-Meta:
+                - '{"correlation_id":"a6b916d17fcc62fe-HAM","version":"1"}'
+            X-Next-Page:
+                - ""
+            X-Page:
+                - "1"
+            X-Per-Page:
+                - "100"
+            X-Prev-Page:
+                - ""
+            X-Request-Id:
+                - a6b916d17fcc62fe-HAM
+            X-Runtime:
+                - "0.097360"
+            X-Total:
+                - "11"
+            X-Total-Pages:
+                - "1"
+        status: 200 OK
+        code: 200
+        duration: 345.644823ms
+    - id: 5
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        host: gitlab.com
+        form:
+            inline:
+                - "false"
+        headers:
+            User-Agent:
+                - chekhov/dev (+https://github.com/codecheckers/chekhov; the CODECHECK register bot)
+        url: https://gitlab.com/cdchck/community-codechecks/2022-svaRetro-svaNUMT/-/raw/main/codecheck.yml?inline=false
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        content_length: 1258
+        body: |
+            ---
+            version: https://codecheck.org.uk/spec/config/1.0/
+
+            manifest:
+              - file: codecheck/figure-2b.png
+                comment: Figure 2(b) of the article
+              - file: codecheck/figure-3b.png
+                comment: Figure 3(b) of the article
+              - file: codecheck/figure-4.png
+                comment: Figure 4 of the article
+              - file: codecheck/figure-5.pdf
+                comment: Figure 5 of the article
+              - file: codecheck/figure-6.pdf
+                comment: Figure 6 of the article
+
+            paper:
+              title: "svaRetro and svaNUMT: Modular packages for annotation of retrotransposed transcripts and nuclear integration of mitochondrial DNA in genome sequencing data"
+              authors:
+                - name: Ruining Dong
+                  ORCID: 0000-0003-1433-0484
+                - name: Daniel Cameron
+                  ORCID: 0000-0002-0951-7116
+                - name: Justin Bedo
+                  ORCID: 0000-0001-5704-0212
+                - name: Anthony T Papenfuss
+                  ORCID: 0000-0002-1102-8506
+              reference: https://doi.org/10.46471/gigabyte.70
+
+            codechecker:
+              - name:  Raniere Silva
+                ORCID: 0000-0002-8381-3749
+
+            report: https://doi.org/10.5281/zenodo.7084333
+            summary: |
+                Only visualisation steps performed. All created figures match those in the article.
+            repository: https://gitlab.com/cdchck/community-codechecks/2022-svaRetro-svaNUMT.git
+            check_time: "2022-09-27 00:00:00"
+            certificate: 2022-018
+        headers:
+            Accept-Ranges:
+                - bytes
+            Cache-Control:
+                - max-age=60, public, must-revalidate, stale-while-revalidate=60, stale-if-error=300, s-maxage=60
+            Cf-Cache-Status:
+                - REVALIDATED
+            Cf-Ray:
+                - a6b916d3297762fe-HAM
+            Content-Disposition:
+                - attachment; filename="codecheck.yml"; filename*=UTF-8''codecheck.yml
+            Content-Length:
+                - "1258"
+            Content-Security-Policy:
+                - 'base-uri ''self''; child-src https://www.google.com/recaptcha/ https://www.recaptcha.net/ https://www.googletagmanager.com/ns.html https://*.zuora.com/apps/PublicHostedPageLite.do https://gitlab.com/admin/ https://gitlab.com/assets/ https://gitlab.com/-/speedscope/index.html https://gitlab.com/-/sandbox/ ''self'' https://gitlab.com/assets/ blob: data:; connect-src ''self'' https://gitlab.com wss://gitlab.com https://sentry.gitlab.net https://new-sentry.gitlab.net https://customers.gitlab.com https://snowplow.trx.gitlab.net https://snowplowprd.trx.gitlab.net https://sourcegraph.com https://collector.prd-278964.gl-product-analytics.com https://analytics.gitlab.com snowplowprd.trx.gitlab.net; default-src ''self''; font-src ''self''; form-action ''self'' https: http:; frame-ancestors ''self''; frame-src https://www.google.com/recaptcha/ https://www.recaptcha.net/ https://www.googletagmanager.com/ns.html https://*.zuora.com/apps/PublicHostedPageLite.do https://gitlab.com/admin/ https://gitlab.com/assets/ https://gitlab.com/-/speedscope/index.html https://gitlab.com/-/sandbox/ https://www.youtube.com https://embed.figma.com https://www.figma.com; img-src ''self'' data: blob: http: https:; manifest-src ''self''; media-src ''self'' data: blob: http: https:; object-src ''none''; report-uri https://new-sentry.gitlab.net/api/4/security/?sentry_key=f5573e26de8f4293b285e556c35dfd6e&sentry_environment=gprd; script-src ''strict-dynamic'' ''self'' ''unsafe-inline'' ''unsafe-eval'' https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://www.recaptcha.net/ https://apis.google.com https://*.zuora.com/apps/PublicHostedPageLite.do ''nonce-553NypE5lYPv2YnaaUbXgQ==''; style-src ''self'' ''unsafe-inline''; worker-src ''self'' https://gitlab.com/assets/ blob: data:'
+            Content-Type:
+                - application/octet-stream
+            Date:
+                - Thu, 17 Dec 2026 21:40:57 GMT
+            Etag:
+                - '"088bfd60288722d6e6a27c19d02fe56f"'
+            Gitlab-Lb:
+                - haproxy-main-http-us-east1-c-6f7fdd86f4-ch9pr
+            Gitlab-Sv:
+                - web-gke-us-east1-c
+            Nel:
+                - '{"max_age": 0}'
+            Permissions-Policy:
+                - interest-cohort=()
+            Referrer-Policy:
+                - strict-origin-when-cross-origin
+            Server:
+                - cloudflare
+            Strict-Transport-Security:
+                - max-age=31536000
+            Vary:
+                - Accept, X-Requested-With
+            X-Content-Type-Options:
+                - nosniff
+            X-Frame-Options:
+                - SAMEORIGIN
+            X-Gitlab-Meta:
+                - '{"correlation_id":"a68c73bb2dfef5a5-DFW","version":"1"}'
+            X-Permitted-Cross-Domain-Policies:
+                - none
+            X-Request-Id:
+                - a68c73bb2dfef5a5-DFW
+            X-Runtime:
+                - "0.260056"
+            X-Ua-Compatible:
+                - IE=edge
+            X-Xss-Protection:
+                - 1; mode=block
+        status: 200 OK
+        code: 200
+        duration: 281.952713ms
+    - id: 6
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        host: gitlab.com
+        form:
+            inline:
+                - "false"
+        headers:
+            User-Agent:
+                - chekhov/dev (+https://github.com/codecheckers/chekhov; the CODECHECK register bot)
+        url: https://gitlab.com/cdchck/community-codechecks/2022-svaRetro-svaNUMT/-/raw/main/Dockerfile?inline=false
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        content_length: 225
+        body: |-
+            FROM mambaorg/micromamba
+            COPY --chown=$MAMBA_USER:$MAMBA_USER env.yaml /tmp/env.yaml
+            RUN micromamba install -y -n base -f /tmp/env.yaml \
+                && micromamba clean --all --yes \
+                && rm -rf /opt/conda/conda-meta /tmp/env.yaml
+        headers:
+            Accept-Ranges:
+                - bytes
+            Cache-Control:
+                - max-age=60, public, must-revalidate, stale-while-revalidate=60, stale-if-error=300, s-maxage=60
+            Cf-Cache-Status:
+                - MISS
+            Cf-Ray:
+                - a6b916d4eabf62fe-HAM
+            Content-Disposition:
+                - attachment; filename="Dockerfile"; filename*=UTF-8''Dockerfile
+            Content-Length:
+                - "225"
+            Content-Security-Policy:
+                - 'base-uri ''self''; child-src https://www.google.com/recaptcha/ https://www.recaptcha.net/ https://www.googletagmanager.com/ns.html https://*.zuora.com/apps/PublicHostedPageLite.do https://gitlab.com/admin/ https://gitlab.com/assets/ https://gitlab.com/-/speedscope/index.html https://gitlab.com/-/sandbox/ ''self'' https://gitlab.com/assets/ blob: data:; connect-src ''self'' https://gitlab.com wss://gitlab.com https://sentry.gitlab.net https://new-sentry.gitlab.net https://customers.gitlab.com https://snowplow.trx.gitlab.net https://snowplowprd.trx.gitlab.net https://sourcegraph.com https://collector.prd-278964.gl-product-analytics.com https://analytics.gitlab.com snowplowprd.trx.gitlab.net; default-src ''self''; font-src ''self''; form-action ''self'' https: http:; frame-ancestors ''self''; frame-src https://www.google.com/recaptcha/ https://www.recaptcha.net/ https://www.googletagmanager.com/ns.html https://*.zuora.com/apps/PublicHostedPageLite.do https://gitlab.com/admin/ https://gitlab.com/assets/ https://gitlab.com/-/speedscope/index.html https://gitlab.com/-/sandbox/ https://www.youtube.com https://embed.figma.com https://www.figma.com; img-src ''self'' data: blob: http: https:; manifest-src ''self''; media-src ''self'' data: blob: http: https:; object-src ''none''; report-uri https://new-sentry.gitlab.net/api/4/security/?sentry_key=f5573e26de8f4293b285e556c35dfd6e&sentry_environment=gprd; script-src ''strict-dynamic'' ''self'' ''unsafe-inline'' ''unsafe-eval'' https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://www.recaptcha.net/ https://apis.google.com https://*.zuora.com/apps/PublicHostedPageLite.do ''nonce-A/inGzZMTI6zCYks8ZUeeA==''; style-src ''self'' ''unsafe-inline''; worker-src ''self'' https://gitlab.com/assets/ blob: data:'
+            Content-Type:
+                - application/octet-stream
+            Date:
+                - Thu, 17 Dec 2026 21:40:58 GMT
+            Etag:
+                - '"9489ead2327976bf703418557ded3a49"'
+            Gitlab-Lb:
+                - haproxy-main-http-us-east1-c-66898fcdd4-dphbf
+            Gitlab-Sv:
+                - web-gke-us-east1-c
+            Nel:
+                - '{"max_age": 0}'
+            Permissions-Policy:
+                - interest-cohort=()
+            Referrer-Policy:
+                - strict-origin-when-cross-origin
+            Server:
+                - cloudflare
+            Strict-Transport-Security:
+                - max-age=31536000
+            Vary:
+                - Accept, X-Requested-With
+            X-Content-Type-Options:
+                - nosniff
+            X-Frame-Options:
+                - SAMEORIGIN
+            X-Gitlab-Meta:
+                - '{"correlation_id":"a6b916d4eabf62fe-HAM","version":"1"}'
+            X-Permitted-Cross-Domain-Policies:
+                - none
+            X-Request-Id:
+                - a6b916d4eabf62fe-HAM
+            X-Runtime:
+                - "0.131146"
+            X-Ua-Compatible:
+                - IE=edge
+            X-Xss-Protection:
+                - 1; mode=block
+        status: 200 OK
+        code: 200
+        duration: 311.562044ms
+    - id: 7
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        host: gitlab.com
+        form:
+            inline:
+                - "false"
+        headers:
+            User-Agent:
+                - chekhov/dev (+https://github.com/codecheckers/chekhov; the CODECHECK register bot)
+        url: https://gitlab.com/cdchck/community-codechecks/2022-svaRetro-svaNUMT/-/raw/main/README.md?inline=false
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        content_length: 664
+        body: |-
+            # CODECHECK: svaRetro and svaNUMT
+
+            [CODECHECK](https://codecheck.org.uk/) for "[svaRetro and svaNUMT: Modular packages for annotation of retrotransposed transcripts and nuclear integration of mitochondrial DNA in genome sequencing data](https://doi.org/10.1101/2021.08.18.456578)"
+
+            Content of `scripts` is from [1].
+
+            ## References
+
+            [1] Dong, Ruining, Cameron, Daniel, Bedo, Justin, & Papenfuss, Anthony T. (2022). Data and scripts for the manuscript of svaRetro and svaNUMT: modular packages for annotating retrotransposed transcripts and nuclear integration of mitochondrial DNA in genome sequencing data [Data set]. Zenodo. https://doi.org/10.5281/zenodo.7053649
+        headers:
+            Accept-Ranges:
+                - bytes
+            Cache-Control:
+                - max-age=60, public, must-revalidate, stale-while-revalidate=60, stale-if-error=300, s-maxage=60
+            Cf-Cache-Status:
+                - MISS
+            Cf-Ray:
+                - a6b916d4eac062fe-HAM
+            Content-Disposition:
+                - attachment; filename="README.md"; filename*=UTF-8''README.md
+            Content-Length:
+                - "664"
+            Content-Security-Policy:
+                - 'base-uri ''self''; child-src https://www.google.com/recaptcha/ https://www.recaptcha.net/ https://www.googletagmanager.com/ns.html https://*.zuora.com/apps/PublicHostedPageLite.do https://gitlab.com/admin/ https://gitlab.com/assets/ https://gitlab.com/-/speedscope/index.html https://gitlab.com/-/sandbox/ ''self'' https://gitlab.com/assets/ blob: data:; connect-src ''self'' https://gitlab.com wss://gitlab.com https://sentry.gitlab.net https://new-sentry.gitlab.net https://customers.gitlab.com https://snowplow.trx.gitlab.net https://snowplowprd.trx.gitlab.net https://sourcegraph.com https://collector.prd-278964.gl-product-analytics.com https://analytics.gitlab.com snowplowprd.trx.gitlab.net; default-src ''self''; font-src ''self''; form-action ''self'' https: http:; frame-ancestors ''self''; frame-src https://www.google.com/recaptcha/ https://www.recaptcha.net/ https://www.googletagmanager.com/ns.html https://*.zuora.com/apps/PublicHostedPageLite.do https://gitlab.com/admin/ https://gitlab.com/assets/ https://gitlab.com/-/speedscope/index.html https://gitlab.com/-/sandbox/ https://www.youtube.com https://embed.figma.com https://www.figma.com; img-src ''self'' data: blob: http: https:; manifest-src ''self''; media-src ''self'' data: blob: http: https:; object-src ''none''; report-uri https://new-sentry.gitlab.net/api/4/security/?sentry_key=f5573e26de8f4293b285e556c35dfd6e&sentry_environment=gprd; script-src ''strict-dynamic'' ''self'' ''unsafe-inline'' ''unsafe-eval'' https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://www.recaptcha.net/ https://apis.google.com https://*.zuora.com/apps/PublicHostedPageLite.do ''nonce-sLyHLAtDCcIUWOF1NmDeVg==''; style-src ''self'' ''unsafe-inline''; worker-src ''self'' https://gitlab.com/assets/ blob: data:'
+            Content-Type:
+                - application/octet-stream
+            Date:
+                - Thu, 17 Dec 2026 21:40:58 GMT
+            Etag:
+                - '"d4810251cb3006d9a48df6862e6f2243"'
+            Gitlab-Lb:
+                - haproxy-main-http-us-east1-b-76c676dbc-psdk6
+            Gitlab-Sv:
+                - web-gke-us-east1-b
+            Nel:
+                - '{"max_age": 0}'
+            Permissions-Policy:
+                - interest-cohort=()
+            Referrer-Policy:
+                - strict-origin-when-cross-origin
+            Server:
+                - cloudflare
+            Strict-Transport-Security:
+                - max-age=31536000
+            Vary:
+                - Accept, X-Requested-With
+            X-Content-Type-Options:
+                - nosniff
+            X-Frame-Options:
+                - SAMEORIGIN
+            X-Gitlab-Meta:
+                - '{"correlation_id":"a6b916d4eac062fe-HAM","version":"1"}'
+            X-Permitted-Cross-Domain-Policies:
+                - none
+            X-Request-Id:
+                - a6b916d4eac062fe-HAM
+            X-Runtime:
+                - "0.131932"
+            X-Ua-Compatible:
+                - IE=edge
+            X-Xss-Protection:
+                - 1; mode=block
+        status: 200 OK
+        code: 200
+        duration: 313.332149ms
+    - id: 8
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        host: gitlab.com
+        headers:
+            Accept:
+                - application/json
+            User-Agent:
+                - chekhov/dev (+https://github.com/codecheckers/chekhov; the CODECHECK register bot)
+        url: https://gitlab.com/api/v4/projects/cdchck%2Fcommunity-codechecks%2F2022-svaRetro-svaNUMT
+        method: GET
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        content_length: -1
+        uncompressed: true
+        body: '{"id":38798795,"description":"","name":"2022-svaRetro-svaNUMT","name_with_namespace":"CODECHECK / Community CODECHECKs / 2022-svaRetro-svaNUMT","path":"2022-svaRetro-svaNUMT","path_with_namespace":"cdchck/community-codechecks/2022-svaRetro-svaNUMT","created_at":"2022-08-23T02:33:14.181Z","default_branch":"main","tag_list":[],"topics":[],"ssh_url_to_repo":"git@gitlab.com:cdchck/community-codechecks/2022-svaRetro-svaNUMT.git","http_url_to_repo":"https://gitlab.com/cdchck/community-codechecks/2022-svaRetro-svaNUMT.git","web_url":"https://gitlab.com/cdchck/community-codechecks/2022-svaRetro-svaNUMT","readme_url":"https://gitlab.com/cdchck/community-codechecks/2022-svaRetro-svaNUMT/-/blob/main/README.md","forks_count":0,"avatar_url":null,"star_count":0,"last_activity_at":"2026-09-16T22:25:34.487Z","visibility":"public","namespace":{"id":57269466,"name":"Community CODECHECKs","path":"community-codechecks","kind":"group","full_path":"cdchck/community-codechecks","parent_id":7694001,"avatar_url":"/uploads/-/system/group/avatar/57269466/codecheck_square.png?v=1699533732","web_url":"https://gitlab.com/groups/cdchck/community-codechecks"}}'
+        headers:
+            Cache-Control:
+                - max-age=0, private, must-revalidate
+            Cf-Cache-Status:
+                - BYPASS
+            Cf-Ray:
+                - a6b916d6ec4262fe-HAM
+            Content-Security-Policy:
+                - default-src 'none'
+            Content-Type:
+                - application/json
+            Date:
+                - Thu, 17 Dec 2026 21:40:58 GMT
+            Etag:
+                - W/"11a714570a44b9070c67f8ee0b1de207"
+            Gitlab-Lb:
+                - haproxy-main-http-us-east1-c-66898fcdd4-zpbqk
+            Gitlab-Sv:
+                - api-gke-us-east1-c
+            Nel:
+                - '{"max_age": 0}'
+            Ratelimit-Limit:
+                - "500"
+            Ratelimit-Name:
+                - throttle_unauthenticated_api
+            Ratelimit-Observed:
+                - "2"
+            Ratelimit-Remaining:
+                - "498"
+            Ratelimit-Reset:
+                - "1797543660"
+            Server:
+                - cloudflare
+            Strict-Transport-Security:
+                - max-age=31536000
+            Vary:
+                - Origin
+            X-Content-Type-Options:
+                - nosniff
+            X-Frame-Options:
+                - SAMEORIGIN
+            X-Gitlab-Meta:
+                - '{"correlation_id":"a6b916d6ec4262fe-HAM","version":"1"}'
+            X-Request-Id:
+                - a6b916d6ec4262fe-HAM
+            X-Runtime:
+                - "0.076079"
+        status: 200 OK
+        code: 200
+        duration: 250.268208ms
+    - id: 9
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        host: api.osf.io
+        form:
+            page[size]:
+                - "100"
+        headers:
+            Accept:
+                - application/json
+            User-Agent:
+                - chekhov/dev (+https://github.com/codecheckers/chekhov; the CODECHECK register bot)
+        url: https://api.osf.io/v2/nodes/nbk57/files/osfstorage/?page[size]=100
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding:
+            - chunked
+        content_length: -1
+        uncompressed: true
+        body: '{"data":[{"id":"6635010997d14215f1dadef8","type":"files","attributes":{"guid":"37zqu","checkout":null,"name":"agile-review-19.Rmd","kind":"file","path":"/6635010997d14215f1dadef8","size":16124,"provider":"osfstorage","materialized_path":"/agile-review-19.Rmd","last_touched":null,"date_modified":"2024-05-27T08:26:38.501701","date_created":"2024-05-03T15:21:45.998591Z","extra":{"hashes":{"md5":"7de54fe6aebdeab01568e0a9a3cebe4a","sha256":"c133faecb4a1522f062a043658006775a72999dc4ac52879481845cf4780dd19"},"downloads":12},"tags":[],"current_user_can_comment":false,"current_version":2,"show_as_unviewed":false},"relationships":{"parent_folder":{"links":{"related":{"href":"https://api.osf.io/v2/files/6634ffb17a833203cd107c10/","meta":{}}},"data":{"id":"6634ffb17a833203cd107c10","type":"files"}},"versions":{"links":{"related":{"href":"https://api.osf.io/v2/files/6635010997d14215f1dadef8/versions/","meta":{}}}},"comments":{"links":{"related":{"href":"https://api.osf.io/v2/nodes/nbk57/comments/?filter%5Btarget%5D=37zqu","meta":{}}}},"node":{"links":{"related":{"href":"https://api.osf.io/v2/nodes/nbk57/","meta":{}}},"data":{"id":"nbk57","type":"nodes"}},"target":{"links":{"related":{"href":"https://api.osf.io/v2/nodes/nbk57/","meta":{"type":"nodes"}}},"data":{"type":"nodes","id":"nbk57"}},"cedar_metadata_records":{"links":{"related":{"href":"https://api.osf.io/v2/files/6635010997d14215f1dadef8/cedar_metadata_records/","meta":{}}}}},"links":{"info":"https://api.osf.io/v2/files/6635010997d14215f1dadef8/","move":"https://files.de-1.osf.io/v1/resources/nbk57/providers/osfstorage/6635010997d14215f1dadef8","upload":"https://files.de-1.osf.io/v1/resources/nbk57/providers/osfstorage/6635010997d14215f1dadef8","delete":"https://files.de-1.osf.io/v1/resources/nbk57/providers/osfstorage/6635010997d14215f1dadef8","download":"https://osf.io/download/37zqu/","render":"https://mfr.de-1.osf.io/render?url=https%3A%2F%2Fosf.io%2Fdownload%2F37zqu%2F%3Fdirect%26mode%3Drender","html":"https://osf.io/nbk57/files/osfstorage/6635010997d14215f1dadef8","self":"https://api.osf.io/v2/files/6635010997d14215f1dadef8/","iri":"https://osf.io/37zqu"}},{"id":"663501092eacc41c63096ff1","type":"files","attributes":{"guid":"mdtfz","checkout":null,"name":"agile-review-19.pdf","kind":"file","path":"/663501092eacc41c63096ff1","size":534589,"provider":"osfstorage","materialized_path":"/agile-review-19.pdf","last_touched":null,"date_modified":"2024-05-27T08:26:37.288159","date_created":"2024-05-03T15:21:46.012989Z","extra":{"hashes":{"md5":"3f3eccaf6e60938ddcb201b6eab3c647","sha256":"4de6f6daee8753e56a7cd8c7fee899e18805b861bd3eece57076235e3e0442ff"},"downloads":15},"tags":[],"current_user_can_comment":false,"current_version":2,"show_as_unviewed":false},"relationships":{"parent_folder":{"links":{"related":{"href":"https://api.osf.io/v2/files/6634ffb17a833203cd107c10/","meta":{}}},"data":{"id":"6634ffb17a833203cd107c10","type":"files"}},"versions":{"links":{"related":{"href":"https://api.osf.io/v2/files/663501092eacc41c63096ff1/versions/","meta":{}}}},"comments":{"links":{"related":{"href":"https://api.osf.io/v2/nodes/nbk57/comments/?filter%5Btarget%5D=mdtfz","meta":{}}}},"node":{"links":{"related":{"href":"https://api.osf.io/v2/nodes/nbk57/","meta":{}}},"data":{"id":"nbk57","type":"nodes"}},"target":{"links":{"related":{"href":"https://api.osf.io/v2/nodes/nbk57/","meta":{"type":"nodes"}}},"data":{"type":"nodes","id":"nbk57"}},"cedar_metadata_records":{"links":{"related":{"href":"https://api.osf.io/v2/files/663501092eacc41c63096ff1/cedar_metadata_records/","meta":{}}}}},"links":{"info":"https://api.osf.io/v2/files/663501092eacc41c63096ff1/","move":"https://files.de-1.osf.io/v1/resources/nbk57/providers/osfstorage/663501092eacc41c63096ff1","upload":"https://files.de-1.osf.io/v1/resources/nbk57/providers/osfstorage/663501092eacc41c63096ff1","delete":"https://files.de-1.osf.io/v1/resources/nbk57/providers/osfstorage/663501092eacc41c63096ff1","download":"https://osf.io/download/mdtfz/","render":"https://mfr.de-1.osf.io/render?url=https%3A%2F%2Fosf.io%2Fdownload%2Fmdtfz%2F%3Fdirect%26mode%3Drender","html":"https://osf.io/nbk57/files/osfstorage/663501092eacc41c63096ff1","self":"https://api.osf.io/v2/files/663501092eacc41c63096ff1/","iri":"https://osf.io/mdtfz"}},{"id":"66350115419d0013f8fe9cd9","type":"files","attributes":{"guid":null,"checkout":null,"name":"figs","kind":"folder","path":"/66350115419d0013f8fe9cd9/","size":null,"provider":"osfstorage","materialized_path":"/figs/","last_touched":null,"date_modified":null,"date_created":null,"extra":{"hashes":{"md5":null,"sha256":null}},"tags":[],"current_user_can_comment":false,"current_version":1,"show_as_unviewed":false},"relationships":{"parent_folder":{"links":{"related":{"href":"https://api.osf.io/v2/files/6634ffb17a833203cd107c10/","meta":{}}},"data":{"id":"6634ffb17a833203cd107c10","type":"files"}},"files":{"links":{"related":{"href":"https://api.osf.io/v2/nodes/nbk57/files/osfstorage/66350115419d0013f8fe9cd9/","meta":{}}}},"node":{"links":{"related":{"href":"https://api.osf.io/v2/nodes/nbk57/","meta":{}}},"data":{"id":"nbk57","type":"nodes"}},"target":{"links":{"related":{"href":"https://api.osf.io/v2/nodes/nbk57/","meta":{"type":"nodes"}}},"data":{"type":"nodes","id":"nbk57"}},"cedar_metadata_records":{"links":{"related":{"href":"https://api.osf.io/v2/files/66350115419d0013f8fe9cd9/cedar_metadata_records/","meta":{}}}}},"links":{"info":"https://api.osf.io/v2/files/66350115419d0013f8fe9cd9/","move":"https://files.de-1.osf.io/v1/resources/nbk57/providers/osfstorage/66350115419d0013f8fe9cd9/","upload":"https://files.de-1.osf.io/v1/resources/nbk57/providers/osfstorage/66350115419d0013f8fe9cd9/","delete":"https://files.de-1.osf.io/v1/resources/nbk57/providers/osfstorage/66350115419d0013f8fe9cd9/","new_folder":"https://files.de-1.osf.io/v1/resources/nbk57/providers/osfstorage/66350115419d0013f8fe9cd9/?kind=folder","self":"https://api.osf.io/v2/files/66350115419d0013f8fe9cd9/"}},{"id":"67063d1f741ebef7c032e180","type":"files","attributes":{"guid":"5krgv","checkout":null,"name":"codecheck.yml","kind":"file","path":"/67063d1f741ebef7c032e180","size":1782,"provider":"osfstorage","materialized_path":"/codecheck.yml","last_touched":null,"date_modified":"2024-10-09T08:21:51.423625","date_created":"2024-10-09T08:21:51.423625Z","extra":{"hashes":{"md5":"c66ae71853e157cd9d74d107c54071f8","sha256":"f50501e86d5ad637804ef60d3af71070f165b17d4cf1ea65dcd81cd48270b09c"},"downloads":203},"tags":[],"current_user_can_comment":false,"current_version":1,"show_as_unviewed":false},"relationships":{"parent_folder":{"links":{"related":{"href":"https://api.osf.io/v2/files/6634ffb17a833203cd107c10/","meta":{}}},"data":{"id":"6634ffb17a833203cd107c10","type":"files"}},"versions":{"links":{"related":{"href":"https://api.osf.io/v2/files/67063d1f741ebef7c032e180/versions/","meta":{}}}},"comments":{"links":{"related":{"href":"https://api.osf.io/v2/nodes/nbk57/comments/?filter%5Btarget%5D=5krgv","meta":{}}}},"node":{"links":{"related":{"href":"https://api.osf.io/v2/nodes/nbk57/","meta":{}}},"data":{"id":"nbk57","type":"nodes"}},"target":{"links":{"related":{"href":"https://api.osf.io/v2/nodes/nbk57/","meta":{"type":"nodes"}}},"data":{"type":"nodes","id":"nbk57"}},"cedar_metadata_records":{"links":{"related":{"href":"https://api.osf.io/v2/files/67063d1f741ebef7c032e180/cedar_metadata_records/","meta":{}}}}},"links":{"info":"https://api.osf.io/v2/files/67063d1f741ebef7c032e180/","move":"https://files.de-1.osf.io/v1/resources/nbk57/providers/osfstorage/67063d1f741ebef7c032e180","upload":"https://files.de-1.osf.io/v1/resources/nbk57/providers/osfstorage/67063d1f741ebef7c032e180","delete":"https://files.de-1.osf.io/v1/resources/nbk57/providers/osfstorage/67063d1f741ebef7c032e180","download":"https://osf.io/download/5krgv/","render":"https://mfr.de-1.osf.io/render?url=https%3A%2F%2Fosf.io%2Fdownload%2F5krgv%2F%3Fdirect%26mode%3Drender","html":"https://osf.io/nbk57/files/osfstorage/67063d1f741ebef7c032e180","self":"https://api.osf.io/v2/files/67063d1f741ebef7c032e180/","iri":"https://osf.io/5krgv"}}],"links":{"first":null,"last":null,"prev":null,"next":null,"meta":{"total":4,"per_page":100}},"meta":{"version":"2.0"}}'
+        headers:
+            Allow:
+                - GET, HEAD, OPTIONS
+            Cache-Control:
+                - no-cache, no-store, max-age=0, must-revalidate
+            Connection:
+                - keep-alive
+            Content-Type:
+                - application/vnd.api+json; charset=utf-8
+            Cross-Origin-Opener-Policy:
+                - same-origin
+            Date:
+                - Thu, 17 Dec 2026 21:40:58 GMT
+            Expires:
+                - "-1"
+            Pragma:
+                - no-cache
+            Referrer-Policy:
+                - same-origin
+            Vary:
+                - Accept-Encoding
+                - Accept, Cookie, origin
+            X-Content-Type-Options:
+                - nosniff
+            X-Frame-Options:
+                - DENY
+        status: 200 OK
+        code: 200
+        duration: 585.907495ms
+    - id: 10
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        host: osf.io
+        headers:
+            User-Agent:
+                - chekhov/dev (+https://github.com/codecheckers/chekhov; the CODECHECK register bot)
+        url: https://osf.io/download/5krgv/
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        body: ""
+        headers:
+            Access-Control-Allow-Credentials:
+                - "true"
+            Access-Control-Allow-Origin:
+                - https://osf.io
+            Cache-Control:
+                - no-cache, no-store, max-age=0, must-revalidate
+            Connection:
+                - keep-alive
+            Content-Length:
+                - "0"
+            Content-Type:
+                - text/html; charset=utf-8
+            Date:
+                - Thu, 17 Dec 2026 21:40:59 GMT
+            Expires:
+                - "-1"
+            Link:
+                - <https://osf.io/metadata/5krgv/?format=linkset> ; rel="linkset" ; type="application/linkset", <https://osf.io/metadata/5krgv/?format=linkset-json"> ; rel="linkset-json" ; type="application/linkset+json"
+            Location:
+                - https://files.de-1.osf.io/v1/resources/nbk57/providers/osfstorage/67063d1f741ebef7c032e180
+            Pragma:
+                - no-cache
+            X-Cache-Status:
+                - MISS
+            X-Frame-Options:
+                - SAMEORIGIN
+        status: 302 FOUND
+        code: 302
+        duration: 483.786689ms
+    - id: 11
+      request:
+        proto: ""
+        proto_major: 0
+        proto_minor: 0
+        content_length: 0
+        host: ""
+        headers:
+            Referer:
+                - https://osf.io/download/5krgv/
+            User-Agent:
+                - chekhov/dev (+https://github.com/codecheckers/chekhov; the CODECHECK register bot)
+        url: https://files.de-1.osf.io/v1/resources/nbk57/providers/osfstorage/67063d1f741ebef7c032e180
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        body: ""
+        headers:
+            Cache-Control:
+                - no-cache, no-store, max-age=0, must-revalidate
+            Connection:
+                - keep-alive
+            Content-Length:
+                - "0"
+            Content-Type:
+                - text/html; charset=UTF-8
+            Date:
+                - Thu, 17 Dec 2026 21:41:00 GMT
+            Expires:
+                - "-1"
+            Location:
+                - https://idvyorynw6xy.compat.objectstorage.eu-frankfurt-1.oraclecloud.com/cos-prod-osf-1-files-fra/f50501e86d5ad637804ef60d3af71070f165b17d4cf1ea65dcd81cd48270b09c?response-content-disposition=attachment%3B+filename%3D%22codecheck.yml%22%3B+filename%2A%3DUTF-8%27%27codecheck.yml&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=8a1e5869d3122814cba7bd4265a84ad444199855%2F20261217%2Feu-frankfurt-1%2Fs3%2Faws4_request&X-Amz-Date=20261217T214100Z&X-Amz-Expires=60&X-Amz-SignedHeaders=host&X-Amz-Signature=a962710ed9f635254e0ec78db3752954ed86bd0212a095d99b915e39aeb5ffa4
+            Pragma:
+                - no-cache
+            X-Waterbutler-Request-Id:
+                - 5ec2716d-fb59-4ed3-b8e6-988e49151f1f
+        status: 302 Found
+        code: 302
+        duration: 945.444821ms
+    - id: 12
+      request:
+        proto: ""
+        proto_major: 0
+        proto_minor: 0
+        content_length: 0
+        host: ""
+        form:
+            X-Amz-Algorithm:
+                - AWS4-HMAC-SHA256
+            X-Amz-Credential:
+                - 8a1e5869d3122814cba7bd4265a84ad444199855/20261217/eu-frankfurt-1/s3/aws4_request
+            X-Amz-Date:
+                - 20261217T214100Z
+            X-Amz-Expires:
+                - "60"
+            X-Amz-Signature:
+                - a962710ed9f635254e0ec78db3752954ed86bd0212a095d99b915e39aeb5ffa4
+            X-Amz-SignedHeaders:
+                - host
+            response-content-disposition:
+                - attachment; filename="codecheck.yml"; filename*=UTF-8''codecheck.yml
+        headers:
+            Referer:
+                - https://files.de-1.osf.io/v1/resources/nbk57/providers/osfstorage/67063d1f741ebef7c032e180
+            User-Agent:
+                - chekhov/dev (+https://github.com/codecheckers/chekhov; the CODECHECK register bot)
+        url: https://idvyorynw6xy.compat.objectstorage.eu-frankfurt-1.oraclecloud.com/cos-prod-osf-1-files-fra/f50501e86d5ad637804ef60d3af71070f165b17d4cf1ea65dcd81cd48270b09c?response-content-disposition=attachment%3B+filename%3D%22codecheck.yml%22%3B+filename%2A%3DUTF-8%27%27codecheck.yml&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=8a1e5869d3122814cba7bd4265a84ad444199855%2F20261217%2Feu-frankfurt-1%2Fs3%2Faws4_request&X-Amz-Date=20261217T214100Z&X-Amz-Expires=60&X-Amz-SignedHeaders=host&X-Amz-Signature=a962710ed9f635254e0ec78db3752954ed86bd0212a095d99b915e39aeb5ffa4
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 1782
+        body: |
+            ---
+            version: https://codecheck.org.uk/spec/config/1.0/
+
+            manifest:
+              - file: NA
+                comment: "The AGILE 2024 Reproducibility Review did not include manifest documentation, see https://github.com/codecheckers/register/issues/69"
+            paper:
+              title: "Enhancing toponym identification: Leveraging Topo-BERT and open-source data to differentiate between toponyms and extract spatial relationships"
+              authors:
+                - name: Joseph Shingleton
+                  ORCID: 0000-0002-1628-3231
+                - name: Ana Basiri
+                  ORCID: 0000-0002-2399-1797
+              reference: https://doi.org/10.5194/agile-giss-5-12-2024
+
+            codechecker:
+              - name: Rémy Decoupes
+                ORCID: 0000-0003-0863-9581
+
+            report: https://doi.org/10.17605/osf.io/NBK57
+            summary: |
+              As indicated in the Data and Software Availability section, the authors shared their code, data, and trained models through an OSF (Open Science Framework) repository.
+              Through 4 notebooks, we were able to train two baseline models and then create a new training dataset to train the proposed model by the authors.
+              These models were then compared with human evaluation (through shared data).
+              Evaluating the reproducibility of this article was not an easy task.
+              In fact, this processing chain requires a lot of computational resources and time for its execution.
+              Another difficulty was that the notebooks and Python library developed by the authors and shared via OSF contained some errors.
+              However, the authors accompanied me throughout this process, providing new versions of the code files to correct the errors I encountered.
+              My feeling is that the reproducibility review process was beneficial.
+              The scientific article was almost entirely reproduced
+            repository: https://doi.org/10.17605/OSF.IO/WAF2Q
+
+            check_time: "2024-05-27 10:26:00"
+            certificate: 2024-010
+        headers:
+            Accept-Ranges:
+                - bytes
+            Access-Control-Allow-Credentials:
+                - "true"
+            Access-Control-Allow-Methods:
+                - POST,PUT,GET,HEAD,DELETE,OPTIONS
+            Access-Control-Allow-Origin:
+                - '*'
+            Access-Control-Expose-Headers:
+                - accept-ranges,access-control-allow-credentials,access-control-allow-methods,access-control-allow-origin,content-disposition,content-length,content-md5,content-type,date,etag,last-modified,opc-client-info,opc-request-id,strict-transport-security,x-amz-meta-mtime,x-amz-request-id,x-amz-server-side-encryption,x-amz-version-id,x-api-id,x-content-type-options
+            Content-Disposition:
+                - attachment; filename="codecheck.yml"; filename*=UTF-8''codecheck.yml
+            Content-Length:
+                - "1782"
+            Content-Md5:
+                - xmrnGFPhV82ddNEHxUBx+A==
+            Content-Type:
+                - application/octet-stream
+            Date:
+                - Thu, 17 Dec 2026 21:41:00 GMT
+            Etag:
+                - '"c66ae71853e157cd9d74d107c54071f8"'
+            Last-Modified:
+                - Sat, 03 Oct 2026 02:17:54 GMT
+            Opc-Request-Id:
+                - fra-1:yFqIOTs8MoLBGxiWqeezO_G9UDXfv-wQ6i7W-RSFcIQkdTL_cBCtzZY1fftCmOWS
+            Strict-Transport-Security:
+                - max-age=31536000; includeSubDomains
+            X-Amz-Meta-Mtime:
+                - "1735075300.997"
+            X-Amz-Request-Id:
+                - fra-1:yFqIOTs8MoLBGxiWqeezO_G9UDXfv-wQ6i7W-RSFcIQkdTL_cBCtzZY1fftCmOWS
+            X-Amz-Server-Side-Encryption:
+                - AES256
+            X-Amz-Version-Id:
+                - c9dec8c0-5d49-4de6-b742-e301d4a1cabd
+            X-Api-Id:
+                - s3-compatible
+            X-Content-Type-Options:
+                - nosniff
+        status: 200 OK
+        code: 200
+        duration: 483.771294ms
+    - id: 13
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        host: api.osf.io
+        headers:
+            Accept:
+                - application/json
+            User-Agent:
+                - chekhov/dev (+https://github.com/codecheckers/chekhov; the CODECHECK register bot)
+        url: https://api.osf.io/v2/nodes/nbk57/
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding:
+            - chunked
+        content_length: -1
+        uncompressed: true
+        body: '{"data":{"id":"nbk57","type":"nodes","attributes":{"title":"Reproducibility review of: Enhancing toponym identification: Leveraging Topo-BERT and open-source data to differentiate between toponyms and extract spatial relationships","description":"","category":"","custom_citation":null,"date_created":"2024-05-03T15:16:01.656742","date_modified":"2025-04-28T07:31:41.996805","registration":false,"preprint":false,"fork":false,"collection":false,"tags":[],"access_requests_enabled":true,"node_license":{"copyright_holders":[""],"year":"2019"},"analytics_key":"","current_user_can_comment":false,"current_user_permissions":["read"],"current_user_is_contributor":false,"current_user_is_contributor_or_group_member":false,"wiki_enabled":true,"public":true,"subjects":[]},"relationships":{"license":{"links":{"related":{"href":"https://api.osf.io/v2/licenses/563c1cf88c5e4a3877f9e96a/","meta":{}}},"data":{"id":"563c1cf88c5e4a3877f9e96a","type":"licenses"}},"children":{"links":{"related":{"href":"https://api.osf.io/v2/nodes/nbk57/children/","meta":{}}}},"collected_in":{"links":{"related":{"href":"https://api.osf.io/v2/nodes/nbk57/collections/","meta":{}}}},"comments":{"links":{"related":{"href":"https://api.osf.io/v2/nodes/nbk57/comments/?filter%5Btarget%5D=nbk57","meta":{}}}},"contributors":{"links":{"related":{"href":"https://api.osf.io/v2/nodes/nbk57/contributors/","meta":{}}}},"bibliographic_contributors":{"links":{"related":{"href":"https://api.osf.io/v2/nodes/nbk57/bibliographic_contributors/","meta":{}}}},"implicit_contributors":{"links":{"related":{"href":"https://api.osf.io/v2/nodes/nbk57/implicit_contributors/","meta":{}}}},"files":{"links":{"related":{"href":"https://api.osf.io/v2/nodes/nbk57/files/","meta":{}}}},"settings":{"links":{"related":{"href":"https://api.osf.io/v2/nodes/nbk57/settings/","meta":{}}},"data":{"id":"nbk57","type":"node-setting"}},"wikis":{"links":{"related":{"href":"https://api.osf.io/v2/nodes/nbk57/wikis/","meta":{}}}},"forks":{"links":{"related":{"href":"https://api.osf.io/v2/nodes/nbk57/forks/","meta":{}}}},"node_links":{"links":{"related":{"href":"https://api.osf.io/v2/nodes/nbk57/node_links/","meta":{}}}},"linked_by_nodes":{"links":{"related":{"href":"https://api.osf.io/v2/nodes/nbk57/linked_by_nodes/","meta":{}}}},"linked_by_registrations":{"links":{"related":{"href":"https://api.osf.io/v2/nodes/nbk57/linked_by_registrations/","meta":{}}}},"parent":{"links":{"related":{"href":"https://api.osf.io/v2/nodes/qvr4s/","meta":{}}},"data":{"id":"qvr4s","type":"nodes"}},"identifiers":{"links":{"related":{"href":"https://api.osf.io/v2/nodes/nbk57/identifiers/","meta":{}}}},"affiliated_institutions":{"links":{"related":{"href":"https://api.osf.io/v2/nodes/nbk57/institutions/","meta":{}},"self":{"href":"https://api.osf.io/v2/nodes/nbk57/relationships/institutions/","meta":{}}}},"draft_registrations":{"links":{"related":{"href":"https://api.osf.io/v2/nodes/nbk57/draft_registrations/","meta":{}}}},"registrations":{"links":{"related":{"href":"https://api.osf.io/v2/nodes/nbk57/registrations/","meta":{}}}},"region":{"links":{"related":{"href":"https://api.osf.io/v2/regions/de-1/","meta":{}}},"data":{"id":"de-1","type":"regions"}},"root":{"links":{"related":{"href":"https://api.osf.io/v2/nodes/phmce/","meta":{}}},"data":{"id":"phmce","type":"nodes"}},"logs":{"links":{"related":{"href":"https://api.osf.io/v2/nodes/nbk57/logs/","meta":{}}}},"linked_nodes":{"links":{"related":{"href":"https://api.osf.io/v2/nodes/nbk57/linked_nodes/","meta":{}},"self":{"href":"https://api.osf.io/v2/nodes/nbk57/relationships/linked_nodes/","meta":{}}}},"linked_registrations":{"links":{"related":{"href":"https://api.osf.io/v2/nodes/nbk57/linked_registrations/","meta":{}},"self":{"href":"https://api.osf.io/v2/nodes/nbk57/relationships/linked_registrations/","meta":{}}}},"view_only_links":{"links":{"related":{"href":"https://api.osf.io/v2/nodes/nbk57/view_only_links/","meta":{}}}},"citation":{"links":{"related":{"href":"https://api.osf.io/v2/nodes/nbk57/citation/","meta":{}}},"data":{"id":"nbk57","type":"citation"}},"preprints":{"links":{"related":{"href":"https://api.osf.io/v2/nodes/nbk57/preprints/","meta":{}}}},"storage":{"links":{"related":{"href":"https://api.osf.io/v2/nodes/nbk57/storage/","meta":{}}},"data":{"id":"nbk57","type":"node-storage"}},"cedar_metadata_records":{"links":{"related":{"href":"https://api.osf.io/v2/nodes/nbk57/cedar_metadata_records/","meta":{}}}},"subjects_acceptable":{"links":{"related":{"href":"https://api.osf.io/v2/subjects/","meta":{}}}}},"links":{"html":"https://osf.io/nbk57/","self":"https://api.osf.io/v2/nodes/nbk57/","iri":"https://osf.io/nbk57"}},"meta":{"version":"2.0"}}'
+        headers:
+            Allow:
+                - GET, PUT, PATCH, DELETE, HEAD, OPTIONS
+            Cache-Control:
+                - no-cache, no-store, max-age=0, must-revalidate
+            Connection:
+                - keep-alive
+            Content-Type:
+                - application/vnd.api+json; charset=utf-8
+            Cross-Origin-Opener-Policy:
+                - same-origin
+            Date:
+                - Thu, 17 Dec 2026 21:41:00 GMT
+            Expires:
+                - "-1"
+            Pragma:
+                - no-cache
+            Referrer-Policy:
+                - same-origin
+            Vary:
+                - Accept-Encoding
+                - Accept, Cookie, origin
+            X-Content-Type-Options:
+                - nosniff
+            X-Frame-Options:
+                - DENY
+        status: 200 OK
+        code: 200
+        duration: 230.675262ms
+    - id: 14
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        host: zenodo.org
+        headers:
+            Accept:
+                - application/json
+            User-Agent:
+                - chekhov/dev (+https://github.com/codecheckers/chekhov; the CODECHECK register bot)
+        url: https://zenodo.org/api/records/15323262
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding:
+            - chunked
+        content_length: -1
+        uncompressed: true
+        body: '{"created": "2025-06-06T09:15:43.003776+00:00", "modified": "2025-06-06T09:15:43.488450+00:00", "id": 15323262, "conceptrecid": "15323261", "doi": "10.5281/zenodo.15323262", "conceptdoi": "10.5281/zenodo.15323261", "doi_url": "https://doi.org/10.5281/zenodo.15323262", "metadata": {"title": "CODECHECK certificate 2025-005 for \"Verification Report of Zhao et al. (2023) ''Effect of Acceptance and Commitment Therapy for depressive disorders: a meta- analysis''\"", "doi": "10.5281/zenodo.15323262", "publication_date": "2025-05-15", "description": "<p>The article referenced data and code in a OSF project and registration (<a href=\"https://doi.org/10.17605/OSF.IO/BMQCW\">https://doi.org/10.17605/OSF.IO/BMQCW</a>). The deposit includes a computational notebook in R Markdown format, which could be executed without errors and Figure 1, Figure 2, Figure 3, and Table 2 as well as numerical statics could be recreated with the code in the notebook. The data deposit contains further files matching other tables in the article, though these are likely, at least partially, manually created and out of scope.&nbsp;The check was successful.</p>\n<p>&nbsp;</p>", "access_right": "open", "creators": [{"name": "N\u00fcst, Daniel", "affiliation": null, "orcid": "0000-0002-0024-5046"}], "keywords": ["CODECHECK", "Lifecycle Journal", "OSF", "Evaluation", "Reproduction", "Reproducibility Review"], "related_identifiers": [{"identifier": "10.71240/lcyc.052239", "relation": "reviews", "resource_type": "publication-article", "scheme": "doi"}, {"identifier": "10.17605/OSF.IO/BMQCW", "relation": "reviews", "resource_type": "software", "scheme": "doi"}], "references": ["Hussey, I., & Elson, M. (2025). Verification report of Zhao et al. (2023). Lifecycle Journal, 1. https://doi.org/10.71240/lcyc.052239", "Zhao, B., Wang, Q., Wang, L., Chen, J., Yin, T., Zhang, J., Cheng, X., & Hou, R. (2023). Effect of acceptance and commitment therapy for depressive disorders: A meta-analysis. Annals of General Psychiatry, 22(1), 34. https://doi.org/10.1186/s12991\u2013023\u201300462\u20131"], "language": "eng", "resource_type": {"title": "Report", "type": "publication", "subtype": "report"}, "alternate_identifiers": [{"identifier": "http://cdchck.science/register/certs/2025-005"}, {"identifier": "cdchck.science/register/certs/2025-005"}], "license": {"id": "cc-by-4.0"}, "communities": [{"id": "codecheck"}], "relations": {"version": [{"index": 0, "is_last": true, "parent": {"pid_type": "recid", "pid_value": "15323261"}}]}}, "title": "CODECHECK certificate 2025-005 for \"Verification Report of Zhao et al. (2023) ''Effect of Acceptance and Commitment Therapy for depressive disorders: a meta- analysis''\"", "links": {"self": "https://zenodo.org/api/records/15323262", "self_html": "https://zenodo.org/records/15323262", "preview_html": "https://zenodo.org/records/15323262?preview=1", "doi": "https://doi.org/10.5281/zenodo.15323262", "self_doi": "https://doi.org/10.5281/zenodo.15323262", "self_doi_html": "https://zenodo.org/doi/10.5281/zenodo.15323262", "reserve_doi": "https://zenodo.org/api/records/15323262/draft/pids/doi", "parent": "https://zenodo.org/api/records/15323261", "parent_html": "https://zenodo.org/records/15323261", "parent_doi": "https://doi.org/10.5281/zenodo.15323261", "parent_doi_html": "https://zenodo.org/doi/10.5281/zenodo.15323261", "self_iiif_manifest": "https://zenodo.org/api/iiif/record:15323262/manifest", "self_iiif_sequence": "https://zenodo.org/api/iiif/record:15323262/sequence/default", "files": "https://zenodo.org/api/records/15323262/files", "media_files": "https://zenodo.org/api/records/15323262/media-files", "thumbnails": {"10": "https://zenodo.org/api/iiif/record:15323262:codecheck.pdf/full/%5E10,/0/default.jpg", "50": "https://zenodo.org/api/iiif/record:15323262:codecheck.pdf/full/%5E50,/0/default.jpg", "100": "https://zenodo.org/api/iiif/record:15323262:codecheck.pdf/full/%5E100,/0/default.jpg", "250": "https://zenodo.org/api/iiif/record:15323262:codecheck.pdf/full/%5E250,/0/default.jpg", "750": "https://zenodo.org/api/iiif/record:15323262:codecheck.pdf/full/%5E750,/0/default.jpg", "1200": "https://zenodo.org/api/iiif/record:15323262:codecheck.pdf/full/%5E1200,/0/default.jpg"}, "latest": "https://zenodo.org/api/records/15323262/versions/latest", "latest_html": "https://zenodo.org/records/15323262/latest", "versions": "https://zenodo.org/api/records/15323262/versions", "draft": "https://zenodo.org/api/records/15323262/draft", "access_links": "https://zenodo.org/api/records/15323262/access/links", "access_grants": "https://zenodo.org/api/records/15323262/access/grants", "access_users": "https://zenodo.org/api/records/15323262/access/users", "access_request": "https://zenodo.org/api/records/15323262/access/request", "access": "https://zenodo.org/api/records/15323262/access", "communities": "https://zenodo.org/api/records/15323262/communities", "communities-suggestions": "https://zenodo.org/api/records/15323262/communities-suggestions", "request_deletion": "https://zenodo.org/api/records/15323262/request-deletion", "file_modification": "https://zenodo.org/api/records/15323262/file-modification", "quota_increase": "https://zenodo.org/api/records/15323262/quota-increase", "requests": "https://zenodo.org/api/records/15323262/requests"}, "updated": "2025-06-06T09:15:43.488450+00:00", "recid": "15323262", "revision": 4, "files": [{"id": "fdfc34d2-19bf-44e6-b425-0f6f4cedd102", "key": "outputs.zip", "size": 6541986, "checksum": "md5:891f20cf213b61194441e7f2874721b5", "links": {"self": "https://zenodo.org/api/records/15323262/files/outputs.zip/content"}}, {"id": "bad9f604-fa8f-41c0-a2d1-f04e94dac9b0", "key": "codecheck.Rmd", "size": 12029, "checksum": "md5:8e044ff1b24c03a39602cf206fe1ac9b", "links": {"self": "https://zenodo.org/api/records/15323262/files/codecheck.Rmd/content"}}, {"id": "1ecdf93f-1ba5-4f1c-ad48-be56de2f200d", "key": "codecheck.pdf", "size": 5843780, "checksum": "md5:bafaf65eb083ea615d486cccf0ef85b7", "links": {"self": "https://zenodo.org/api/records/15323262/files/codecheck.pdf/content"}}, {"id": "7ce1c96e-df93-4ef6-aaf0-2ca78f445576", "key": "codecheck.yml", "size": 1385, "checksum": "md5:2e1aafff1e69a0193b150bc914a83e4a", "links": {"self": "https://zenodo.org/api/records/15323262/files/codecheck.yml/content"}}], "swh": {}, "owners": [{"id": "22547"}], "status": "published", "stats": {"downloads": 584, "unique_downloads": 539, "views": 457, "unique_views": 404, "version_downloads": 584, "version_unique_downloads": 539, "version_unique_views": 404, "version_views": 457}, "state": "done", "submitted": true}'
+        headers:
+            Access-Control-Allow-Origin:
+                - '*'
+            Access-Control-Expose-Headers:
+                - Content-Type, ETag, Link, X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Reset
+            Content-Security-Policy:
+                - 'default-src ''self'' fonts.googleapis.com *.gstatic.com data: ''unsafe-inline'' ''unsafe-eval'' blob: zenodo-broker.web.cern.ch zenodo-broker-qa.web.cern.ch maxcdn.bootstrapcdn.com cdnjs.cloudflare.com ajax.googleapis.com webanalytics.web.cern.ch'
+            Content-Type:
+                - application/json
+            Date:
+                - Thu, 17 Dec 2026 21:41:01 GMT
+            Etag:
+                - W/"4"
+            Link:
+                - <https://zenodo.org/api/records/15323262> ; rel="linkset" ; type="application/linkset+json"
+            Referrer-Policy:
+                - strict-origin-when-cross-origin
+            Retry-After:
+                - "60"
+            Server:
+                - nginx
+            Strict-Transport-Security:
+                - max-age=31556926; includeSubDomains
+            Vary:
+                - Accept-Encoding
+            X-Content-Type-Options:
+                - nosniff
+            X-Frame-Options:
+                - sameorigin
+            X-Ratelimit-Limit:
+                - "133"
+            X-Ratelimit-Remaining:
+                - "132"
+            X-Ratelimit-Reset:
+                - "1797543722"
+            X-Source:
+                - api
+            X-Xss-Protection:
+                - 1; mode=block
+        status: 200 OK
+        code: 200
+        duration: 302.81383ms
+    - id: 15
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        host: zenodo.org
+        headers:
+            User-Agent:
+                - chekhov/dev (+https://github.com/codecheckers/chekhov; the CODECHECK register bot)
+        url: https://zenodo.org/api/records/15323262/files/codecheck.yml/content
+        method: GET
+      response:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        transfer_encoding:
+            - chunked
+        content_length: -1
+        uncompressed: true
+        body: "---\nversion: https://codecheck.org.uk/spec/config/1.0\n\npaper:\n  title: >\n    Verification Report of Zhao et al. (2023) ‘Effect of Acceptance and Commitment Therapy for depressive disorders: a meta-analysis’ \n  authors:\n    - name: Ian Hussey\n      ORCID: 0000-0001-8906-7559\n    - name: Malte Elson\n      ORCID: 0000-0001-7806-9583\n  reference: https://doi.org/10.71240/lcyc.052239\n\nmanifest:\n  - file: data and code/communciations/plots/verification_zhao_2023_comparisons_plot.pdf\n    comment: article Figure 2, generated with notebook\n  - file: data and code/code/analysis/verification_zhao_2023.html\n    comment: computational notebook with code for Figure 1, Figure 2, and Table 3\n\ncodechecker:\n  - name: Daniel Nüst\n    ORCID: 0000-0002-0024-5046\n\nsummary: >\n  The article referenced data and code in a OSF project. \n  An included computational notebook in R Markdown format could be executed without errors and Figure 1, Figure 2, Figure 3, and Table 2 as well as numerical statics could be recreated with the code in the notebook.\n  The data deposit contains further files matching other tables in the article, though these are likely, at least partially, manually created and out of scope.\n  The check was successful.\nrepository: https://doi.org/10.17605/OSF.IO/BMQCW\ncheck_time: \"2025-05-15 12:00:00\"\ncertificate: 2025-005\nreport: https://doi.org/10.5281/zenodo.15323262\n"
+        headers:
+            Accept-Ranges:
+                - bytes
+            Access-Control-Allow-Origin:
+                - '*'
+            Access-Control-Expose-Headers:
+                - Content-Type, ETag, Link, X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Reset
+            Content-Disposition:
+                - inline
+            Content-Security-Policy:
+                - 'default-src ''self'' fonts.googleapis.com *.gstatic.com data: ''unsafe-inline'' ''unsafe-eval'' blob: zenodo-broker.web.cern.ch zenodo-broker-qa.web.cern.ch maxcdn.bootstrapcdn.com cdnjs.cloudflare.com ajax.googleapis.com webanalytics.web.cern.ch'
+            Content-Type:
+                - text/plain; charset=utf-8
+                - text/plain; charset=utf-8
+            Date:
+                - Thu, 17 Dec 2026 21:41:01 GMT
+            Oc-Checksum:
+                - MD5:2e1aafff1e69a0193b150bc914a83e4a
+            Referrer-Policy:
+                - strict-origin-when-cross-origin
+            Retry-After:
+                - "60"
+            Server:
+                - nginx
+            Strict-Transport-Security:
+                - max-age=31556926; includeSubDomains
+            Vary:
+                - Accept-Encoding
+            X-Content-Type-Options:
+                - nosniff
+            X-Download-Options:
+                - noopen
+            X-Frame-Options:
+                - sameorigin
+            X-Permitted-Cross-Domain-Policies:
+                - none
+            X-Ratelimit-Limit:
+                - "133"
+            X-Ratelimit-Remaining:
+                - "131"
+            X-Ratelimit-Reset:
+                - "1797543722"
+            X-Source:
+                - files-primary
+            X-Xss-Protection:
+                - 1; mode=block
+        status: 200 OK
+        code: 200
+        duration: 98.84649ms

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -320,6 +321,47 @@ func TestCassetteRepositoryArchived(t *testing.T) {
 		}
 		if archived != want {
 			t.Errorf("%s: archived %v, want %v", spec, archived, want)
+		}
+	}
+}
+
+// What `codecheckers suggest` reads of a repository, one per platform: the
+// listing, the files it names and the tags. The R package's repository has no
+// codecheck.yml of its own, so everything there is read; the three checks name
+// their codechecker, which is for the caller to act on.
+func TestCassetteRepositoryEvidence(t *testing.T) {
+	services := replayServices(t, "repository-evidence")
+
+	for _, test := range []struct {
+		spec          RepositorySpec
+		tag           string
+		fileLanguages string
+		named         bool
+	}{
+		{spec: RepositorySpec{Type: "github", Path: "codecheckers/codecheck"}, tag: "r-package"},
+		{spec: RepositorySpec{Type: "gitlab", Path: "cdchck/community-codechecks/2022-svaRetro-svaNUMT"}, named: true},
+		{spec: RepositorySpec{Type: "osf", Path: "nbk57"}, fileLanguages: "R", named: true},
+		{spec: RepositorySpec{Type: "zenodo", Path: "15323262"}, tag: "Reproducibility Review", fileLanguages: "R", named: true},
+	} {
+		evidence, err := services.RepositoryEvidence(test.spec)
+		if err != nil || len(evidence.Unread) > 0 {
+			t.Errorf("%s: %v, unread %v", test.spec, err, evidence.Unread)
+			continue
+		}
+		if got := strings.Join(evidence.FileLanguages, ","); got != test.fileLanguages {
+			t.Errorf("%s: languages %q from the file names, want %q", test.spec, got, test.fileLanguages)
+		}
+		if named := evidence.Config != nil && len(evidence.Config.NamedCodecheckers()) > 0; named != test.named {
+			t.Errorf("%s: names a codechecker %v, want %v", test.spec, named, test.named)
+		}
+		if !test.named && (evidence.Readme == nil || !slices.ContainsFunc(evidence.Dependencies, func(file DependencyFile) bool {
+			return file.Name == "DESCRIPTION" && len(file.Packages) > 0
+		})) {
+			t.Errorf("%s: no README, or no packages in the DESCRIPTION", test.spec)
+		}
+		tags, err := services.Tags(test.spec)
+		if err != nil || test.tag != "" && !slices.Contains(tags, test.tag) {
+			t.Errorf("%s: tags %v, %v, want %q among them", test.spec, tags, err, test.tag)
 		}
 	}
 }

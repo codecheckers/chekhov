@@ -44,10 +44,21 @@ type zenodoRecord struct {
 		// come, so that an object in their place is walked rather than
 		// failing the whole record.
 		References json.RawMessage `json:"references"`
-		Relations  struct {
+		// Keywords are a list, read as they come for the same reason.
+		Keywords  json.RawMessage `json:"keywords"`
+		Relations struct {
 			Version []zenodoVersion `json:"version"`
 		} `json:"relations"`
 	} `json:"metadata"`
+}
+
+// keywords are the record's, none when they are not the list they should be.
+func (r zenodoRecord) keywords() []string {
+	var keywords []string
+	if json.Unmarshal(r.Metadata.Keywords, &keywords) != nil {
+		return nil
+	}
+	return keywords
 }
 
 type zenodoRight struct {
@@ -396,7 +407,7 @@ func zenodoRecordFor(c Context, rule string) (zenodoRecord, *Result) {
 // cache makes that one request.
 func (s *Services) zenodoRecord(ctx context.Context, spec RepositorySpec) (zenodoRecord, error) {
 	var record zenodoRecord
-	err := s.getJSONContext(ctx, fmt.Sprintf("%s/records/%s", spec.zenodoAPI(s), spec.Path), nil, &record)
+	err := s.getJSONContext(ctx, spec.zenodoRecordURL(s), nil, &record)
 	return record, err
 }
 

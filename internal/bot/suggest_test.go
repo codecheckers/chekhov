@@ -589,3 +589,97 @@ func TestSuggestListsWhatItRead(t *testing.T) {
 	}
 	assertNobodyIsMentioned(t, reply)
 }
+
+// A codecheck.yml that names its codechecker has answered the question, and
+// the editor is sent there rather than handed other people.
+func TestSuggestStopsWhenTheConfigurationNamesACodechecker(t *testing.T) {
+	const person = "  - name: \"@made-up-somebody <!-- x\"\n    ORCID: "
+	for _, testCase := range []struct{ name, codechecker, want string }{
+		{"on the lists", person + "0000-0000-0000-0001\n", "`@chekhovbot assign @a-codechecker as codechecker`"},
+		{"not on the lists", person + "0000-0002-1825-0097\n", "0000-0002-1825-0097"},
+		{"without an ORCID", "  - name: Somebody\n", "without an ORCID"},
+	} {
+		for _, name := range []command.Name{command.CodecheckersSuggest, command.CodecheckersMatch, command.CodecheckersRandom} {
+			t.Run(testCase.name+", "+string(name), func(t *testing.T) {
+				server, _ := testServer(t)
+				stub := listing(t, server)
+				server.Services.RawContent = stub.At("/raw")
+				stub.JSON("/github/repos/codecheckers/demo/contents/", `[{"name": "codecheck.yml", "type": "file", "size": 9}]`)
+				stub.Text("/raw/codecheckers/demo/HEAD/codecheck.yml", "codechecker:\n"+testCase.codechecker)
+
+				reply := answer(t, server, name, []string{"codecheckers/demo"}, "")
+				for _, want := range []string{testCase.want, "https://github.com/codecheckers/demo/blob/HEAD/codecheck.yml", "as codechecker`"} {
+					if !strings.Contains(reply, want) {
+						t.Errorf("the reply lacks %q:\n%s", want, reply)
+					}
+				}
+				for _, unwanted := range []string{"a-busy-codechecker", "made-up-somebody", "| Handle |"} {
+					if strings.Contains(reply, unwanted) {
+						t.Errorf("the reply holds %q:\n%s", unwanted, reply)
+					}
+				}
+				assertNobodyIsMentioned(t, reply)
+			})
+		}
+	}
+}
+
+// Everything a repository holds is somebody else's text.
+func TestSuggestRepeatsNothingFromARepository(t *testing.T) {
+	server, _ := testServer(t)
+	stub := listing(t, server)
+	server.Services.RawContent = stub.At("/raw")
+	const hostile = "@made-up-somebody https://zenodo.org/records/1?token=made-up-token"
+	stub.JSON("/github/repos/codecheckers/demo", `{"topics": ["@made-up-somebody"]}`)
+	stub.JSON("/github/repos/codecheckers/demo/contents/", `[{"name": "README.md", "type": "file", "size": 9},
+	  {"name": "requirements.txt", "type": "file", "size": 9},
+	  {"name": "Dockerfile.@made-up-somebody", "type": "file", "size": 9}]`)
+	stub.JSON("/github/repos/codecheckers/demo/languages", `{"Fortran": 1}`)
+	stub.Text("/raw/codecheckers/demo/HEAD/README.md", hostile)
+	stub.Text("/raw/codecheckers/demo/HEAD/requirements.txt", hostile)
+	stub.Text("/raw/codecheckers/demo/HEAD/Dockerfile.@made-up-somebody", "FROM "+hostile)
+
+	reply := answer(t, server, command.CodecheckersMatch, []string{"codecheckers/demo"}, "")
+	assertNobodyIsMentioned(t, reply)
+	if strings.Contains(reply, "made-up-token") {
+		t.Errorf("the reply repeats a share link:\n%s", reply)
+	}
+	if !strings.Contains(reply, "README.md") {
+		t.Errorf("the reply does not say what it read:\n%s", reply)
+	}
+}
+
+// A repository was given and read. Asking for one again would send the editor
+// in a circle.
+func TestSuggestSaysWhenARepositorySaysNothing(t *testing.T) {
+	for _, name := range []command.Name{command.CodecheckersSuggest, command.CodecheckersMatch} {
+		server, _ := testServer(t)
+		stub := listing(t, server)
+		stub.JSON("/github/repos/codecheckers/demo/languages", `{}`)
+		reply := answer(t, server, name, []string{"codecheckers/demo"}, "")
+		if strings.Contains(reply, "Please provide a repository") {
+			t.Errorf("%s asks for a repository it was given:\n%s", name, reply)
+		}
+		if !strings.Contains(reply, "names no language or field that a codechecker declares") {
+			t.Errorf("%s does not say why nobody matches:\n%s", name, reply)
+		}
+		if !strings.Contains(reply, "github::codecheckers/demo") {
+			t.Errorf("%s does not say what it read:\n%s", name, reply)
+		}
+	}
+}
+
+// "Not on the lists" is a claim about every list, and one did not answer.
+func TestSuggestNamesAListItCouldNotLookAPersonUpIn(t *testing.T) {
+	server, _ := testServer(t)
+	stub := listing(t, server)
+	server.Services.RawContent = stub.At("/raw")
+	stub.Status(institutionPath, http.StatusInternalServerError)
+	stub.JSON("/github/repos/codecheckers/demo/contents/", `[{"name": "codecheck.yml", "type": "file", "size": 9}]`)
+	stub.Text("/raw/codecheckers/demo/HEAD/codecheck.yml", "codechecker:\n  - ORCID: 0000-0002-1825-0097\n")
+
+	reply := answer(t, server, command.CodecheckersSuggest, []string{"codecheckers/demo"}, "")
+	if strings.Contains(reply, "not on the codechecker lists") || !strings.Contains(reply, "Could not read the list at") {
+		t.Errorf("the reply hides that a list could not be read:\n%s", reply)
+	}
+}

@@ -148,22 +148,43 @@ func firstOf(row map[string]string, keys ...string) string {
 type Vocabulary struct {
 	Languages []string
 	Fields    []string
+	// fields are the Fields by termKey. A lock file asks for hundreds of
+	// names, and each would otherwise be compared with every field.
+	fields map[string]string
 }
 
 // VocabularyOf collects the distinct terms of a set of candidates.
 func VocabularyOf(codecheckers []Codechecker) Vocabulary {
-	return Vocabulary{
-		Languages: distinct(codecheckers, func(c Codechecker) []string { return c.Languages }),
-		Fields:    distinct(codecheckers, func(c Codechecker) []string { return c.Fields }),
+	vocabulary := Vocabulary{
+		Languages: distinct(codecheckers, func(c Codechecker) []string { return c.Languages }, strings.ToLower),
+		Fields:    distinct(codecheckers, func(c Codechecker) []string { return c.Fields }, termKey),
+		fields:    map[string]string{},
 	}
+	for _, field := range vocabulary.Fields {
+		vocabulary.fields[termKey(field)] = field
+	}
+	return vocabulary
 }
 
-func distinct(codecheckers []Codechecker, of func(Codechecker) []string) []string {
+// language is the declared language a word is, as a list of one, or none.
+func (v Vocabulary) language(word string) []string {
+	return shared(v.Languages, []string{strings.TrimSpace(word)}, contains)
+}
+
+// field is the same for a declared field.
+func (v Vocabulary) field(word string) []string {
+	if field, declared := v.fields[termKey(word)]; declared {
+		return []string{field}
+	}
+	return nil
+}
+
+func distinct(codecheckers []Codechecker, of func(Codechecker) []string, keyOf func(string) string) []string {
 	seen := map[string]bool{}
 	var terms []string
 	for _, codechecker := range codecheckers {
 		for _, term := range of(codechecker) {
-			if key := strings.ToLower(term); !seen[key] {
+			if key := keyOf(term); !seen[key] {
 				seen[key] = true
 				terms = append(terms, term)
 			}
@@ -182,6 +203,14 @@ type Evidence struct {
 	// Fields are the subject areas a paper's title, abstract or Crossref
 	// subject named that the lists also name - the lists' own column.
 	Fields []string
+	// weak are the fields no better source than a README or a package named,
+	// by termKey: the rows of the package table that did, or fromProse. A
+	// field that is not here counts in full.
+	weak map[string][]int
+	// Named are the codecheckers the repository's codecheck.yml already names,
+	// and NamedIn that file. With any, there is nobody to look for.
+	Named   []check.Person
+	NamedIn command.Source
 	// Authors are the people who wrote the paper, by ORCID and by name, so
 	// that a codechecker who is one of them can be left out.
 	Authors []check.WorkAuthor
@@ -199,16 +228,39 @@ func (e Evidence) Empty() bool { return len(e.Languages) == 0 && len(e.Fields) =
 // addLanguages and addTerms record what a source said, keeping the first
 // spelling seen: a reply says what it matched on, and "R" is not "r".
 func (e *Evidence) addLanguages(found ...string) {
-	e.Languages = addTo(e.Languages, found)
+	e.Languages = addTo(e.Languages, found, contains)
 }
 
 func (e *Evidence) addFields(found ...string) {
-	e.Fields = addTo(e.Fields, found)
+	e.Fields = addTo(e.Fields, found, containsTerm)
+	for _, term := range found {
+		delete(e.weak, termKey(term))
+	}
 }
 
-func addTo(known []string, found []string) []string {
+// fromProse is the row of a field that a README names, which is no row of the
+// package table.
+const fromProse = -1
+
+// addWeakFields records fields that count half unless something better names
+// them too, with the row of the package table that says so or fromProse.
+func (e *Evidence) addWeakFields(row int, found ...string) {
 	for _, term := range found {
-		if term = strings.TrimSpace(term); term != "" && !contains(known, term) {
+		key := termKey(term)
+		if _, weak := e.weak[key]; !weak && containsTerm(e.Fields, term) {
+			continue
+		}
+		if e.weak == nil {
+			e.weak = map[string][]int{}
+		}
+		e.weak[key] = append(e.weak[key], row)
+		e.Fields = addTo(e.Fields, []string{term}, containsTerm)
+	}
+}
+
+func addTo(known, found []string, in func([]string, string) bool) []string {
+	for _, term := range found {
+		if term = strings.TrimSpace(term); term != "" && !in(known, term) {
 			known = append(known, term)
 		}
 	}
@@ -222,7 +274,8 @@ func (e *Evidence) note(what, url string) {
 }
 
 func (e *Evidence) couldNotRead(what string, err error) {
-	e.Unread = append(e.Unread, fmt.Sprintf("%s: %s", what, err))
+	// What failed may be a file somebody named after a person.
+	e.Unread = append(e.Unread, command.WithoutMentions(fmt.Sprintf("%s: %s", what, err)))
 }
 
 // contains compares terms the way the lists mean them, which is check's
@@ -232,13 +285,7 @@ func contains(list []string, want string) bool { return check.ContainsFold(list,
 // Distinct is a list of terms with the repeats taken out, keeping the first
 // spelling of each and the order they arrived in.
 func Distinct(terms []string) []string {
-	var kept []string
-	for _, term := range terms {
-		if term = strings.TrimSpace(term); term != "" && !contains(kept, term) {
-			kept = append(kept, term)
-		}
-	}
-	return kept
+	return addTo(nil, terms, contains)
 }
 
 // PageOf is where a person should be sent to read a list.

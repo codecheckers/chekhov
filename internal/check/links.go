@@ -430,7 +430,7 @@ func certificateText(name string, content []byte) (string, error) {
 	case ".tex":
 		return string(content), nil
 	default:
-		return withoutCodeBlocks(string(content)), nil
+		return WithoutCodeBlocks(string(content)), nil
 	}
 }
 
@@ -464,9 +464,9 @@ func notebookProse(content []byte) (string, error) {
 	return prose.String(), nil
 }
 
-// withoutCodeBlocks drops the fenced code of R Markdown, Quarto and Markdown:
+// WithoutCodeBlocks drops the fenced code of R Markdown, Quarto and Markdown:
 // the chunks between ``` or ~~~ lines.
-func withoutCodeBlocks(text string) string {
+func WithoutCodeBlocks(text string) string {
 	var prose strings.Builder
 	fence := ""
 	for _, line := range strings.Split(text, "\n") {
