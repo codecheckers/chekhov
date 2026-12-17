@@ -5,7 +5,6 @@ import (
 	_ "embed"
 	"html"
 	"html/template"
-	"slices"
 	"strings"
 )
 
@@ -143,7 +142,8 @@ type helpPlace struct {
 // every command that is not hidden, and says who may run each. It is arranged
 // by place first, because the register and the codechecker lists answer
 // different commands; the lists are left out where the deployment does not
-// work on them. About the machine it says what /healthz says in production.
+// work on them. The register's commands are then divided by who may run them.
+// About the machine it says what /healthz says in production.
 func HelpPage(d Deployment) ([]byte, error) {
 	var register, editors, lists []Definition
 	for _, definition := range registry {
@@ -151,7 +151,7 @@ func HelpPage(d Deployment) ([]byte, error) {
 		case definition.Hidden:
 		case definition.Lists:
 			lists = append(lists, definition)
-		case slices.Contains(editorGroups, definition.Group):
+		case definition.EditorsOnly():
 			editors = append(editors, definition)
 		default:
 			register = append(register, definition)
@@ -160,9 +160,7 @@ func HelpPage(d Deployment) ([]byte, error) {
 	places := []helpPlace{
 		{ID: "register", Title: "On the register", Repository: d.Register, Sections: byGroup(register)},
 		{ID: "editors", Title: "Editor commands", Repository: d.Register, Sections: byGroup(editors), Aside: true,
-			Intro: "What editors do beside running a check, asked in any issue of the register: choosing " +
-				"codecheckers, giving roles, reserving certificate identifiers, and keeping the bot in order. " +
-				"Some may be run by anybody; the last column says who."},
+			Intro: "What only editors may run, asked in the issues of the register like the commands above."},
 	}
 	if d.Lists != "" {
 		places = append(places, helpPlace{ID: "lists", Title: "On the codechecker lists", Repository: d.Lists,

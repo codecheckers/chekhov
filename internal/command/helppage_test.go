@@ -2,6 +2,7 @@ package command
 
 import (
 	"html"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -18,7 +19,7 @@ func TestHelpPageShowsEveryCommandThatIsNotHidden(t *testing.T) {
 		t.Fatal("the lists have no part of their own")
 	}
 	for _, definition := range Definitions() {
-		row := "<code>" + Bot + " " + definition.Usage + "</code></td>"
+		row := commandRow(definition) + "</td>"
 		inRegister, inLists := strings.Contains(onRegister, row), strings.Contains(onLists, row)
 		if inRegister != (!definition.Hidden && !definition.Lists) || inLists != (!definition.Hidden && definition.Lists) {
 			t.Errorf("%s: on the register %v, on the lists %v", definition.Name, inRegister, inLists)
@@ -88,9 +89,10 @@ func TestSummariesPairTheirBackticks(t *testing.T) {
 	}
 }
 
-// The editors' housekeeping is a section of its own after the register's
-// commands, not a card among the places: it is asked in the same issues, and
-// is not what somebody running a check looks for.
+// "Editor commands" says who a command is for, so a command is there exactly
+// when only editors may run it, and what anybody else may run is in the
+// register's part of the page. It is a section, not a card among the places:
+// the commands are asked in the same issues.
 func TestHelpPageSetsTheEditorCommandsApart(t *testing.T) {
 	rendered, err := HelpPage(Deployment{Register: "codecheckers/testing-dev-register", Lists: "codecheckers/testing-dev-codecheckers", Bot: "chekhovbot"})
 	if err != nil {
@@ -101,7 +103,7 @@ func TestHelpPageSetsTheEditorCommandsApart(t *testing.T) {
 	if strings.Contains(page, `href="#editors"`) {
 		t.Error("the editor commands are offered as a place of their own")
 	}
-	beforeEditors, afterEditors, found := strings.Cut(page, `id="editors"`)
+	register, afterEditors, found := strings.Cut(page, `id="editors"`)
 	if !found {
 		t.Fatal("the editor commands have no section")
 	}
@@ -112,34 +114,65 @@ func TestHelpPageSetsTheEditorCommandsApart(t *testing.T) {
 	if !strings.Contains(editors, "<h2>Editor commands</h2>") || !strings.Contains(editors, "<p>") {
 		t.Errorf("the section has no heading and a sentence of introduction:\n%s", editors)
 	}
-	// Subsections, in order, each with its commands: the group rows of the
-	// table are their headings.
-	subsections := []struct {
-		title    string
-		commands []Name
-	}{
-		{GroupCodecheckers, []Name{ListCodecheckers, CodecheckersSuggest, Invite}},
-		{GroupRoles, []Name{Assign, Remove, ListRoles}},
-		{GroupCertificates, []Name{Certificate, CertificateNext, CertificateSet, Repository, RepositorySet, Venue, VenueSet}},
-		{GroupAllowlist, []Name{Allowlist, AllowlistAdd, AllowlistRemove}},
-		{GroupUpkeep, []Name{RecordAccept, Nudge, TeamsRefresh, Log, LogSweep}},
-	}
-	rest := editors
-	for _, subsection := range subsections {
-		_, after, found := strings.Cut(rest, `<th colspan="3">`+subsection.title+`</th>`)
-		if !found {
-			t.Errorf("the editor commands have no subsection %q, or not in order", subsection.title)
+	for _, definition := range Definitions() {
+		if definition.Hidden || definition.Lists {
 			continue
 		}
-		body, next, _ := strings.Cut(after, `class="group"`)
-		for _, name := range subsection.commands {
-			definition, _ := Lookup(string(name))
-			row := "<code>" + Bot + " " + definition.Usage + "</code>"
-			if !strings.Contains(body, row) || strings.Contains(beforeEditors, row) {
-				t.Errorf("%s is not in %q, or is also on the register's part of the page", name, subsection.title)
-			}
+		forOthers := slices.ContainsFunc(definition.Roles, func(role Role) bool { return role != RoleEditor })
+		section, other := editors, register
+		if forOthers {
+			section, other = register, editors
 		}
-		rest = next
+		row := commandRow(definition)
+		if !strings.Contains(groupOnPage(section, definition.Group), row) || strings.Contains(other, row) {
+			t.Errorf("%s, for %s, is not under %q of the right section, or is in both", definition.Name, definition.Who(), definition.Group)
+		}
+	}
+	// The rule above, on commands somebody looked for in the wrong place.
+	for name, inEditors := range map[Name]bool{
+		Finish: true, Register: true, Announce: true, Follow: true, Assign: true,
+		ListRoles: false, Certificate: false, Allowlist: false, Start: false, CheckRegister: false,
+	} {
+		definition, _ := Lookup(string(name))
+		if got := strings.Contains(editors, commandRow(definition)); got != inEditors {
+			t.Errorf("%s among the editor commands: %v, want %v", name, got, inEditors)
+		}
+	}
+	// The subsections keep the order of the listing in both sections.
+	for where, part := range map[string]string{"the register": register, "the editor commands": editors} {
+		last := -1
+		for _, group := range groups() {
+			at := strings.Index(part, groupHeading(group))
+			if at >= 0 && at < last {
+				t.Errorf("%q is out of order in %s", group, where)
+			}
+			last = max(last, at)
+		}
+	}
+}
+
+// commandRow is how a row of the page writes a command, unescaped.
+func commandRow(definition Definition) string {
+	return "<code>" + Bot + " " + definition.Usage + "</code>"
+}
+
+// groupHeading is the row heading a group's commands in a table of the page.
+func groupHeading(group string) string { return `<th colspan="3">` + group + `</th>` }
+
+// groupOnPage is what a section of the page lists under a group, empty when
+// it has no such group.
+func groupOnPage(section, group string) string {
+	_, after, _ := strings.Cut(section, groupHeading(group))
+	body, _, _ := strings.Cut(after, `class="group"`)
+	return body
+}
+
+// Anyone may remind themselves and not everybody somebody else, which the
+// column of roles cannot say.
+func TestTheRemindSummarySaysWhoMayRemindOthers(t *testing.T) {
+	definition, _ := Lookup(string(Remind))
+	if !strings.Contains(definition.Summary, RemindOthers.Who()) {
+		t.Errorf("the summary does not name %s: %q", RemindOthers.Who(), definition.Summary)
 	}
 }
 

@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.66.2] - 2026-12-17
+
+### Changed
+
+- The help page lists a command under "Editor commands" exactly when only
+  editors may run it: `finish`, `register`, `announce` and `follow` moved there,
+  and `codecheckers`, `roles`, `certificate`, `repository`, `venue` and
+  `allowlist` moved to the register's commands.
+- The summary of `remind` says who may remind somebody else.
+
 ## [0.66.1] - 2026-12-16
 
 ### Fixed

@@ -8,15 +8,13 @@ import (
 )
 
 // Groups the listing is arranged in, in the order they are shown: the steps of
-// a check, then what editors do around it, then the codechecker lists'
+// a check, then what is arranged around it, then the codechecker lists'
 // commands, which are not steps of a check. Within a group the commands are in
 // the order somebody would use them, which is the order of the registry.
 //
-// The groups from Codecheckers to Upkeep are subsections of one section of the
-// help page, "Editor commands" (editorGroups): they are what an editor does
-// beside running a check, and are listed apart so that somebody running one
-// does not have to read past them. Some may be run by anybody - `roles`,
-// `allowlist` - and the page says which.
+// A group is a topic and says nothing about who may run its commands. The help
+// page divides by that first (EditorsOnly), so a group can be in two of its
+// sections: `roles` is for anyone, `assign` beside it for editors.
 const (
 	GroupBasics       = "Basics"
 	GroupRun          = "Run the check"
@@ -29,9 +27,6 @@ const (
 	GroupUpkeep       = "Upkeep"
 	GroupLists        = "Codechecker registrations"
 )
-
-// editorGroups are the subsections of the help page's "Editor commands".
-var editorGroups = []string{GroupCodecheckers, GroupRoles, GroupCertificates, GroupAllowlist, GroupUpkeep}
 
 // A Definition is one command the bot knows: what it is called, what it does,
 // and who may run it.
@@ -176,7 +171,7 @@ var registry = []Definition{
 	{
 		Name:      Remind,
 		AsksAbout: true,
-		Summary:   "Remind yourself, or somebody on this check, in some days or weeks; a reason can follow on the next lines",
+		Summary:   "Remind yourself, or somebody on this check (" + RemindOthers.Who() + " only), in some days or weeks; a reason can follow on the next lines",
 		Usage:     "remind me|@user in <n> days|weeks",
 		Group:     GroupRun,
 		// Anyone may remind themselves; who may remind somebody else is
@@ -500,6 +495,12 @@ const sentencePunctuation = "!.,;:?"
 // of the roles the command names is enough.
 func (d Definition) Permits(roles Roles) bool {
 	return slices.ContainsFunc(d.Roles, roles.Has)
+}
+
+// EditorsOnly reports whether nobody but an editor may run the command, which
+// is what puts it among the help page's "Editor commands".
+func (d Definition) EditorsOnly() bool {
+	return slices.Equal(d.Roles, Roles{RoleEditor})
 }
 
 // Who is who the command is for, in words, for the refusal that has to say
@@ -826,7 +827,8 @@ func byGroup(definitions []Definition) []section {
 // declared order first, anything new after it, alphabetically, so a group
 // added without a thought here is still listed.
 func groups() []string {
-	known := slices.Concat([]string{GroupBasics, GroupRun, GroupFinish, GroupAfter}, editorGroups, []string{GroupLists})
+	known := []string{GroupBasics, GroupRun, GroupFinish, GroupAfter, GroupCodecheckers,
+		GroupRoles, GroupCertificates, GroupAllowlist, GroupUpkeep, GroupLists}
 	var extra []string
 	for _, definition := range registry {
 		if !slices.Contains(known, definition.Group) && !slices.Contains(extra, definition.Group) {
