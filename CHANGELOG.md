@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.74.5] - 2026-12-18
+
+### Fixed
+
+- A check of every row no longer calls them new or changed, and `ecr confirm`
+  on a pull request no longer calls the row the editor's own (#49).
+
 ## [0.74.4] - 2026-12-17
 
 ### Fixed

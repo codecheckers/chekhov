@@ -25,7 +25,12 @@ func ListsReport(reports []registration.FileReport) string {
 	rows := registration.CheckedRows(reports)
 	early := false
 	var out strings.Builder
+	every := slices.ContainsFunc(reports, func(r registration.FileReport) bool { return r.Every })
 	switch passes := registration.Passes(reports); {
+	case passes && every:
+		fmt.Fprintf(&out, "✔ **All %d rows have everything the lists need.**\n", rows)
+	case every:
+		out.WriteString("✖ **The codechecker lists need this:**\n")
 	case passes && rows == 0:
 		out.WriteString("✔ No row of the codechecker lists is new or changed.\n")
 	case passes && rows == 1:

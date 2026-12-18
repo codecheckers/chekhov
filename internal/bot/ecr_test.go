@@ -296,3 +296,17 @@ func TestEcrConfirmSaysWhenTheBranchCouldNotBeWritten(t *testing.T) {
 		t.Errorf("promised:\n%s", reply)
 	}
 }
+
+// On a pull request the reply is to an editor, whose row it is not.
+func TestEcrConfirmOnAPullRequestDoesNotCallTheRowYours(t *testing.T) {
+	for name, refuse := range map[string]error{"written": nil, "failed": errors.New("made-up outage")} {
+		server, lists := ecrServer(t)
+		lists.change = pullOf("chekhovbot", "codechecker-"+madeUpRegistrar)
+		lists.pending, lists.refuse = 122, refuse
+		onPull(t, server, "@chekhovbot ecr confirm "+ecrSource)
+		reply := lists.on(122)
+		if strings.Contains(reply, "your ") || !strings.Contains(reply, "pull request") {
+			t.Errorf("%s:\n%s", name, reply)
+		}
+	}
+}

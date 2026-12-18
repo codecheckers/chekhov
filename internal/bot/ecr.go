@@ -216,13 +216,17 @@ func (s *Server) confirmOnPull(ctx context.Context, event mention, until, source
 	if err != nil {
 		return said(command.NotDone("record it on the registration, so I have changed nothing", whyNot(err)))
 	}
+	// What became of the row, in words for the editor: step.line is written
+	// for the registrant.
 	reply := command.ECRConfirmed(login, ecr)
-	if step.line != "" {
-		reply += "\n" + step.line + "\n"
-	}
 	switch {
 	case step.holds:
+		reply += command.ECRWritten()
 	case step.theirs || report.Listed():
+		// Why it is somebody else's: commits on the branch, say.
+		if step.theirs && step.line != "" {
+			reply += "\n" + step.line + "\n"
+		}
 		reply += command.ECRByHand()
 	case step.failed:
 		reply += command.ECRNotWritten()

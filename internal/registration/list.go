@@ -68,6 +68,8 @@ type FileReport struct {
 	Findings []Finding
 	// Rows are the new and changed rows, in the file's order.
 	Rows []RowReport
+	// Every says there was no base: these are all the rows, not a change's.
+	Every bool
 }
 
 // A RowReport is what one new or changed row needs.
@@ -302,6 +304,9 @@ func CheckLists(ctx context.Context, head, base map[string]string, world ListWor
 		for _, row := range changed[file] {
 			reports[i].Rows = append(reports[i].Rows, checkRow(ctx, row, all, world))
 		}
+	}
+	for i := range reports {
+		reports[i].Every = base == nil
 	}
 	return reports
 }

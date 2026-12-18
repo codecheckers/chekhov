@@ -44,6 +44,12 @@ func ECRLater() string {
 	return "\nI have recorded it, and I will write it to the pull request at a later look at the registration.\n"
 }
 
+// ECRWritten follows ECRConfirmed on the bot's pull request, once its branch
+// has the values.
+func ECRWritten() string {
+	return "\nThe row in this pull request has them.\n"
+}
+
 // ECRNotWritten follows ECRConfirmed where writing the bot's branch failed.
 func ECRNotWritten() string {
 	return "\nI have recorded it, but the pull request does not have it: comment `" + Bot + " " +
