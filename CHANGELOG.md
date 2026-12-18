@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.74.4] - 2026-12-17
+
+### Fixed
+
+- Programming languages and tools named in `fields`, such as `Julia`, `Cylc`
+  or `Docker`, are no longer warned for their capital (#49).
+
 ## [0.74.3] - 2026-12-17
 
 ### Fixed

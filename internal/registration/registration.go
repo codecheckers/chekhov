@@ -488,11 +488,14 @@ func ecrForm(row Row) []Finding {
 // besides the small words a title leaves small: a capital word among lower
 // case ones - `Bayesian statistics` - is a name, and an acronym or a word
 // with capitals inside - `HPC`, `GIScience`, `IoT` - is written so on purpose.
-// A field that is one name - `Python` - is warned all the same, which the
-// warning says.
+// A field that is one name - `Python` - reads like any other word, so those
+// known are in fieldNames; the warning says names stay.
 func fieldsForm(fields string) []Finding {
 	var capitalised []string
 	for _, field := range strings.Split(fields, ",") {
+		if fieldNames[strings.TrimSpace(field)] {
+			continue
+		}
 		words := slices.DeleteFunc(strings.Fields(field), func(word string) bool { return titleSmall[word] })
 		if len(words) > 0 && !slices.ContainsFunc(words, func(word string) bool { return !titleCase.MatchString(word) }) {
 			capitalised = append(capitalised, strings.TrimSpace(field))

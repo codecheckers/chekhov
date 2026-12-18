@@ -355,3 +355,13 @@ func TestChangedRowsAreTrimmed(t *testing.T) {
 		t.Errorf("rows = %q, %v", rows, err)
 	}
 }
+
+// A name keeps its capitals, and is not warned once it is known to be one.
+func TestAKnownNameAmongTheFieldsIsNotWarned(t *testing.T) {
+	if found := fieldsForm("Cylc, Autosubmit, Python, Julia, Go, Docker, hydrology"); len(found) != 0 {
+		t.Errorf("warned: %q", texts(found))
+	}
+	if found := fieldsForm("Cylc, Statistics"); len(found) != 1 || strings.Contains(found[0].Text, "Cylc") {
+		t.Errorf("findings = %q", texts(found))
+	}
+}
